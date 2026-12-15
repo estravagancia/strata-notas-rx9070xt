@@ -1,4 +1,4 @@
-# Pasos: de cero a producción (octubre–noviembre 2026)
+# Pasos: de cero a producción (octubre – diciembre 2026)
 
 Cronología real de esta caja. Cada paso dice qué se hizo y qué salió. Las versiones
 "0.1.4x" son versiones del **motor** de Strata; "v0.2.x" son los lanzamientos de Strata
@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16, motores 0.1.62.9x (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.31, motores 0.1.62.9x … 0.1.80.1 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -46,6 +46,41 @@ local, muestreo explícito (temperature 0,7) y el pack del borrador a `strata1.q
 Los textos abren con la era actual y conservan abajo lo publicado hasta el 17-11; los
 artefactos pasan a subcarpetas por era (`configs/`, `scripts/`, `patches/`, `benches/`) y se
 publican las 5 muestras del 19-11. El documento puente es [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
+## 22–26-11 — La cadena de rebases: `0.1.65` → `0.1.69`
+
+Cuatro promociones en cinco días, todas con el mismo guion: sonda de rebase en seco (un
+rebase de prueba que solo cuenta conflictos), compilación del motor, suites de pruebas del
+proyecto, y A/B contra el motor en uso con la suite larga y chunk 16.384. Resultados en
+[RESULTADOS.md](RESULTADOS.md): `.65` (v0.2.19) con ganancia pequeña —adoptado por
+mantenimiento—; `.66` (v0.2.20) plano; `.67` (v0.2.21) **+7,3 % en 4K**, la única ganancia
+del tramo y ajena; `.69` (v0.2.22) plano, sin regresión. Los brazos y muestras:
+`scripts/0.1.80.x/` y `benches/0.1.65-0.1.80/`.
+
+## 02–04-12 — No perseguir versiones: v0.2.23/.24/.25 se dejan pasar
+
+Se revisan las notas y el código de tres tags nuevos: nada relevante para nuestra ruta. La
+decisión registrada (allí ADR-U06) es no abrir fase sin un disparador concreto. El disparador
+llegó con v0.2.27.
+
+## 04–05-12 — Salto a v0.2.27 (motor `0.1.74.2`): visión y caché de conversación nativa
+
+Sin A/B previo (el gate fue la suite de pruebas del proyecto más la verificación en runtime).
+Upstream trae su propia caché de conversación en disco (`--conversation-cache-*`): nuestro
+porte CacheKV **deja de existir como parche**. Al día siguiente la producción pasa al brazo
+con visión (mmproj Q8_0). En el mismo tramo se descarta el modelo grande Qwen4 35B para esta
+caja (no cabe con contexto largo) y se vuelve a IQ3_S.
+
+## 08–14-12 — Hasta v0.2.31 (motores `0.1.77`, `0.1.80`, `0.1.80.1`)
+
+`.77` (v0.2.29): sonda con 74 de 76 commits sin conflicto y A/B plano. v0.2.30 se sondea en
+seco (101/101 sin conflictos) y **no se promociona**: el motor no aportaba nada. `.80`
+(v0.2.31): rebase real **103 commits, 0 conflictos**, suites verdes, A/B plano → adoptado.
+Sobre él se re-porta el escritor de disco **asíncrono** (`STRATA_DISK_CACHE_ASYNC`, único
+parche sobreviviente de la idea CacheKV): su A/B del 14-12 no muestra beneficio y cero
+regresión; se deja activo por la recuperación ante cortes (allí ADR-U10), que esa misma
+noche se probó sola: un incidente real a 71.577 tokens se recuperó desde disco en 21,6 s.
+Motor de producción: **`0.1.80.1`**, config en `configs/0.1.80.1/`.
 
 ---
 

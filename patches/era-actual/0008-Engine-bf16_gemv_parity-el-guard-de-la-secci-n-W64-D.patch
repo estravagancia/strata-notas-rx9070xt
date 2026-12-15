@@ -1,0 +1,68 @@
+From 148b4a0b696ddb9c64af777e56e6a6bc1ab8e9b9 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 12:19:59 +0000
+Subject: [PATCH] =?UTF-8?q?[Engine]=20bf16=5Fgemv=5Fparity:=20el=20guard?=
+ =?UTF-8?q?=20de=20la=20secci=C3=B3n=20W64/DSM=20s=C3=AD=20excluye=20HIP?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+El test nuevo en v0.2.29 (sección `wide64 bf16_tc_dsm_ks+graph`, +460 líneas sobre .27)
+fallaba en nuestros builds HIP gfx12 con `DSM FAIL ks=4 …` y luego
+`std::invalid_argument: bf16_gemv_fp32_mmvf_multi: 1..8 rows (16 in a wide build)`.
+
+Causa raíz (análisis estático sobre build-rocm103d-0229/build.ninja): el TU del test se
+compila con el compilador C++ de host (`CXX_COMPILER__bf16_gemv_parity_unscanned_Release`,
+defines `STRATA_USE_HIP=1` y `__HIP_PLATFORM_AMD__=1`, sin `__HIPCC__`), así que el guard
+de upstream `#if !defined(__HIPCC__) && (STRATA_VERIFY_MAX_T >= 16)` NO excluye la sección
+en HIP. Dentro del kernel (`native_bf16.cu`, ahí sí compilado con hipcc) el dispatch
+DSM-cluster split-K está bajo el mismo `!defined(__HIPCC__)` y sí se compila fuera: con el
+`STRATA_BF16_TC_KS=4/8` que fija el propio test cae a la rama legacy atomicAdd (KS=4),
+cuyo orden de suma da errores 0,003-0,015 frente a `tol = 2e-4*|ref| + 1e-3`; y el barrido
+`wts = {9,16,17,…,64}` supera el tope de ventana de HIP (`STRATA_WINDOW_MAX_T=auto` = 16 en
+engine/CMakeLists.txt) y lanza al pedir 17 filas. Upstream no lo ha tocado tras .29
+(`git log v0.2.29..origin/main -- …/bf16_gemv_parity.cpp engine/cmake/strata_gpu_engine.cmake`
+= vacío).
+
+Fix: usar el guard que ya emplean `gr_parity.cpp:27` y `shared_expert_parity.cpp:524`
+(`!defined(STRATA_USE_HIP) && !defined(__HIP_PLATFORM_AMD__)`), que sí ve este TU.
+
+Validación (ejecutada 09-12): recompilado solo el TU con las mismas DEFINES/FLAGS/INCLUDES
+registradas en build.ninja (la fuente del worktree `up7-real` que registró ninja se retiró
+al cerrar, así que se tomó del checkout) y enlazado contra `libstrata_kernels.a` +
+`libstrata_core.a` del build .29 con el clang++ del bundle ROCm 10.3. Resultado:
+`bf16_gemv_parity OK`, `bf16_gemv: 0 failures`; `strings` del binario = 0 coincidencias de
+`DSM FAIL` y de `wide64 bf16_tc_dsm` (prueba de que la sección queda excluida). Las cuatro
+secciones que sí corren (ssm_alpha, indexer.k_proj/q_proj, ple_value) salen con errores
+~1e-7. Producción sin impacto: `/health` 200 y 0 coincidencias non-finite/HSA en el log vivo
+del config en uso tras la prueba.
+
+No ejecutado: ctest completo (el árbol build-rocm103d-0229 no se puede re-buildar in situ,
+sus rutas de fuente apuntan al worktree retirado; haría falta un configure nuevo desde el
+checkout).
+---
+ engine/src/kernels/bf16_gemv_parity.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/engine/src/kernels/bf16_gemv_parity.cpp b/engine/src/kernels/bf16_gemv_parity.cpp
+index 31f329147..35ad0911c 100644
+--- a/engine/src/kernels/bf16_gemv_parity.cpp
++++ b/engine/src/kernels/bf16_gemv_parity.cpp
+@@ -226,7 +226,13 @@ int main(int argc, char** argv) {
+     }
+ #endif
+ 
+-#if !defined(__HIPCC__) && (STRATA_VERIFY_MAX_T >= 16)
++    // LOCAL: upstream writes this guard as `!defined(__HIPCC__)`, which never excludes a HIP build here because
++    // CMake compiles this .cpp with the host C++ compiler (`CXX_COMPILER__…`: defines `STRATA_USE_HIP=1` and
++    // `__HIP_PLATFORM_AMD__=1`, no `__HIPCC__`).  The section then runs on HIP, where the DSM-cluster split-K
++    // dispatch inside `native_bf16.cu` IS compiled out (there `__HIPCC__` is defined), so the shapes fall to the
++    // legacy `STRATA_BF16_TC_KS` atomicAdd path and miss the 2e-4 tolerance, and its T=17..64 rows exceed the HIP
++    // window cap (`STRATA_WINDOW_MAX_T=auto` = 16 for HIP) and throw.  Same guard as `gr_parity.cpp:27`.
++#if !defined(STRATA_USE_HIP) && !defined(__HIP_PLATFORM_AMD__) && (STRATA_VERIFY_MAX_T >= 16)
+     {
+         auto set_env_var = [](const char* k, const char* v) {
+ #if defined(_WIN32)
+-- 
+2.53.0
+

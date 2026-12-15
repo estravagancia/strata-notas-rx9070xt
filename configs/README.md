@@ -1,15 +1,16 @@
-# Configs reales, separadas por era
+# Configs reales, separadas por era y tramo
 
 | carpeta | contenido |
 |---|---|
 | [`0.1.57.90/`](0.1.57.90/) | las dos configs de la era anterior (motor propio `0.1.57.90` = etiqueta v0.2.11 + parche CacheKV): IQ3_S en producción e IQ3_XXS como alternativa |
-| [`0.1.62.91/`](0.1.62.91/) | las dos configs de la era actual (motor propio `0.1.62.91` = base v0.2.16 + CacheKV + IL-mmvq, compilado con el SDK ROCm 10.3), tal como están montadas en la caja desde el 19-11 |
+| [`0.1.62.91/`](0.1.62.91/) | las dos configs de la era actual, primer tramo (motor propio `0.1.62.91` = base v0.2.16 + CacheKV + IL-mmvq, compilado con el SDK ROCm 10.3), tal como estaban montadas el 19-11 |
+| [`0.1.80.1/`](0.1.80.1/) | las configs de producción de la era actual, tramo final (motor propio `0.1.80.1` = base v0.2.31 + nuestros 4 parches), con visión, desde el 14-12; su README detalla el diff con `0.1.62.91` |
 
-Las dos carpetas están saneadas igual: las rutas aparecen como `/home/TU-USUARIO/` y no
-llevan datos personales. Comparar una config con la otra tiene sentido solo en parte: los
+Las carpetas están saneadas igual: las rutas aparecen como `/home/TU-USUARIO/` y no
+llevan datos personales. Comparar una config con otra tiene sentido solo en parte: los
 motores son distintos, así que las diferencias de rendimiento no son atribuibles a la config.
 
-Qué cambió entre la config vieja y la nueva (detalle en [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md)):
+Qué cambió entre la config del 19-11 y la actual (detalle en [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md)):
 
 - **Igual**: pack del modelo, contexto (94.000 en IQ3_S), KV en int8 con 16.384 residentes,
   anillo de preparación de prompt, drafter DFlash2, CacheKV en disco y las banderas de
@@ -21,3 +22,7 @@ Qué cambió entre la config vieja y la nueva (detalle en [CAMBIO-DE-ERA.md](../
   al espacio nuevo, y el pack del borrador pasó de `dflash2.q4_0.pack` a
   `dflash2.strata1.q4_0-selq4.pack`. Ten en cuenta que **las medidas publicadas de la era
   actual se hicieron con el pack antiguo**.
+
+El diff del tramo final (config `0.1.62.91` → `0.1.80.1`, 20-11 → 14-12) está detallado en
+[0.1.80.1/README.md](0.1.80.1/README.md): visión, caché de conversación nativa de upstream
+más el escritor asíncrono propio, y dos ajustes de reserva de VRAM y de entorno.

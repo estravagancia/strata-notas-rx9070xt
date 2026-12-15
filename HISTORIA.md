@@ -237,6 +237,53 @@ Lo importante para leer estas notas: a partir del 18 hay **dos eras documentadas
 —la anterior (del 18-10 al 17-11) y la actual—, con sus carpetas y sus tablas propias. No hay
 que comparar cifras de una era con la otra: son motores distintos sobre bases distintas.
 
+### 22 de noviembre – 14 de diciembre · La era siguió: rebase tras rebase
+
+El cambio de era no quedó congelado en una versión: durante tres semanas la caja siguió la
+actualidad oficial rebase tras rebase, y este capítulo cuenta por qué eso es en sí un resultado.
+
+La rutina nueva era aburrida a propósito. Cuando salía una versión oficial, lo primero era una
+**sonda en seco**: un rebase de prueba que no toca nada y solo cuenta cuántos de nuestros
+cambios siguen haciendo falta. En los tres últimos saltos la respuesta fue «cero»: upstream
+absorbía o reescribía el terreno y nuestros cambios seguían encajando limpios. Después venía
+la compilación, las suites de pruebas del proyecto y un A/B con el mismo protocolo de siempre.
+Si el A/B medía plano y las pruebas estaban verdes, se promocionaba igual —mantenimiento—; si
+bajaba algo, se paraba. Los números de cada pareja están en [RESULTADOS.md](RESULTADOS.md).
+
+Lo que midieron esos A/B, dicho sin rodeos: **casi todo fue plano**. La única ganancia clara
+de todo el tramo (un +7,3 % releyendo textos de 4.000 tokens, el 24-11) la trajo una versión
+de fuera, no un cambio nuestro. Fue honesto aceptarlo: varias promociones siguientes se
+justificaron solo por no quedarse atrás en la base oficial, y lo decimos tal cual.
+
+Tres cosas pasaron en medio y merecen constar:
+
+- **Un parche nuestro murió de buena muerte.** El 4 de diciembre una versión oficial trajo su
+  propia caché de conversación en disco —la misma idea que nosotros llevábamos encima desde
+  noviembre— y nuestro porte dejó de hacer falta. Es la mejor suerte posible para un parche
+  local: que dejen de necesitarlo. Solo sobrevivió su variante asíncrona, que upstream aún no
+  trae (y aun así, su medida del 14-12 no mostró ganancia: se quedó por cero regresión).
+- **La visión llegó a la producción** el 5 de diciembre: la caja dejó de ser solo texto y
+  ahora lee imágenes con el mismo modelo.
+- **Hubo un desvío breve con un modelo más grande** (Qwen4 35B, del 8 al 10 de diciembre): se
+  probó a varias calidades y se volvió a IQ3_S el 9. Las dos lecciones medidas: ese modelo no
+  cabe con contexto largo en esta tarjeta, y su cuantización más pequeña perdió unos 7 puntos
+  de acierto en nuestro propio yardstick de calidad. El motivo del cambio de vuelta no quedó
+  escrito en ninguna parte, así que no lo atribuimos.
+
+Y el cierre del tramo fue, precisamente, la prueba del seguro. El 14 de diciembre a las 22:09
+el motor de producción tropezó con el fallo conocido de los contextos largos (unos valores
+se vuelven «no número» y el motor tira su estado; le había pasado seis veces bajo un motor
+anterior y lo vigilábamos). Esta vez el motor cayó y fue reiniciado (el log no deja escrito
+quién lo relanzó), y el request siguiente reconstruyó la conversación de 71.577 tokens
+**completamente en frío** — cero reuso de caché — : el motor la leyó en 21,6 segundos, a
+3.317 tokens/s, y desde el request siguiente la caché de conversación en disco tomó el
+relevo (72.005 tokens reutilizados). El usuario solo vio un reintento. **La recuperación
+que se diseñó en noviembre funcionó de punta a punta en un corte real** — con el matiz
+honesto de que el primer golpe lo amortiguó el prefill en frío, no la caché; la caché dio
+el relevo a partir del segundo request. Ese mismo día se promovía el motor `0.1.80.1`, con el
+escritor de disco asíncrono encima, tras un rebase de 103 commits sin un solo conflicto y un
+A/B sin regresión.
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números publicados por esta misma caja, actualizados con la ejecución de

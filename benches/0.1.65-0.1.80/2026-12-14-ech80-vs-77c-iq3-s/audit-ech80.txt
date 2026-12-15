@@ -1,0 +1,9 @@
+== bench/runs/2026-12-14-1637-ech80-iq3-s
+  engine=0.1.80-linux-x86_64-hip-local cfg=10d8e4ea9834 base=bench/bench-iq3_s-80.json suite=long forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4350 dlopen=0 FATAL=0 +kv-disk park_ram=25
+  disco: 12288 MiB umbral=60001 park_disk=50 discards_init=1
+  run1: chat media-9 77.73 drafts 72.3% | 4K dec 59.0 TTFTmax 1.693 prompt 2508 | 16K dec 74.2 TTFTmax 4.599 prompt 3559 | 32K dec 57.7 TTFTmax 9.053 prompt 3567
+       agent n=18 media 76.82 mediana-turnos 75.85 turnmed 79.5 hit 71.52
+  run2: chat media-9 79.21 drafts 73.6% | 4K dec 60.3 TTFTmax 1.597 prompt 2564 | 16K dec 66.5 TTFTmax 4.538 prompt 3575 | 32K dec 58.9 TTFTmax 9.062 prompt 3568
+       agent n=18 media 76.35 mediana-turnos 77.35 turnmed 81.1 hit 71.51
+

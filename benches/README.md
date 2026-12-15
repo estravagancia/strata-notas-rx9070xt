@@ -7,7 +7,8 @@ ejecución:
 | carpeta | contenido |
 |---|---|
 | [`0.1.57.x/muestras/`](0.1.57.x/muestras/) | 19 ejecuciones de la era anterior (motores 0.1.49 → 0.1.57.90), del 24-10 al 16-11 |
-| [`0.1.62.9x/muestras/`](0.1.62.9x/muestras/) | 5 ejecuciones de la era actual (motores 0.1.62.90 y 0.1.62.91), del 19-11 |
+| [`0.1.62.9x/muestras/`](0.1.62.9x/muestras/) | 5 ejecuciones de la era actual, primer tramo (motores 0.1.62.90 y 0.1.62.91), del 19-11 |
+| [`0.1.65-0.1.80/`](0.1.65-0.1.80/) | 10 ejecuciones de la era actual, tramo 22-11 → 14-12 (la cadena de rebases v0.2.19 → v0.2.31 y el A/B del escritor asíncrono) |
 
 **No comparar entre eras.** Son motores construidos sobre bases distintas, con otro servidor
 y controles propios. Dentro de cada carpeta vale la regla de siempre: solo son comparables

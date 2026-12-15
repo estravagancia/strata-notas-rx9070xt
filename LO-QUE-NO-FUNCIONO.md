@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre v0.2.16
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.31)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -42,6 +42,48 @@ paridad bit a bit aquí.
 Un defecto que encontramos al construir: las fuentes del test leían duplicado y el target no
 compilaba (ni en CUDA). Lo arregla `p1-dedupe-snapshot-sources.patch`. Nada que ver con el
 rendimiento, pero lo encontrarás si construyes los tests.
+
+## Esperar ganancia de cada tag oficial → casi todos los A/B del tramo midieron plano
+
+Cuatro de las siete promociones entre el 22-11 y el 14-12 (v0.2.20, v0.2.22, v0.2.29,
+v0.2.31) dieron A/B plano dentro del ruido medido. No fue tiempo perdido —el gate de
+no-regresión es lo que mantiene la producción sana—, pero conviene decirlo sin adornos:
+**actualizar mantenimiento no es gratis y casi nunca da velocidad**; la única ganancia del
+tramo (la de v0.2.21, +7,3 % en 4K) vino de un cambio ajeno. Tablas: [RESULTADOS.md](RESULTADOS.md).
+
+## Seguir subiendo de versión «por si acaso» → v0.2.23/.24/.25 no merecieron fase
+
+Revisadas notas y código: lo único que tocaba nuestra ruta era un opt-in de determinismo que
+no pedimos, y ningún fix de nuestros fallos conocidos. La decisión (allí ADR-U06) fue no
+abrir fase sin un disparador concreto; el siguiente saltó tres tags de golpe sin coste extra
+por los rebases en seco. No toda versión nueva exige trabajo: primero la cuenta de conflictos.
+
+## El desvío a un modelo más grande (Qwen4 35B, 08–10-12) → no entra y la variante pequeña pierde calidad
+
+Con el contexto que usamos de verdad (≥64.000), la memoria KV y los expertos residentes de
+ese modelo no caben en esta tarjeta; con descargue parcial los datos de la comunidad y las
+sondas propias apuntaban a velocidades inhábiles. Y su cuantización más pequeña
+(GSQ-RCO-IQ3_XXS), medida con nuestro propio yardstick de top-1/KL contra la Q6, perdió
+**~7 puntos de acierto** (86,6 % frente a 93,7 %, con el KL ×3,2; lo peor, en el segmento de
+agente). Producción otra vez en IQ3_S el 9-12. El motivo del cambio de vuelta no quedó
+escrito en el cuaderno, así que no lo atribuimos.
+
+## `STRATA_DISK_CACHE_ASYNC` → sin beneficio medible (aun así se queda)
+
+El A/B del 14-12 sobre el mismo motor (única variable: el flag) no mostró ganancia en el turno
+normal y sí cero regresión. Se mantiene activo no por velocidad sino por la recuperación de la
+conversación ante cortes —que esa misma noche demostró su valor en un incidente real—. Ser
+honesto con esto importa: no todos los knobs que se quedan han ganado una medida de
+velocidad. [Serie](benches/0.1.65-0.1.80/2026-12-14-diskcache-async-iq3-s/).
+
+## El fallo #879 (valores «no número» en contextos largos) → sigue sin arreglo de fuera
+
+Seis episodios bajo `0.1.69` fueron el disparador que reabrió la fase de rebases; tras la
+búsqueda en el código de las versiones siguientes, **no hay fix del NaN** en el tren v0.2.32
+(al menos no lo encontramos buscando `879` y `non-finite` en sus commits). Lo que sí funciona
+es el diseño alrededor: el motor tira el estado, se reinicia, y la conversación vuelve desde
+disco en segundos. Todos los episodios conocidos están por encima de 52.000 tokens de
+contexto: el factor de riesgo observado sigue siendo el contexto largo.
 
 ---
 

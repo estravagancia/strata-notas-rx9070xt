@@ -1,0 +1,63 @@
+From a14b4bf2650817ec09bb7ab554e8d675b1a00f62 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 11:26:19 +0000
+Subject: [PATCH] engine/q4lite: guards del idx de expertos (top-k + k_route):
+ sin ganador (probabilidades no finitas) el router escribia 0x7fffffff o un
+ indice >= E y k_route lo usaba sin comprobar, con atomicAdd sobre cnt[idx]
+ fuera del shared -> HSA memory fault; ahora el idx se queda en [0,E) y la
+ ruta sana es identica
+
+---
+ engine/src/q4lite/q4_glue.cu   | 1 +
+ engine/src/q4lite/q4_moe.cu    | 3 ++-
+ engine/src/q4lite/q4_router.cu | 1 +
+ 3 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/engine/src/q4lite/q4_glue.cu b/engine/src/q4lite/q4_glue.cu
+index 99fa47fce..e4eda6401 100644
+--- a/engine/src/q4lite/q4_glue.cu
++++ b/engine/src/q4lite/q4_glue.cu
+@@ -149,6 +149,7 @@ __global__ void route_topk_kernel(const float* __restrict__ logits, int E, int t
+         mv = -2.0f; mi = 0x7fffffff;
+         for (int i = 0; i < ((blockDim.x + 31) >> 5); ++i)
+             if (redv[i] > mv || (redv[i] == mv && redi[i] < mi)) { mv = redv[i]; mi = redi[i]; }
++        if (mi >= E) { mi = 0; mv = 0.0f; }   // no winner (non-finite probabilities, or only the e >= E padding above -2): keep idx in [0, E)
+         __syncthreads();
+         if (e == 0) { idx[t * top_k + k] = mi; outv[k] = mv; }
+         if (e == mi) p[e] = -1.0f;
+diff --git a/engine/src/q4lite/q4_moe.cu b/engine/src/q4lite/q4_moe.cu
+index f6a6ac4de..a356a2b1a 100644
+--- a/engine/src/q4lite/q4_moe.cu
++++ b/engine/src/q4lite/q4_moe.cu
+@@ -498,7 +498,7 @@ __global__ void __launch_bounds__(1024) k_route(const int* __restrict__ idx, int
+     int* cur = sm + E;
+     for (int e = threadIdx.x; e < 2 * E; e += blockDim.x) sm[e] = 0;
+     __syncthreads();
+-    for (int p = threadIdx.x; p < P; p += blockDim.x) atomicAdd(&cnt[idx[p]], 1);
++    for (int p = threadIdx.x; p < P; p += blockDim.x) { const int e = idx[p]; if (static_cast<unsigned>(e) < static_cast<unsigned>(E)) atomicAdd(&cnt[e], 1); }   // hardening: an out-of-range idx would write far outside the shared counters
+     __syncthreads();
+     if (threadIdx.x == 0) {
+         int run = 0, nt = 0;
+@@ -517,6 +517,7 @@ __global__ void __launch_bounds__(1024) k_route(const int* __restrict__ idx, int
+     __syncthreads();
+     for (int p = threadIdx.x; p < P; p += blockDim.x) {
+         const int e = idx[p];
++        if (static_cast<unsigned>(e) >= static_cast<unsigned>(E)) continue;   // hardening: same guard as the count pass, keeps perm/exp_start writes in range
+         perm[exp_start[e] + atomicAdd(&cur[e], 1)] = p;
+     }
+ }
+diff --git a/engine/src/q4lite/q4_router.cu b/engine/src/q4lite/q4_router.cu
+index 3d302bd26..c1c343df2 100644
+--- a/engine/src/q4lite/q4_router.cu
++++ b/engine/src/q4lite/q4_router.cu
+@@ -102,6 +102,7 @@ __global__ void __launch_bounds__(256) k_router(const float* __restrict__ gate,
+             const int oi = __shfl_xor_sync(0xFFFFFFFFu, mi, off);
+             if (ov > mv || (ov == mv && oi < mi)) { mv = ov; mi = oi; }
+         }
++        if (mi >= E) { mi = 0; mv = 0.0f; }   // no winner (all probabilities non-finite): keep idx in [0, E) instead of writing 0x7fffffff into the expert index
+         chosen[k] = mv;
+         cidx[k] = mi;
+         csum += mv;
+-- 
+2.53.0
+

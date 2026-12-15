@@ -1,0 +1,9 @@
+== runs/2026-11-26-1219-ech69-iq3-s
+  engine=? cfg=058a11a68ea1 base=bench/bench-iq3_s-69.json suite=long forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4219 dlopen=0 FATAL=0 +kv-disk park_ram=25
+  disco: 12288 MiB umbral=60001 park_disk=50 discards_init=13
+  run1: chat media-9 74.87 drafts 72.6% | 4K dec 52.8 TTFTmax 1.685 prompt 2490 | 16K dec 64.7 TTFTmax 4.642 prompt 3534 | 32K dec 55.4 TTFTmax 9.277 prompt 3516
+       agent n=18 media 73.99 mediana-turnos 73.00 turnmed 77.3 hit 70.89
+  run2: chat media-9 76.30 drafts 72.9% | 4K dec 54.3 TTFTmax 1.637 prompt 2512 | 16K dec 60.4 TTFTmax 4.590 prompt 3533 | 32K dec 52.3 TTFTmax 9.186 prompt 3541
+       agent n=18 media 72.08 mediana-turnos 75.65 turnmed 79.2 hit 70.88
+

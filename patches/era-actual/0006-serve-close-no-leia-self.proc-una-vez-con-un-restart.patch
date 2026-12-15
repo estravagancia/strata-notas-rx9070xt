@@ -1,0 +1,238 @@
+From 1f55b22f2f9a714795d14a0ba68bc59e1f14f546 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 11:38:49 +0000
+Subject: [PATCH] serve: close() no leia self.proc una vez - con un restart()
+ de otro hilo mataba/alimentaba al engine sucesor; guard 'self.proc is proc'
+ (patron #4792/#344) + prueba test_engine_close_race_0227.py (sin parche: 1
+ fallo + 1 error; con el: 3 OK). Validado en dirigido (3+16 OK); la suite
+ completa py-serve/py-tests estaba en ejecucion al commitear y no termino -
+ relanzar en proxima sesion
+
+---
+ terminal/serve/server.py                      |  43 +++---
+ .../terminal/test_engine_close_race_0227.py   | 139 ++++++++++++++++++
+ 2 files changed, 162 insertions(+), 20 deletions(-)
+ create mode 100644 terminal/tests/terminal/test_engine_close_race_0227.py
+
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index 42293ced1..85161570f 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -3296,46 +3296,49 @@ class StrataEngine:
+         """End the engine process: STOP + QUIT first (the engine frees its memory itself - unpinning tens of GB can take
+         a while; ENGINE_QUIT_WAIT_S), then terminate (ENGINE_TERM_WAIT_S), then kill (ENGINE_KILL_WAIT_S).  Raises
+         EngineStuck when it still runs after all three."""
+-        if self.proc is None:
++        proc = self.proc                                # read once: restart() on another thread may set it to None or
++                                                        # replace it with its successor meanwhile (#4792, same as #344)
++        if proc is None:
+             return
+         try:
+-            if self.proc.poll() is None:
++            if proc.poll() is None:
+                 try:
+                     # STOP first: a request still running ends at its next step instead of being waited for (the
+                     # engine reads stdin on its own thread; QUIT behind a long answer would sit in its queue).
+                     # #6055: marked first, so that request fails (EngineClosing) instead of ending as a reply
+                     self.closing = True
+-                    self.proc.stdin.write("STOP\nQUIT\n")
+-                    self.proc.stdin.flush()
+-                    self.proc.stdin.close()  # Windows' detached stdin reader must see EOF before shutdown
+-                    self.proc.wait(timeout=ENGINE_QUIT_WAIT_S)
++                    proc.stdin.write("STOP\nQUIT\n")
++                    proc.stdin.flush()
++                    proc.stdin.close()  # Windows' detached stdin reader must see EOF before shutdown
++                    proc.wait(timeout=ENGINE_QUIT_WAIT_S)
+                 except (OSError, ValueError, subprocess.TimeoutExpired):
+-                    self.proc.terminate()
+-                    self.proc.wait(timeout=ENGINE_TERM_WAIT_S)
++                    proc.terminate()
++                    proc.wait(timeout=ENGINE_TERM_WAIT_S)
+         except subprocess.TimeoutExpired:
+-            self.proc.kill()
++            proc.kill()
+             try:
+-                self.proc.wait(timeout=ENGINE_KILL_WAIT_S)
++                proc.wait(timeout=ENGINE_KILL_WAIT_S)
+             except subprocess.TimeoutExpired:
+                 raise EngineStuck("Strata is still releasing GPU/RAM; retry unloading after it exits") from None
+         except OSError:
+             pass
+         finally:
+-            if self.proc.poll() is not None:
+-                self._last_exit_code = self.proc.returncode
++            if proc.poll() is not None:
++                self._last_exit_code = proc.returncode  # of the process we closed, whoever is current now
+                 if self.pump is not None and self.pump.ident is not None:   # a restart can stop before starting it
+                     self.pump.join(timeout=2)
+                 try:
+-                    self.proc.stdin.close()             # buffered data may flush again after the engine has exited
++                    proc.stdin.close()                  # buffered data may flush again after the engine has exited
+                 except OSError:
+                     pass
+-                self.proc.stdout.close()
+-                if self.log not in (None, subprocess.DEVNULL):
+-                    self.log.close()
+-                self.proc = None
+-                self.ended = True
+-                self.progress, self.last = None, {}
+-                self.progress_ms, self.reused = 0, 0
++                proc.stdout.close()                     # our fds belong to THIS process, close them either way
++                if self.proc is proc:                   # only the owner of the current process touches shared state;
++                    if self.log not in (None, subprocess.DEVNULL):   # restart() may have reopened the log already
++                        self.log.close()
++                    self.proc = None
++                    self.ended = True
++                    self.progress, self.last = None, {}
++                    self.progress_ms, self.reused = 0, 0
+ 
+ 
+ IMAGE_URL_MAX = 32 << 20        # an image URL is read up to this (the web app attaches pictures of up to 20 MB)
+diff --git a/terminal/tests/terminal/test_engine_close_race_0227.py b/terminal/tests/terminal/test_engine_close_race_0227.py
+new file mode 100644
+index 000000000..45bc131f9
+--- /dev/null
++++ b/terminal/tests/terminal/test_engine_close_race_0227.py
+@@ -0,0 +1,139 @@
++"""Regression tests for Engine.close() and a restart() on another thread (#4792 pattern).
++
++close() used to re-read self.proc at every step.  restart() calls close() and then re-runs __init__, which sets
++self.proc to None (line "self.proc, self.pump, self.log = None, None, None") and afterwards the successor's process.
++A close() that was already running in that window raised AttributeError on None.poll(), or - worse - wrote STOP/QUIT
++to, terminated and killed the NEW engine and cleared the shared state of a process it did not own.
++"""
++from __future__ import annotations
++
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++
++from serve import server as srv  # noqa: E402
++
++
++class FakePipe:
++    def __init__(self, name: str, sink: list):
++        self.name, self.sink = name, sink
++        self.closed = False
++
++    def write(self, data):
++        self.sink.append(f"{self.name}.write:{data!r}")
++
++    def flush(self):
++        self.sink.append(f"{self.name}.flush")
++
++    def close(self):
++        self.sink.append(f"{self.name}.close")
++        self.closed = True
++
++
++class FakeProc:
++    """A stand-in for subprocess.Popen: exits when it is asked to, and can run `on_wait` once (the swap)."""
++
++    def __init__(self, name: str, sink: list, on_wait=None):
++        self.name, self.sink = name, sink
++        self.stdin, self.stdout = FakePipe(f"{name}.stdin", sink), FakePipe(f"{name}.stdout", sink)
++        self.returncode, self._on_wait = None, on_wait
++        self.started_kill = False
++
++    def poll(self):
++        return self.returncode
++
++    def wait(self, timeout=None):
++        self.sink.append(f"{self.name}.wait")
++        if self._on_wait is not None:
++            self._on_wait()                      # the interleaving we want to catch, at a chosen point
++            self._on_wait = None
++        if self.returncode is None:              # QUIT/terminate/kill always lands in these tests
++            self.returncode = 0
++        return self.returncode
++
++    def terminate(self):
++        self.sink.append(f"{self.name}.terminate")
++        self.returncode = -15
++
++    def kill(self):
++        self.sink.append(f"{self.name}.kill")
++        self.started_kill = True
++        self.returncode = -9
++
++
++class CloseWhileRestarting(unittest.TestCase):
++    def _engine(self) -> srv.StrataEngine:
++        e = srv.StrataEngine("/nowhere/strata", ["--max-context", "4096"], lazy=True)
++        e.pump, e.log = None, None
++        return e
++
++    def test_a_close_after_the_successor_took_over_leaves_it_alone(self):
++        """A restart swapped in engine B while close() was waiting: B must not be touched, its state stays."""
++        sink: list[str] = []
++        e = self._engine()
++        a = FakeProc("A", sink)
++        b = FakeProc("B", sink)
++        e.proc = a
++
++        def swapped():                            # mid-close: restart()'s __init__ has published its successor
++            e.proc = b
++            e.ended = False                       # B is alive and serving
++
++        a._on_wait = swapped                      # after STOP/QUIT was written to A
++        e.close()
++
++        self.assertIs(e.proc, b, "the successor must stay the current process")
++        self.assertFalse(e.ended, "the successor's alive state must not be reset by an old close()")
++        for verb in ("write", "terminate", "kill", "wait"):
++            self.assertFalse(any(line.startswith(f"B.stdin.write:{verb}") for line in sink))
++        self.assertNotIn("B.terminate", sink)
++        self.assertNotIn("B.kill", sink)
++        self.assertNotIn("B.wait", sink)
++        self.assertFalse(b.stdin.closed and b.stdout.closed, "the successor's pipes belong to the successor")
++        self.assertIn('A.stdin.write:\'STOP\\nQUIT\\n\'', sink)
++        self.assertEqual(e._last_exit_code, a.returncode, "the exit code of the engine we closed is still recorded")
++
++    def test_a_close_after_the_slot_was_cleared_does_not_crash(self):
++        """__init__ set self.proc to None while close() was between its steps: no AttributeError."""
++        sink: list[str] = []
++        e = self._engine()
++        a = FakeProc("A", sink)
++        e.proc, e.ended = a, False
++
++        def cleared():
++            e.proc = None                         # the line "self.proc, self.pump, self.log = None, None, None"
++
++        a._on_wait = cleared                      # mid-poll/wait of A's own shutdown
++        e.close()                                 # used to raise AttributeError: 'NoneType' has no attribute 'poll'
++
++        self.assertIn('A.stdin.write:\'STOP\\nQUIT\\n\'', sink)
++        self.assertTrue(a.stdin.closed and a.stdout.closed, "our own fds must be closed either way")
++        self.assertEqual(e._last_exit_code, a.returncode)
++        self.assertIsNone(e.proc)
++
++    def test_a_plain_close_still_clears_the_state(self):
++        """The normal path is unchanged: STOP+QUIT, the log handle closes, the engine is gone."""
++        sink: list[str] = []
++        e = self._engine()
++        a = FakeProc("A", sink)
++
++        class Log:                                # a real opened log file (not DEVNULL)
++            def close(self):
++                sink.append("log.close")
++
++        e.proc, e.log, e.ended = a, Log(), False
++        e.progress, e.last, e.progress_ms, e.reused = (10, 100), {"x": 1}, 5, 7
++        e.close()
++        self.assertIsNone(e.proc)
++        self.assertTrue(e.ended)
++        self.assertIsNone(e.progress)
++        self.assertEqual(e.last, {})
++        self.assertEqual((e.progress_ms, e.reused), (0, 0))
++        self.assertIn("log.close", sink)
++
++
++if __name__ == "__main__":
++    unittest.main()
+-- 
+2.53.0
+

@@ -3,7 +3,7 @@
 | carpeta | contenido |
 |---|---|
 | [`era-anterior/`](era-anterior/) | los 6 ficheros de la época 0.1.49–0.1.57.x (incluido el parche CacheKV del fork ajeno kinoyu-ai, que sigue vivo en los motores nuevos) con su tabla de estado |
-| [`era-actual/`](era-actual/) | las 5 divergencias sobre la base v0.2.16 con las que se construyen los motores `0.1.62.9x` |
+| [`era-actual/`](era-actual/) | dos generaciones: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11) y los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12) |
 
 Contexto del corte: [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 
@@ -25,3 +25,26 @@ portarlos y compilarlos.
 Los tres primeros son fixes de compilación del porte (P1); el cuarto es el endurecimiento
 que ya existía en la era anterior, re-portado al servidor nuevo; el quinto pertenece al
 cambio de compilador (P5).
+
+## era-actual/ — segunda generación: divergencias sobre v0.2.31 (desde el 15-12)
+
+La era siguió rebaseando (v0.2.19 → v0.2.31, ver [../CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md)).
+Sobre la base v0.2.31 nuestros cambios de código propios son estos cuatro commits
+(volcados con `git format-patch` desde `~/Strata-upstream`, rama `local/up8-rebase-0231`).
+Ninguna de estas versiones está enviada a Strata.
+
+| Fichero | Qué hace | Estado |
+|---|---|---|
+| `0006-serve-close-no-leia-self.proc-...patch` | fix de una carrera en `close()` del servidor: con un `restart()` desde otro hilo mataba o alimentaba al engine sucesor; añade guard y prueba | aplicado; pasó las pruebas dirigidas el 05-12 |
+| `0007-engine-q4lite-guards-del-idx-...patch` | en el host q4-lite, un índice de experto no finito escribía fuera de rango y provocaba un fallo de memoria HIP; ahora el índice queda acotado | aplicado (solo afecta a brazos Qwen4 `.strata`, no a IQ3_S) |
+| `0008-Engine-bf16_gemv_parity-...patch` | el guard de la sección W64/DSM del test de paridad `bf16_gemv_parity` sí excluye HIP: el test dejaba de fallar en gfx1201 sin que nada lo arreglara | aplicado; cerró el falso negativo diagnosticado el 09-12 |
+| `0009-Engine-port-STRATA_DISK_CACHE-...patch` | re-porte de la caché de disco **asíncrona** (la variante del fork kinoyu) sobre la caché de conversación que upstream ya trae desde v0.2.27, con nuestro cambio «esperar en vez de saltar» | es el motor `0.1.80.1` en producción; su A/B del 14-12: sin beneficio medible, cero regresión |
+
+Qué pasó con el kit de la primera generación en esta base: parte de él ya no hace falta
+(upstream absorbió el fix de cabeceras IL, como ya anotamos el 20-11, y desde v0.2.27 trae
+su propia caché de conversación en disco, `--conversation-cache-*`, que usamos en la config
+de producción); CacheKV **dejó de existir como parche propio** por eso. El IL-mmvq para HIP
+sigue siendo nuestro y, con el toolchain 10.3 y los fixes P1, viaja dentro de los commits
+base de la rama re-baseada (no como ficheros sueltos): esos commits son la continuación
+re-baseada de lo descrito en la tabla de arriba. De lo que escribimos a mano sobre v0.2.31,
+esto son los cuatro commits sueltos.

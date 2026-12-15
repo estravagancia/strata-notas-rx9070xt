@@ -7,9 +7,10 @@ eras está en [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 | carpeta | contenido |
 |---|---|
 | [`0.1.57.x/`](0.1.57.x/) | los scripts de medida e instalación de la era anterior (runner del bench en frío, test del KV en disco con reinicio, instalador del motor `0.1.57.90`) |
-| [`0.1.62.9x/`](0.1.62.9x/) | los instaladores de los motores nuevos y los arranques de producción del espacio donde viven |
+| [`0.1.62.9x/`](0.1.62.9x/) | los instaladores de los motores nuevos y los arranques de producción del espacio donde viven (primer tramo de la era actual) |
+| [`0.1.80.x/`](0.1.80.x/) | brazos de bench del tramo 22-11 → 14-12 (los A/B publicados en [`benches/0.1.65-0.1.80/`](../benches/0.1.65-0.1.80/)); su README explica cada fichero |
 
-## 0.1.62.9x/ — era actual
+## 0.1.62.9x/ — era actual, primer tramo
 
 | Fichero | Para qué | Dónde se ejecuta |
 |---|---|---|

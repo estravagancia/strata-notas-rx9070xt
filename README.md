@@ -10,33 +10,44 @@ Todos los números son **medidos en esta caja**, con la fecha y la versión del 
 los produjo. Donde no hay medida, lo decimos.
 
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
-anclado al tag v0.2.16 (motores `0.1.62.9x`). Este README abre con la **era actual**; debajo
-queda como **Histórico** todo lo publicado hasta el 17-11 sobre la era anterior, sin
-reescribir. El porqué del corte y qué se llevó al clon nuevo: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
+upstream rebase tras rebase hasta v0.2.31 (hoy motor `0.1.80.1`). Este README abre con la
+**era actual**; debajo queda como **Histórico** todo lo publicado hasta el 17-11 sobre la
+era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
+de [HISTORIA.md](HISTORIA.md).
 
 ## Qué produce hoy esta caja (era actual)
 
-La producción de esta caja es hoy **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
-motor propio **`0.1.62.91`** —base v0.2.16 + CacheKV + IL-mmvq portado a HIP, compilado con
-el SDK ROCm 10.3—, contexto 94.000, en la red local (puerto 8081). La config real está en
-[configs/0.1.62.91/](configs/0.1.62.91/).
+La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
+motor propio **`0.1.80.1`** —base tag v0.2.31 + nuestros 4 parches (ver
+[patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, contexto
+94.000, **con visión**, servido en la red local (puerto 8081). La config real está en
+[configs/0.1.80.1/](configs/0.1.80.1/).
 
-Las únicas cifras auditadas de esta era son las series de validación del 19-11
-([benches/0.1.62.9x/muestras/](benches/0.1.62.9x/muestras/)), medidas con el pack de
-borrador **antiguo** (`dflash2.q4_0.pack`) y temperature 0 del bench; la producción cambió
-después de pack (`strata1.q4_0-selq4`) y de muestreo (temperature 0,7). **No hay todavía una
-ejecución auditada con la configuración actual de producción**, así que publicamos estas
-cifras etiquetadas como lo que son: cómo se validó la era nueva, no el rendimiento de hoy.
-Motor IQ3_S `0.1.62.91`, chunk 16.384 (mediana de la serie `p5-91b`):
+Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La ejecución
+auditada **más cercana a la configuración actual** es la pareja del 14-12 (motor `0.1.80`
+vs `0.1.77`, IQ3_S, chunk 16.384); sigue marcada como validación porque el bench usa el
+pack de borrador antiguo (`dflash2.q4_0.pack`) y temperature 0, mientras la producción usa
+`strata1.q4_0-selq4` y temperature 0,7, y los brazos del bench iban sin visión ni
+vector de control. **No hay todavía una ejecución auditada con la configuración de
+producción**, así que publicamos estas cifras etiquetadas como lo que son: cómo se validó
+cada motor, no el rendimiento exacto de hoy. Motor `0.1.80`, valores del run2 válido que
+publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
+reportadas por `audit-bench.py` —:
 
-| Métrica | Valor (medida 19-11, configuración de validación) |
+| Métrica | Valor (medida 14-12, configuración de validación) |
 |---|---|
-| Escritura tipo chat | **84,5 tokens/s** de mediana (rango entre requests 72,7–110,4; borradores aceptados 75,7 %) |
-| Relectura de un texto de 4.000 tokens | **2.468,5 tokens/s** (primer token en ~1,65 s) |
-| Relectura de 16.000 tokens | **3.522,5 tokens/s** (primer token en ~4,59 s) |
-| Relectura de 32.000 tokens | sin medir en esta era |
-| Contexto máximo | 94.000 tokens en IQ3_S (131.072 con IQ3_XXS, config publicada, sin medir en esta era) |
-| Reinicio con la conversación abierta | CacheKV sigue activo (forma parte del commit base del motor); **no re-medido** en esta era — la cifra auditada del −92,7 % es de la era anterior |
+| Escritura tipo chat | **79,2 tokens/s** (media de los 9 requests; borradores aceptados 73,6 %) |
+| Relectura de un texto de 4.000 tokens | **2.564 tokens/s** (primer token en ~1,6 s) |
+| Relectura de 16.000 tokens | **3.575 tokens/s** (primer token en ~4,5 s) |
+| Relectura de 32.000 tokens | **3.568 tokens/s** (primer token en ~9,1 s) |
+| Contexto máximo | 94.000 tokens en IQ3_S |
+| Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (71.577 tokens en 21,6 s, incidente real del 14-12); la caché en disco (`--conversation-cache-persist` + `STRATA_DISK_CACHE_ASYNC`) da el relevo desde el request siguiente |
+
+Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
+versión midieron **plano**: esta caja no ha vuelto a ganar velocidad, y las últimas
+promociones se justifican por mantenimiento. Es un resultado honesto y lo decimos tal cual.
 
 Lo que hizo posible esta caja no desapareció con el corte: la ruta GDN chunked, el drafter
 DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheKV e IL-mmvq
@@ -53,15 +64,28 @@ era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
    puedas comparar tus propios números con los nuestros). **No comparar cifras entre eras.**
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
    el resultado de cada experimento, positivos y negativos.
-6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y las 5
-   divergencias sobre v0.2.16 con las que se construyen los motores actuales.
+6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
+   actual, con dos generaciones (las divergencias sobre v0.2.16 y las 4 sobre v0.2.31).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
-   subcarpetas por era.
-8. [benches/](benches/) — 19 ejecuciones de la era anterior y 5 de la actual, para que
+   subcarpetas por versión.
+8. [benches/](benches/) — 19 ejecuciones de la era anterior y 15 de la actual, para que
    audites las tablas.
 9. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza.
 
-## Estado actual (20-11-2026)
+## Estado actual (15-12-2026)
+
+Motor **propio `0.1.80.1-linux-x86_64-hip-local`** = tag oficial v0.2.31 + nuestros 4
+parches actuales (ver [patches/era-actual/](patches/era-actual/)), SDK ROCm 10.3. Como
+vueltas atrás instaladas: `0.1.80`, `0.1.77` y `0.1.74.2`. Sirve IQ3_S con visión
+(`strata-vision` + mmproj Q8_0) en `192.168.0.35:8081`, contexto 94.000, KV int8 con
+16.384 residentes y caché de conversación en disco persistente con el escritor asíncrono
+(`STRATA_DISK_CACHE_ASYNC=1`), drafter DFlash2 con pack `strata1.q4_0-selq4`, y vector de
+control de velocidad (`experimental-speed-projection`, capa 4–44) activo. Flags de siempre:
+`STRATA_GDN_CHUNKED=1`, `STRATA_EXPDEC=0`, más `STRATA_ROUTE_WIN=1` (efecto en este modelo
+sin verificar, posible no-op). El trabajo vive en `~/Strata-upstream`, rama re-baseada
+`local/up8-rebase-0231` sobre el tag v0.2.31.
+
+### Estado a 20-11 (publicado el 20-11)
 
 Motor **propio `0.1.62.91`** = tag oficial v0.2.16 + commit propio `4a7d49cb9` (CacheKV del
 fork kinoyu-ai + IL-mmvq portado a HIP + 5 parches propios, ver [patches/era-actual/](patches/era-actual/)),

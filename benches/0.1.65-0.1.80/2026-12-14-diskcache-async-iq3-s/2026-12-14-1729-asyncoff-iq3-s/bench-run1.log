@@ -1,0 +1,56 @@
+Using the Strata server already running at http://192.168.0.35:8095.
+Running the suite (about 3-10 minutes) ...
+warming up (not measured) ...
+  calibrated: about 1.08 tokens per word
+chat: 3 short questions x 3 runs, up to 100 new tokens
+  run 1 q1: decode 85.4 tok/s, first token 0.485 s, 100 tokens
+  run 1 q2: decode 72.4 tok/s, first token 0.45 s, 100 tokens
+  run 1 q3: decode 67.1 tok/s, first token 0.465 s, 100 tokens
+  run 2 q1: decode 93.5 tok/s, first token 0.475 s, 100 tokens
+  run 2 q2: decode 78.3 tok/s, first token 0.442 s, 100 tokens
+  run 2 q3: decode 71.7 tok/s, first token 0.464 s, 100 tokens
+  run 3 q1: decode 92.6 tok/s, first token 0.475 s, 100 tokens
+  run 3 q2: decode 72.9 tok/s, first token 0.437 s, 100 tokens
+  run 3 q3: decode 73.0 tok/s, first token 0.459 s, 100 tokens
+4K prompt: 3 fresh prompts of about 4096 tokens, 24 new tokens
+  run 1: 4019 tokens, prompt 2397.0 tok/s (0 reused), first token 1.701 s
+  run 2: 4019 tokens, prompt 2568.5 tok/s (0 reused), first token 1.588 s
+  run 3: 4019 tokens, prompt 2548.5 tok/s (0 reused), first token 1.6 s
+16K prompt: 3 fresh prompts of about 16384 tokens, 24 new tokens
+  run 1: 16058 tokens, prompt 3504.2 tok/s (0 reused), first token 4.61 s
+  run 2: 16058 tokens, prompt 3582.1 tok/s (0 reused), first token 4.509 s
+  run 3: 16058 tokens, prompt 3566.9 tok/s (0 reused), first token 4.529 s
+agent: a session of 6 turns with four tools, x 3 runs
+  run 1 turn 0: prompt 609, reused 0, read 609, first token 1.175 s
+  run 1 turn 1: prompt 5765, reused 634, read 5131, first token 2.018 s
+  run 1 turn 2: prompt 7301, reused 5828, read 1473, first token 1.404 s
+  run 1 turn 3: prompt 10598, reused 7364, read 3234, first token 1.66 s
+  run 1 turn 4: prompt 12722, reused 10652, read 2070, first token 1.493 s
+  run 1 turn 5: prompt 15677, reused 12749, read 2928, first token 1.599 s
+  run 2 turn 0: prompt 609, reused 0, read 609, first token 1.468 s
+  run 2 turn 1: prompt 5766, reused 635, read 5131, first token 2.495 s
+  run 2 turn 2: prompt 7302, reused 5829, read 1473, first token 1.324 s
+  run 2 turn 3: prompt 10599, reused 7365, read 3234, first token 1.517 s
+  run 2 turn 4: prompt 12694, reused 10624, read 2070, first token 1.387 s
+  run 2 turn 5: prompt 15640, reused 12712, read 2928, first token 1.495 s
+  run 3 turn 0: prompt 609, reused 0, read 609, first token 1.224 s
+  run 3 turn 1: prompt 5757, reused 626, read 5131, first token 1.834 s
+  run 3 turn 2: prompt 7293, reused 5820, read 1473, first token 1.325 s
+  run 3 turn 3: prompt 10588, reused 7355, read 3233, first token 1.516 s
+  run 3 turn 4: prompt 12695, reused 10625, read 2070, first token 1.386 s
+  run 3 turn 5: prompt 15647, reused 12719, read 2928, first token 1.492 s
+
+Results (median, range over the runs):
+  chat decode tok/s                     73.00   (67.10 - 93.50, n=9)
+  chat first token (s)                   0.46   (0.44 - 0.48, n=9)
+  4K prompt tok/s                     2548.50   (2397.00 - 2568.50, n=3)
+  4K first token (s)                     1.60   (1.59 - 1.70, n=3)
+  16K prompt tok/s                    3566.90   (3504.20 - 3582.10, n=3)
+  16K first token (s)                    4.53   (4.51 - 4.61, n=3)
+  agent cache hit %                     71.47   (71.46 - 71.50, n=3)
+  agent re-read tokens/session           5.00   (5.00 - 5.00, n=3)
+  agent turn first token (s)             1.50   (1.32 - 2.50, n=15)
+  agent decode tok/s                    76.00   (64.20 - 100.00, n=15)
+
+Report: bench/runs/2026-12-14-1729-asyncoff-iq3-s/run1/2026-12-14-community-unknown-qwen3-8-flash-next-iq3-s/README.md
+Share it: open a pull request that adds the folder bench/runs/2026-12-14-1729-asyncoff-iq3-s/run1/2026-12-14-community-unknown-qwen3-8-flash-next-iq3-s (see docs/COMMUNITY_BENCHMARKS.md), or paste README.md into a GitHub issue. Home folders, user and host names and IP addresses are already replaced; read it once before you share it.

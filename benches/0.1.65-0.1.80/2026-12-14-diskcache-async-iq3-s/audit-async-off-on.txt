@@ -1,0 +1,20 @@
+== bench/results/2026-12-14-diskcache-async-iq3-s/2026-12-14-1729-asyncoff-iq3-s
+  engine=? cfg=9de935ae5d18 base=bench/bench-iq3_s-80async-off.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4350 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=44 discards_init=9
+  run1: chat media-9 78.54 drafts 73.3% | 4K dec 60.3 TTFTmax 1.701 prompt 2505 | 16K dec 68.2 TTFTmax 4.610 prompt 3551
+       agent n=18 media 75.16 mediana-turnos 74.45 turnmed 76.0 hit 71.47
+  run2: chat media-9 79.90 drafts 74.8% | 4K dec 66.9 TTFTmax 1.643 prompt 2514 | 16K dec 66.1 TTFTmax 4.561 prompt 3548
+       agent n=18 media 76.93 mediana-turnos 77.30 turnmed 80.4 hit 71.52
+
+== bench/results/2026-12-14-diskcache-async-iq3-s/2026-12-14-1732-asyncon-iq3-s
+  engine=? cfg=8c2ba22ca7a9 base=bench/bench-iq3_s-80async-on.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4350 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=20
+  run1: chat media-9 79.14 drafts 73.6% | 4K dec 62.1 TTFTmax 1.695 prompt 2490 | 16K dec 69.2 TTFTmax 4.641 prompt 3526
+       agent n=18 media 75.49 mediana-turnos 77.75 turnmed 78.0 hit 71.50
+  run2: chat media-9 79.36 drafts 73.9% | 4K dec 60.0 TTFTmax 1.652 prompt 2499 | 16K dec 69.7 TTFTmax 4.966 prompt 3439
+       agent n=18 media 74.46 mediana-turnos 74.30 turnmed 76.1 hit 71.48
+
+Δ run1: chat_media9 +0.76% | 4K_dec +2.93% | 16K_dec +1.42% | 4K_prompt -0.58% | 16K_prompt -0.69% | agent_media +0.44% | agent_mediana +4.43%
+Δ run2: chat_media9 -0.68% | 4K_dec -10.36% | 16K_dec +5.44% | 4K_prompt -0.58% | 16K_prompt -3.06% | agent_media -3.22% | agent_mediana -3.88%

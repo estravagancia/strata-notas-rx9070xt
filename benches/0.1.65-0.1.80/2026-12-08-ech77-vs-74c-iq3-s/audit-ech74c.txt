@@ -1,0 +1,9 @@
+== runs/2026-12-08-1829-ech74c
+  engine=0.1.74.2-linux-x86_64-hip-local cfg=47e4516e2e72 base=bench/bench-iq3_s-74c.json suite=long forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4219 dlopen=0 FATAL=0 +kv-disk park_ram=25
+  disco: 12288 MiB umbral=60001 park_disk=50 discards_init=2
+  run1: chat media-9 77.31 drafts 73.8% | 4K dec 55.0 TTFTmax 1.675 prompt 2503 | 16K dec 61.8 TTFTmax 4.648 prompt 3525 | 32K dec 56.5 TTFTmax 9.111 prompt 3554
+       agent n=18 media 74.91 mediana-turnos 74.95 turnmed 75.2 hit 70.90
+  run2: chat media-9 76.70 drafts 72.5% | 4K dec 54.6 TTFTmax 1.615 prompt 2535 | 16K dec 59.3 TTFTmax 4.558 prompt 3554 | 32K dec 58.9 TTFTmax 9.093 prompt 3555
+       agent n=18 media 73.86 mediana-turnos 73.00 turnmed 77.3 hit 70.89
+

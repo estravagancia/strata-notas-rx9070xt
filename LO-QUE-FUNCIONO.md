@@ -1,10 +1,10 @@
 # Lo que funcionó (medido en esta caja)
 
-Este fichero tiene dos bloques: **era actual** (clon v0.2.16, motores `0.1.62.9x`) arriba y
-debajo el **Histórico** de la era anterior, tal como se publicó. El contexto del corte:
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.31, motores `0.1.62.9x`
+… `0.1.80.1`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
+contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — lo que funcionó sobre v0.2.16
+# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.31)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto
 
@@ -28,8 +28,9 @@ es lo que da la verificación de A1.
 ## A3. Compilar con el SDK ROCm 10.3 del bundle (`p5-rocm-sdk-103-build`)
 
 **Qué:** los paquetes nuevos no propagan el flag de compilación HIP y sin él los `.cu` se
-compilaban como CUDA (error). Con el parche, `install-016291.sh` produce `0.1.62.91`, que es
-el motor en producción desde el 19-11. Comparado con el `.90` (ROCm apt): sin caída
+compilaban como CUDA (error). Con el parche, `install-016291.sh` produce `0.1.62.91`, que fue
+el motor en producción del 19-11 hasta la cadena de rebases del 22-11 (addendum en
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)). Comparado con el `.90` (ROCm apt): sin caída
 sistemática; tablas en [RESULTADOS.md](RESULTADOS.md), serie del 19-11.
 
 ## A4. El servidor nuevo (`terminal/serve`) con el endurecimiento local reaplicado
@@ -44,6 +45,55 @@ verificaron en vivo el 19-11 en el puerto de visión.
 **Qué:** `run-bench.sh` portado el 19-11 (brazos `bench-arms/`, chunk forzado). Las 5 muestras
 publicadas en [benches/0.1.62.9x/muestras/](benches/0.1.62.9x/muestras/) salieron de ahí, con
 la misma disciplina de consola fría que la era anterior.
+
+## A6. Rebase en seco antes de tocar nada (22-11 → 14-12)
+
+**Qué:** cuando sale un tag oficial nuevo, el primer paso es un rebase de prueba que no se
+compila ni se usa: solo cuenta cuántos de nuestros commits siguen haciendo falta y cuántos
+absorbió upstream. Con esa cuenta se decide si la fase vale la pena.
+
+**Verificación:** en los dos últimos saltos del tramo la sonda dio 101/101 y 102/102 sin
+paradas, y el rebase real de v0.2.31 dio **103 commits, 0 conflictos**; en el de 08-12 solo 2
+de 74 commits hicieron parada, y eran artefactos generados (se regeneran, no se fusionan).
+Nuestro código propio, pequeño y bien anclado, se re-lava barato: es la razón por la que la
+cadena de rebases fue barata en horas, no en días.
+
+## A7. El gate como no-regresión, no como promesa
+
+**Qué:** para promocionar un motor basta con (a) suites de pruebas del proyecto verdes y (b)
+un A/B sin regresión contra el motor en uso, misma suite y chunk. Si mide plano se promociona
+igual —es mantenimiento—; si baja algo, se para. Y si la sonda en seco dice que el tag no
+aporta nada a nuestra ruta, se deja pasar sin abrir fase (v0.2.23/.24/.25, ADR-U06; v0.2.30).
+
+**Verificación:** siete promociones y dos rechazos entre el 22-11 y el 14-12 sin una sola
+regresión en producción detectada tarde; todas las parejas medidas están en
+[benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/).
+
+## A8. Dejar que upstream se coma tu parche (CacheKV → `--conversation-cache-*`)
+
+**Qué:** v0.2.27 (04-12) trajo su propia caché de conversación en disco, la misma idea que
+llevábamos portada del fork kinoyu-ai desde el 18-11. Nuestro parche CacheKV se retiró y la
+config de producción usa la bandera nativa. Lo único que upstream aún no trae es la variante
+asíncrona: ese sigue siendo nuestro (parche 0009 en [patches/era-actual/](patches/era-actual/)).
+
+**Verificación:** la caché nativa funciona en producción desde el 04-12, y su prueba llegó
+sola, con un matiz que preferimos contar: el 14-12 a las 22:09 un incidente real (valores
+«no número» a 71.577 tokens) tiró el engine; el request siguiente reconstruyó la conversación
+**completamente en frío** (cero reuso de caché) y el motor la leyó a 3.317 tok/s en 21,6 s;
+la caché en disco dio el relevo desde el request siguiente (72.005 tokens reutilizados). El
+usuario solo vio un reintento. Es el mismo patrón que en la era anterior:
+la mejor suerte para un parche local es dejar de necesitarlo.
+
+## A9. Visión en la misma caja, sin pagar el error de octubre
+
+**Qué:** el descarte de la era anterior («Visión en la GPU → 1 GiB que se paga en chat») no
+era contra la visión: era contra ir sin medir. Con el motor `0.1.74.2` montamos el brazo de
+visión (`strata-vision` + mmproj Q8_0) y lo pasamos al verificador en runtime antes de
+promoverlo. Producción con visión desde el 05-12, conviviendo con el brazo de texto puro.
+
+**Verificación:** verificado en runtime el 04-12 (lectura de imágenes) y en producción desde el
+05-12. Coste de velocidad en nuestro uso: no lo medimos aparte; lo que sí medimos es que el
+bench sin visión no cambió respecto a sus controles (RESULTADOS.md, series del tramo).
 
 ---
 
