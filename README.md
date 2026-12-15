@@ -22,7 +22,7 @@ de [HISTORIA.md](HISTORIA.md).
 La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
 motor propio **`0.1.80.1`** —base tag v0.2.31 + nuestros 4 parches (ver
 [patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, contexto
-94.000, **con visión**, servido en la red local (puerto 8081). La config real está en
+94.000, **con visión**, servido en la red local. La config real está en
 [configs/0.1.80.1/](configs/0.1.80.1/).
 
 Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La ejecución
@@ -77,7 +77,7 @@ era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
 Motor **propio `0.1.80.1-linux-x86_64-hip-local`** = tag oficial v0.2.31 + nuestros 4
 parches actuales (ver [patches/era-actual/](patches/era-actual/)), SDK ROCm 10.3. Como
 vueltas atrás instaladas: `0.1.80`, `0.1.77` y `0.1.74.2`. Sirve IQ3_S con visión
-(`strata-vision` + mmproj Q8_0) en `192.168.0.35:8081`, contexto 94.000, KV int8 con
+(`strata-vision` + mmproj Q8_0) en la red local, contexto 94.000, KV int8 con
 16.384 residentes y caché de conversación en disco persistente con el escritor asíncrono
 (`STRATA_DISK_CACHE_ASYNC=1`), drafter DFlash2 con pack `strata1.q4_0-selq4`, y vector de
 control de velocidad (`experimental-speed-projection`, capa 4–44) activo. Flags de siempre:

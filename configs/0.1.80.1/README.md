@@ -6,7 +6,7 @@ configuración de producción de esta caja con el motor `0.1.80.1-linux-x86_64-h
 
 | fichero | qué es |
 |---|---|
-| `strata-iq3_s-vision-up-232.json` | **producción**: IQ3_S con visión, contexto 94.000, puerto 8081 en la red local |
+| `strata-iq3_s-vision-up-232.json` | **producción**: IQ3_S con visión, contexto 94.000, servido en la red local |
 | `strata-iq3_s-up-231.control.json` | brazo de control sin visión (el que se usa en los A/B como control `-231`; aquí renombrado con sufijo `.control`) |
 
 ## Qué cambió respecto a `0.1.62.91` ([../0.1.62.91/](../0.1.62.91/))
