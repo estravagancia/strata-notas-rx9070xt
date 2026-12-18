@@ -22,7 +22,7 @@ versiones. Este documento es el índice de las dos.
 | motores construidos | 0.1.49 → **0.1.57.91** (el último, sobre la etiqueta v0.2.11 + CacheKV + IL-mmvq) | **0.1.62.90** y **0.1.62.91** (sobre v0.2.16 + CacheKV + IL-mmvq) |
 | de dónde sale el servidor | del checkout viejo (`serve/`) | del propio clon nuevo (`terminal/serve/`), que es como upstream organiza el proyecto desde su reestructuración |
 | herramienta de medida | `~/Strata/bench/` | `~/Strata-upstream/bench/` (portada el 19-11) |
-| en marcha hoy (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local |
+| en marcha al cierre del corte (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local (hoy: `0.1.84.1` con contexto hasta 131.072 — ver los addenda del final) |
 
 ## Por qué se cortó, si la era anterior funcionaba
 
@@ -99,7 +99,9 @@ abrirlas y traer las celdas de las tablas gfx12 del fork ajeno (bsorensen110, ve
 
 Las flags del motor son **las mismas** de la era anterior: mismo pack, mismos modelos,
 mismo contexto de 94.000, KV en int8 con 16.384 residentes, anillo de prompt, DFlash2,
-CacheKV en disco. Lo que cambia es de dónde se arranca y dos decisiones de uso ajenas al
+CacheKV en disco. *(Estado del 18-11, así se publicó; luego la era siguió: el brazo de
+producción subió a contexto 131.072 con vector de control y el journal KV se sumó a la
+serie — tercer addendum al final.)* Lo que cambia es de dónde se arranca y dos decisiones de uso ajenas al
 motor:
 
 - El servidor y las configs viven ahora en el clon nuevo (`terminal/`), con sus propios
