@@ -30,3 +30,6 @@ de la ejecución.
 No están copiadas aquí las series del tramo `.69 → .74.2` (P9) y otras ejecuciones de
 sondeo del mismo periodo: en `~/Strata-upstream/bench/results/` están completas, y en este
 repo solo publicamos las que sostienen una tabla.
+
+**Saneado (ampliado el 18-12):** en las copias publicadas de estos artefactos la IP LAN de
+la caja está sustituida por `127.0.0.1`; todo lo demás queda crudo para que se pueda auditar.

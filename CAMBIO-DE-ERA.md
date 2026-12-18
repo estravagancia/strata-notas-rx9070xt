@@ -166,6 +166,11 @@ Y en los textos: cada fichero (`README.md`, `PASOS.md`, `RESULTADOS.md`,
 `LO-QUE-FUNCIONO.md`, `LO-QUE-NO-FUNCIONO.md`) abre con la era actual y debajo conserva,
 sin reescribir, un bloque **Histórico — era 0.1.57.x**, que es lo publicado hasta el 17-11.
 
+**Saneado (ampliado el 18-12):** en todas las copias publicadas de esta era —configs, brazos
+de bench, `run-bench.sh` y los `.patch` de `patches/era-actual/`— la IP LAN de la caja está
+sustituida por `127.0.0.1`. En los `.patch` solo se toca la línea añadida (el host del config
+de ejemplo), así que siguen aplicando igual; el historial git conserva los valores originales.
+
 ---
 
 # Addendum (15-12-2026): la era siguió — v0.2.16 → v0.2.31

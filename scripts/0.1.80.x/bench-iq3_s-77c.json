@@ -77,7 +77,7 @@
     "/home/estravagancia/Strata-data/rocm-10.3/lib",
     "/home/estravagancia/Strata-data/rocm-10.3/devel/_rocm_sdk_devel/lib"
   ],
-  "host": "192.168.0.35",
+  "host": "127.0.0.1",
   "port": 8094,
   "backend": "hip",
   "gpu": 0,

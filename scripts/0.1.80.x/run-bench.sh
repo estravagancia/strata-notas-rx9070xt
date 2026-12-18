@@ -34,8 +34,8 @@ PY=/home/estravagancia/Strata/.venv/bin/python
 # El runner no toca 8081 en absoluto: comprueba que SU puerto esté libre.
 PORT=${PORT:-8094}
 BENCH_EXTRA=${BENCH_EXTRA:-}   # p. ej. "--long" para el prompt de ~32K tokens
-HEALTH=http://192.168.0.35:$PORT/health
-URL=http://192.168.0.35:$PORT
+HEALTH=http://127.0.0.1:$PORT/health
+URL=http://127.0.0.1:$PORT
 
 LABEL=$1; [ -n "$LABEL" ] || { echo "uso: $0 LABEL [--det] [--extra ARGS] [--config JSON]" >&2; exit 64; }
 shift

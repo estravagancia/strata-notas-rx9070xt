@@ -24,3 +24,6 @@ Diff real entre las configs del 20-11 y la del 14-12 (lo demás son rutas):
 
 Los valores de rutas (`/home/estravagancia/...`) son los de esta caja; sustitúyelos si
 repite la receta.
+
+**Saneado (ampliado el 18-12):** en estas copias publicadas la IP LAN de la caja está
+sustituida por `127.0.0.1`; lo demás queda crudo para que se pueda auditar.
