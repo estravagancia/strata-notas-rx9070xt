@@ -323,10 +323,29 @@ seguridad y cayó un write completo. El veredicto del usuario esa tarde: «ha su
 prueba». Todavía no es un motor instalado: es una rama con su brazo de prueba, y ese es el
 siguiente paso pendiente.
 
-El 18-12 salió v0.2.34 (motor `0.1.84`): la sonda en seco ya está hecha —cero parches propios
-absorbidos, cuatro conflictos todos nuestros, el fallo de los «no número» sigue sin arreglo— y
-la decisión de subir o no queda para la siguiente fase. Con esto se cierra la crónica
-publicada; lo que venga después irá en una edición futura.
+**El mismo 18-12, por la noche, el salto se hizo solo.** Lo que a mediodía era una sonda en
+seco era por la tarde la era nueva: rebase de nuestra serie sobre v0.2.34 (187 commits) con
+exactamente los cuatro conflictos que la sonda había anunciado, gates completos verdes —con
+una sorpresa: los dos defectos del servidor que arrastrábamos desde v0.2.33 los había
+arreglado upstream—, y un A/B de cierre de era que por primera vez se corrió **con la
+configuración de producción** (el mismo pack de borrador y el mismo muestreo que los brazos
+vivos): sin regresión, motor `0.1.84.1` adoptado, siete brazos alineados, swap lanzado por el
+usuario a las 14:05.
+
+El journal KV cerró el mismo día con una lección propia: su planificador creía en un cálculo
+aproximado del tamaño y rechazaba los deltas *después* de pagar la captura. Una sesión viva
+quedó congelada en 77.515 tokens, pagando cada turno una escritura condenada —unos 100 GB de
+SSD desperdiciados en un día, sin corrupción alguna porque el diseño fail-closed aguantó—. La
+sexta fase comprueba ya los bytes reales antes de tocar nada. Promovido a motor instalado y
+encendido en todos los brazos: «está funcionando bien, así que en todos».
+
+Quedaron dos avisos nuevos en el cuaderno: cambiar solo el programa del servidor también
+resetea la caché de conversación (su clave incluye hasta las variables de entorno), y el fallo
+de los «no número» cambió de forma —dos episodios a 28.547 y 36.199 tokens, cuando todos los
+anteriores estaban por encima de 52.000— con la recuperación funcionando en ambos. Y una
+decisión de no-hacer: los parches abiertos del fork amigo que nos dio las guardas no se
+portan; si upstream los absorbe en la siguiente versión, los traemos gratis. Con esto sigue la
+crónica; el método es el mismo desde octubre.
 
 ## Qué se logró, en números comprensibles
 

@@ -1,0 +1,107 @@
+From b5dfcb1eccd05e7bff7fe158f3af093e9be74b12 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 00:23:41 +0000
+Subject: [PATCH 2/7] [Other] journal-kv: plan de desarrollo en 5 fases con
+ gates y aceptacion por fase
+
+---
+ JOURNAL-KV-PLAN.md | 87 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 87 insertions(+)
+ create mode 100644 JOURNAL-KV-PLAN.md
+
+diff --git a/JOURNAL-KV-PLAN.md b/JOURNAL-KV-PLAN.md
+new file mode 100644
+index 000000000..8fd8683c7
+--- /dev/null
++++ b/JOURNAL-KV-PLAN.md
+@@ -0,0 +1,87 @@
++# Plan de desarrollo — journal KV incremental
++Rama: `local/journal-kv-0233` (worktree `journal-kv/`, base `3bafc6c9c`). Diseño: `JOURNAL-KV-DESIGN.md`.
++Regla rectoria (nuestra + AGENTS upstream): el camino por defecto queda byte a byte como hoy; journal = opt-in.
++
++## Fase 1 — Formato session file v2 (plumbing, sin cambio de comportamiento)
++Ficheros: `engine/src/core/conversation_file.cpp`, `include/strata/core/conversation_file.hpp`,
++`include/strata/core/conversation_cache.hpp`.
++1. `kVersion` 1→2 en el writer; el reader acepta versiones 1 y 2 (rechazo explícito de >2).
++2. `ConversationKv` y `SessionKvSource` ganan `int64_t row_base = 0`; `put_kv_header`/parse escriben/leen
++   un octavo i64 solo en v2; v1 ⇒ `row_base = 0` implícito. Validaciones: `row_base ≥ 0`,
++   `row_base + cells ≤` límite de tokens del runtime (geometry[?]/max_context), coherencia con el
++   tamaño de las 5 partes (`sizes == filas × stride`).
++3. El commentario del header en `conversation_file.hpp:1-4` y `docs/DETAILS.md §Session files`: NO se toca
++   DETAILS.md (doc de upstream; nota local en este fichero).
++Tests (en `conversation_file_test.cpp`): round-trip v2 con `row_base>0` sintético; v1 escrito a la fuerza
++(hook de test o versión forzada interna) se lee con `row_base=0`; rechazo de v3; rechazo de cabecera KV
++con tamaño inconsistente.
++Aceptación: todos los tests de conversación verdes (ctest subset `-R conversation`) SIN cambios de
++comportamiento observable — el writer emite v2 pero todo se lee por el mismo camino.
++Commit: `[Engine] journal-kv F1: session file v2 con row_base por capa KV`.
++
++## Fase 2 — Captura de cola (`conversation_snapshot_save_delta`)
++Ficheros: `engine/src/core/conversation_snapshot.cpp`, `include/strata/core/conversation_snapshot.hpp`
++(+ espejo CUDA/Metal/SYCL donde exista la variante — comprobar `engine/metal`, `engine/sycl`).
++1. Helper nuevo que llama a `layout()`/`valid()`/`pools()` existentes y copia solo `[keep, sizes)` por
++   parte con la MISMA fórmula de `keep` del reuse (`conversation_snapshot.cpp:470-473`: páginas
++   completas + filas completas del indexer; página parcial y spare row se recopian) en buffers nuevos
++   dimensionados a la cola. Rellena `ConversationKv.row_base = keep_filas`.
++2. Checkpoints en el delta: solo `ids/imgs/used`, vectores pesados vacíos (decisión de diseño §2).
++3. `conversation_snapshot_bytes_delta` para el estimate del reserve.
++Tests (`conversation_snapshot_test.cpp` + variante existente): delta aplicado sobre la imagen base
++reproduce byte a byte el snapshot completo de `upto2` (propiedad: full == base+delta) para kv int8/q4 y
++con indexer; edición/rewind → helper se niega (devuelve error), no produce deltas falsos.
++Aceptación: propiedad full==base+delta exacta en bytes; cero cambios en la ruta no-journal.
++Commit: `[Engine] journal-kv F2: captura de cola delta con row_base`.
++
++## Fase 3 — Disk cache segmentado (append atómico + índice STKVIX2)
++Ficheros: `include/strata/core/conversation_disk.hpp`, `conversation_disk_async.hpp`, tests
++`conversation_disk_test.cpp`, `conversation_disk_async_test.cpp`, `conversation_persistent_test.cpp`.
++1. `Entry` gana `std::vector<uint64_t> seg_rows` (o lista de segmentos por stage con `(row_base,cells)`);
++   nombres `stage-<k>-seg<n>.bin`; `index.bin` magic `STKVIX2` + cadena esperada; `recover()` valida
++   continuidad sin huecos y tamaños, descarta la entrada entera ante cualquier inconsistencia.
++2. `store_journal(...)` nuevo: solo cuando la nueva conversación cubre estrictamente la live ids de una
++   entrada con cadena v2 íntegra y `from == upto_comiteado`; renombra segmentos a la dir de la entrada y
++   reescribe el índice por `.index-<seq>` + rename + fsync dir (los restos los limpia `recover()`); ante
++   cualquier fallo, la cadena anterior queda intacta. `contains()/best()/supersede` siguen igual.
++3. Compactación: >32 segmentos o suma de deltas > ½ snapshot ⇒ reescritura completa v2 y truncado.
++4. Budget: `reserve()` estima el delta; `e.bytes` = Σ segmentos + índices.
++Tests: round-trip append×N→restart; corte simulado (segmento renombrado, índice viejo) → recover con
++cadena previa; hueco artificial en cadena → discard; compactación; budget exacto; mezcla v1/v2 → la v1 no
++se extiende (se reescribe completa al tocarla).
++Aceptación: ctest `-R conversation` verde + py-serve sin regresión.
++Commit: `[Engine] journal-kv F3: entradas segmentadas con append atomico e indice STKVIX2`.
++
++## Fase 4 — Restore multi-segmento + flag de activación
++Ficheros: `engine/src/program/generate.cpp` (ruta ~:24475 y `enqueue_disk` ~:16957), knobs en
++`terminal/data/settings-register.json` + `docs/SETTINGS.md` solo si hacemos flag del engine; decisión
++alternativa: env `STRATA_JOURNAL_KV=1` como `STRATA_DISK_CACHE_ASYNC` (misma política opt-in, sin tocar
++el registro de upstream — preferida).
++1. Restore: seg0 completo + append de cada delta (validar identity/geometry/`row_base` contiguo y
++   tamaños) antes de `conversation_snapshot_validate`.
++2. `enqueue_disk`: si journal activo y hay entrada extensible → ruta delta; si no, camino actual.
++3. Launchers/configs nuestros: brazo `-up` prueba con el env (preparado, lo lanza el usuario).
++Tests: `py-serve` suite completa (baseline 2895 OK + 2 conocidos `.33`); test end-to-end en
++`conversation_disk_async_test` ya cubre engine-side; verificación manual con brazo.
++Aceptación: restauración cross-restart de una conversación journalizada = mismos tokens que v1.
++Commit: `[Engine] journal-kv F4: restore multi-segmento y activacion opt-in`.
++
++## Fase 5 — Gates completos + A/B en producción (lo lanza el usuario)
++1. Build completo `build-rocm103d-0233-mmb` + q4lite (receta de la era, flags HIP completos).
++2. ctest completo vs baseline de la era (5 conocidos + 2 `qwen4_kind.py`); py-serve; paridad propia.
++3. A/B IQ3_S `-up`: métricas por sección `engine started` — `transfer_bytes`/turno (objetivo ~MBs vs
++   1,85 GB), `capture_ms` (~ms vs 330), lentas <55 (base 28/204), pausas GPU (base 11/día), restauración
++   cross-restart intacta. Suite y chunk idénticos; brazo único residente; `bench/audit-bench.py`.
++4. Cierre: changelog + SESSION + `bench/backup-files.sh`; decisión del usuario sobre fijar el flag en
++   `-up` normal o mantener variante.
++
++## Calendario de trabajo (sesiones, sin contar esperas de build)
++F1 ≈ 1 sesión; F2 ≈ 1-2; F3 ≈ 2 (la mayor: recovery/atomicidad); F4 ≈ 1; F5 ≈ builds + una ventana de
++A/B del usuario. Total estimado: 5-7 sesiones de código + 1-2 ventanas de medición.
++
++## Orden y puntos de no retorno
++- Cada fase commitea verde por separado; cualquier fase en rojo >1 intento con el mismo patrón → parar y
++  re-diseñar esa pieza (regla anti-repetición).
++- Si F2 demuestra que full≠base+delta byte a byte en algún modo KV (p. ej. spare row del indexer con
++  kv_mode raro), se acota journal a los modos verificados y el resto cae a completo — no se fuerza.
++- Producción no se toca hasta F5; swap solo con OK explícito del usuario.
+-- 
+2.53.0
+

@@ -111,7 +111,7 @@ serie re-plantada sigue en `0.1.83.1` ([patches/era-actual/series-engine-v0.2.33
 ~1,9 GB **por turno**. El journal convierte eso en append del trozo nuevo: fichero de sesión
 v2 con base de filas por capa, entradas segmentadas con índice propio, commit atómico y
 recuperación; diseño **fail-closed** (un delta que no encaja se rechaza y cae el write
-completo — nunca se guarda nada sospechoso). Cuatro fases en rama aparte, opt-in por env
+completo — nunca se guarda nada sospechoso). Seis fases en rama aparte, opt-in por env
 `STRATA_JOURNAL_KV=1`, camino por defecto byte-idéntico.
 
 **Verificación:** gates por fase (suitas de engine y del servidor verdes); A/B sin regresión
@@ -119,7 +119,16 @@ en suite corta; y la prueba dura, uso real con sesión viva de >105.000 tokens: 
 de 10–35 ms en la jornada, restauración tras reinicio de 114.693 tokens en 775 ms por
 segmentos, y los rechazos del log funcionando como diseño. Evidencia cruda y greps de
 re-auditoría: [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).
-Aún no es motor instalado: es rama con brazo de prueba, y así lo decimos.
+
+**Cierre y promoción (18-12 noche):** dos fases más, F5 (gates de era + A/B off/on) y **F6**,
+que corrigió su propio bug de planificación: el presupuesto del delta se comprobaba con un
+estimate *antes* de capturar pero se rechazaba en el commit *después*, así que una sesión viva
+quedó congelada en 77.515 tokens pagando cada turno captura y staging condenados (~100 GB de
+SSD desperdiciados; cero corrupción, el fail-closed aguantó). F6 comprueba los bytes reales
+antes de capturar y cae a write completo con aviso legible. Promovido a motor instalado: forma
+parte de `0.1.83.2` y de `0.1.84.1`, y está activado en los siete brazos por decisión del
+usuario. Las fases completas, como parches por fase, en
+[patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/).
 
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 

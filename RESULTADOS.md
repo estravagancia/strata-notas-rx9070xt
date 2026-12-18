@@ -194,10 +194,12 @@ nativa de v0.2.27 sustituyó a nuestro porte CacheKV), y controles duros (parida
 pruebas, A/B sin regresión) en cada salto. La tabla de qué se promocionó y por qué está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-## Series 15-12 → 18-12 (bases v0.2.32/v0.2.33, motores `0.1.81.1` y `0.1.83.1`)
+## Series 15-12 → 18-12 (bases v0.2.32/v0.2.33/v0.2.34, motores `0.1.81.1`, `0.1.83.1` y `0.1.84.1`)
 
-Cuatro ejecuciones nuevas; todas comparables solo entre sí (otra base y otro protocolo de
+Cinco ejecuciones nuevas; todas comparables solo entre sí (otra base y otro protocolo de
 brazo que la serie anterior). Mismo método: run1 warm-up, run2 válida, auditor publicado.
+La última pareja (cierre de `.34`) es la primera con configuración de producción: ver su
+sección al final del bloque.
 
 ### A/B largo del escritor asíncrono con visión (`0.1.81.1`, 16-12): sin poder discriminatorio
 
@@ -231,12 +233,48 @@ La ganancia real es la evidencia pasiva con sesión viva de >105.000 tokens: res
 reinicio de 114.693 tokens en 775 ms por segmentos, 167 añadidos en la jornada a 10–35 ms, y
 decodificación sin cambio (63–79 tok/s). [Serie](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) con el fichero de evidencia y los greps de re-auditoría.
 
+### Cierre de era: `0.1.84.1` vs `0.1.83.2` (18-12, base v0.2.34) — sin regresión
+
+Primera pareja de la caja corrida **con la configuración de producción**: ambos brazos con el
+mismo pack y el mismo drafter que los brazos vivos (`strata1.q4_0-selq4`) y muestreo
+temperature 0,7 en la suite (verificado en sus `strata-bench.json`); siguen sin visión ni
+vector de control, y la suite es corta. Brazos byte-idénticos salvo exe/log/port; ambos con
+journal+async ON y chunk forzado 16. Run2 válido; las medias por métrica están en los `audit-*.txt` publicados con la serie.
+
+**Veredicto: sin regresión.** Las diferencias entre motores (chat −1,1 · agente −2,9 ·
+4K +4,2) quedan dentro de la variación intra-motor observada entre run1 y run2 del mismo
+brazo (`.83.2`: chat 77,91→79,08, agente 76,96→74,09; `.84.1`: chat 78,34→77,97, agente
+69,81→71,18). El acierto de caché del agente es idéntico (71,48 vs 71,51). Con los gates
+completos en verde (ctest = solo los 5 conocidos por nombre; paridad mmvq propia pasada;
+py-serve 2971 OK/0 — los 2 defectos `qwen4_kind` de `.33` los arregló upstream), se aceptó
+el A/B y los 7 brazos se alinearon a `0.1.84.1` (backups `*.pre-841`). FATAL=0 en ambos,
+cero eventos non-finite, cero rechazos del journal; los 20 `waited` por brazo son la válvula
+ADR-U10 funcionando normal. [Serie](benches/0.1.84/2026-12-18-p14-841-vs-832-iq3-s/) con
+audits y README de la pareja.
+
 ### Balance del tramo nuevo
 
 Dos promociones (`0.1.81.1`, `0.1.83.1`) otra vez planas en velocidad, una decisión de diseño
 contra upstream (mmB, con paridad verificada), un drafter adoptado para el brazo grande
 (+3,8 % chat) y un subsistema propio que cambia un coste estructural (gigabytes por turno →
-milisegundos) sin tocar la velocidad. v0.2.34 queda en evaluación con la sonda hecha.
+milisegundos) sin tocar la velocidad. La tercera promoción del día (`0.1.84.1`, base
+v0.2.34) también quedó plana: ver la pareja anterior, ya con configuración de producción.
+El journal KV se promovió a todos los brazos tras F6 (tercer addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+
+### Observaciones pasivas del 18-12 noche (sin bench: logs EN USO)
+
+- Primer arranque de producción con `0.1.84.1` (14:05): journal F6 sin rechazos, dos caídas
+  normales a escritura completa por presupuesto (`exceeds the compaction budget`), `waited` =
+  válvula ADR-U10 normal.
+- **#879 ×2 en la misma sesión a contextos pequeños** (non-finite en decode positions 28.547
+  y 36.199) — antes todos los eventos conocidos estaban entre 52k y 80k; encaja con el
+  comentario comunitario del 15-12 (~32k prefills frescos, gfx1201). La recuperación
+  diseñada funcionó en ambos (descarte + relectura fría, servicio continuo). Sin fix
+  upstream hasta `.34` incluido; sigue siendo el único defecto activo de la caja.
+- **Trampa del pase de era**: cambiar solo el serve también descarta la caché en disco (el
+  serve nuevo inyecta env nuevas al engine y la clave de compatibilidad incluye argv+env) →
+  un prefill en frío por brazo y por pase, ya pagado.
 
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)
 

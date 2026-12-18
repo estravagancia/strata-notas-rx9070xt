@@ -121,7 +121,29 @@ Día de uso real con el brazo journal en el puerto de producción: sesión viva 
 Veredicto del usuario: «ha superado la prueba». Pendiente: promoverlo a motor instalado.
 Sonda en seco de **v0.2.34** (motor `0.1.84`, 247 commits): 0 parches absorbidos, 4 conflictos
 todos nuestros, #879 sigue sin fix, y upstream retira el host q4-lite separado → decisión de
-subir o no, para la siguiente fase. Con esto se cierra la cronología publicada.
+subir o no, para la siguiente fase.
+
+## 18-12 (noche) — v0.2.34 adoptada: motor `0.1.84.1` en producción y journal KV en todos los brazos
+
+El mismo día se ejecutó el salto. La sonda en seco acertó de pleno: el rebase de nuestra
+serie sobre `v0.2.34` (187 commits) tuvo exactamente los 4 conflictos anunciados (stamp,
+`server.py`, register/SETTINGS). Gates completos verdes: ctest con solo los 5 fallos
+conocidos —**compararlos por nombre, los ids cambian entre árboles**—, paridad mmvq propia
+passed, y py-serve **2971 OK / 0 defectos**: los 2 defectos `qwen4_kind` que heredamos de
+`.33` los arregló upstream en `.34` (nuevo baseline). Componente `0.1.84.1` instalado y
+A/B de era contra `.83.2` **sin regresión** — y esta vez con la configuración de producción
+(mismo pack y drafter, temperature 0,7), publicado en [benches/0.1.84/](benches/0.1.84/).
+Los 7 brazos alineados (backups `*.pre-841`) y swap lanzado por el usuario a las 14:05.
+
+El journal KV se cerró con **F6**: el presupuesto del delta debe comprobarse con los bytes
+reales *antes* de capturar; sin eso, una sesión viva quedó congelada en 77.515 tokens y cada
+turno pagaba captura + staging condenados (~100 GB de SSD desperdiciados, cero corrupción).
+Promovido a todos los brazos («está funcionando bien, así que en todos»). Dos avisos nuevos
+quedan documentados: cambiar solo el serve también descarta la caché en disco (la clave
+incluye argv+env), y #879 apareció por primera vez a contextos pequeños (28.547/36.199) con
+recuperación funcionando. Decisión ADR-U12: no portar los PRs abiertos del fork de las
+guardas; esperar a v0.2.35+. Detalle completo en el tercer addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
 ---
 

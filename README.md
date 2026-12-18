@@ -11,7 +11,7 @@ los produjo. Donde no hay medida, lo decimos.
 
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
-upstream rebase tras rebase hasta v0.2.31 (hoy motor `0.1.80.1`). Este README abre con la
+upstream rebase tras rebase hasta v0.2.34 (hoy motor `0.1.84.1`). Este README abre con la
 **era actual**; debajo queda como **Histórico** todo lo publicado hasta el 17-11 sobre la
 era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
@@ -20,22 +20,29 @@ de [HISTORIA.md](HISTORIA.md).
 ## Qué produce hoy esta caja (era actual)
 
 La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
-motor propio **`0.1.83.1`** —base tag v0.2.33 + nuestra serie (ver
-[patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, contexto
-94.000, **con visión**, servido en la red local. La config real está en
-[configs/0.1.83.1/](configs/0.1.83.1/). Como familia alternativa sirve también
-**Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal, geometría q4_lite, drafter
-DFlash2 w4); el usuario elige el brazo en cada arranque.
+motor propio **`0.1.84.1`** —base tag v0.2.34 + nuestra serie re-plantada: journal KV
+propio F1–F6 + escritor asíncrono de caché en disco + variante mmB de IL-mmvq (ver
+[patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, servido en la
+red local. Los configs reales alineados están en [configs/0.1.84.1/](configs/0.1.84.1/);
+la era anterior (`0.1.83.1`, v0.2.33) queda documentada en `configs/0.1.83.1/`. El brazo
+en producción al documentarse esta era usaba contexto 131.072 con vector de control; como
+familia alternativa sirve también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal,
+geometría q4_lite, drafter DFlash2 w4); el usuario elige el brazo en cada arranque.
 
-Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La ejecución
-auditada **más cercana a la configuración actual** es la pareja del 14-12 (motor `0.1.80`
-vs `0.1.77`, IQ3_S, chunk 16.384); sigue marcada como validación porque el bench usa el
-pack de borrador antiguo (`dflash2.q4_0.pack`) y temperature 0, mientras la producción usa
-`strata1.q4_0-selq4` y temperature 0,7, y los brazos del bench iban sin visión ni
-vector de control. **No hay todavía una ejecución auditada con la configuración de
-producción**, así que publicamos estas cifras etiquetadas como lo que son: cómo se validó
-cada motor, no el rendimiento exacto de hoy. Motor `0.1.80`, valores del run2 válido que
-publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
+La ejecución auditada **más cercana a la configuración actual** es el A/B de cierre de era
+del 18-12 (`0.1.84.1` vs `0.1.83.2`, ver
+[benches/0.1.84/](benches/0.1.84/)): por primera vez los brazos de bench usaban **el mismo
+pack de borrador y el mismo muestreo que la producción** (`strata1.q4_0-selq4`, temperature
+0,7), aunque sin visión ni vector de control. Resultado: **sin regresión**, chat 78,0 tok/s
+en el motor nuevo (run2 válido; medias de `audit-bench.py`). Sigue sin haber una ejecución
+auditada con la configuración de producción completa (brazo con visión y cvec).
+
+Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La pareja del
+14-12 (motor `0.1.80` vs `0.1.77`, IQ3_S, chunk 16.384) sigue marcada como **configuración
+de validación** porque el bench usaba el pack de borrador antiguo (`dflash2.q4_0.pack`) y
+temperature 0, mientras la producción usa `strata1.q4_0-selq4` y temperature 0,7, y los
+brazos del bench iban sin visión ni vector de control. Motor `0.1.80`, valores del run2
+válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
 reportadas por `audit-bench.py` —:
 
 | Métrica | Valor (medida 14-12, configuración de validación) |
@@ -58,19 +65,21 @@ DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheK
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
 era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
 
-## Estado actual (18-12-2026)
+## Estado actual (18-12-2026, noche)
 
-Motor **propio `0.1.83.1-linux-x86_64-hip-local`** = tag oficial v0.2.33 + nuestra serie
-(porte del escritor asíncrono con ajuste ADR-U10, IL-mmvq variante mmB, guards q4lite y stamp
-local; ver [patches/era-actual/series-engine-v0.2.33.patch](patches/era-actual/)), SDK ROCm
-10.3. Como vueltas atrás instaladas: `0.1.81.1` y `0.1.80.1`. En uso dos familias, a elección
-del usuario en cada arranque: **IQ3_S con visión** (contexto 94.000, caché de conversación en
-disco persistente con escritor asíncrono, vector de control) y **Qwen4-35B-A3B UD-Q8_K_XL con
-visión** (motor principal con geometría q4_lite, drafter DFlash2 w4 adoptado el 17-12,
-contexto >64k verificado en vivo). El trabajo vive en `~/Strata-upstream`, rama re-baseada
-`local/up11-rebase-0233` sobre el tag v0.2.33. En una rama aparte, el **journal KV propio**,
-validado en producción el 18-12 pero aún sin instalar como motor (pendiente del usuario). La
-siguiente base oficial, v0.2.34 (motor `0.1.84`), está sondeada en seco y en evaluación.
+Motor **propio `0.1.84.1`** = tag oficial v0.2.34 + nuestra serie re-plantada (journal KV
+propio F1–F6, escritor asíncrono de caché en disco con ajuste ADR-U10, IL-mmvq variante
+mmB, guards y stamp local; ver [patches/era-actual/](patches/era-actual/)), SDK ROCm 10.3.
+El A/B de cierre de era (`0.1.84.1` vs `0.1.83.2`, con configuración de producción) quedó
+**sin regresión** y el motor se adoptó con los gates completos en verde. Como vueltas atrás
+instaladas: `0.1.83.1` y `0.1.81.1`. En uso dos familias, a elección del usuario en cada
+arranque: **IQ3_S** (caché de conversación en disco con escritor asíncrono y journal KV
+activo en los siete brazos, vector de control, contexto hasta 131.072) y **Qwen4-35B-A3B
+UD-Q8_K_XL con visión** (motor principal con geometría q4_lite, drafter DFlash2 w4
+adoptado el 17-12, contexto >64k verificado en vivo). El trabajo vive en
+`~/Strata-upstream`, rama de la era re-baseada sobre el tag v0.2.34. El journal KV propio,
+nacido en rama aparte, quedó promovido a motor instalado el 18-12 por la noche. La
+siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35+ (ADR-U12).
 
 ## Por dónde empezar
 

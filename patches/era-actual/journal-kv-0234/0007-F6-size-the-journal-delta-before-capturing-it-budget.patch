@@ -1,0 +1,109 @@
+From 66bb547b8dd8963debff43efd49e33524ae5f83e Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 11:13:30 +0000
+Subject: [PATCH 7/7] F6: size the journal delta before capturing it (budget
+ checked with real bytes at plan time)
+
+journal_plan approved via extensible_prefix with incoming=0 (the capture is what
+produces the byte count), while store_journal re-checked the half-the-base budget
+with the full estimate at commit.  Once a chain's committed deltas approached half
+its stage-0 base, every later turn was approved at capture, written whole to
+staging by the worker, and rejected at poll: the entry froze (observed live: 176
+rejections 'journal base entry cannot be extended', chain stuck at 77515 tokens,
+~194 doomed staging writes today), and because submit succeeded the whole-write
+fallback never ran.
+
+Fix: two passes in journal_plan - estimate every stage first, re-check extensible
+with those bytes (same inputs as the commit check, so no divergence), and only
+capture when the delta fits; on a budget miss return false with a stderr note so
+the caller takes the whole write, which replaces the entry and restarts the chain.
+
+Test: conversation_journal_test gains an F6 block - documents approve-at-zero vs
+reject-with-real-bytes, the reservation margin for the v2 index growth, and the
+self-heal (whole write after a budget miss leaves an extensible v1 entry).
+Gates: cpu-check 231/231; HIP 'ninja strata' rc=0 in build-rocm103d-0233-journal.
+---
+ engine/src/core/conversation_journal_test.cpp | 28 +++++++++++++++++++
+ engine/src/program/generate.cpp               | 20 +++++++++++--
+ 2 files changed, 46 insertions(+), 2 deletions(-)
+
+diff --git a/engine/src/core/conversation_journal_test.cpp b/engine/src/core/conversation_journal_test.cpp
+index 14667e035..1044d96c5 100644
+--- a/engine/src/core/conversation_journal_test.cpp
++++ b/engine/src/core/conversation_journal_test.cpp
+@@ -188,6 +188,34 @@ int main() {
+               c.find(serial3)->chain[0].size() == 32, "33rd segment refused");
+         check(c.store(next, {}, {}, true, 2, 2000000, huge, error), "whole rewrite compacts");
+     }
++    // F6: the byte budget must be checked with the delta's real size at CAPTURE choice, not only at commit.
++    // Approving on incoming=0 and rejecting in store_journal freezes the chain: every later turn pays a
++    // doomed capture+staging write and never falls back to the whole write.  This is the caller rule.
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 80, 200000), "open identity 80");
++        check(c.store(b, {}, {}, true, 2, 16u << 20, base_writer, error), "store base 3");
++        auto serial4 = c.best(std::vector<int32_t>(60009, 1), {}, true).serial;
++        auto ids = b; ids.push_back(2);
++        auto r = rows_for(60008, 60009);
++        const bool app = c.store_journal(ids, {}, {}, true, serial4, 60008, {r, r}, (1u << 20) + (2u << 18), small_writer(1u << 19), error);
++        check(app, ("0.5 MiB delta appended" + (error.empty() ? std::string() : ": " + error)).c_str());
++        // stage-0 base 4 MiB: budget half = 2 MiB; committed stage-0 deltas now 0.5 MiB, and the commit's
++        // own extensible re-check passed because its estimate (1.5 MiB) stayed under the half.
++        auto next = ids; next.push_back(3);
++        const int64_t from = (int64_t) ids.size();
++        check(c.extensible(next, {}, true, from, 0) != nullptr, "capture-time rule sees only committed deltas");
++        check(c.extensible(next, {}, true, from, (7u << 18)) == nullptr, "F6: real delta bytes exceed the budget");
++        // The caller now takes the whole-write path; it replaces the entry and the chain starts over.
++        auto wide = next; wide.resize(60500, 7);
++        check(c.store(wide, {}, {}, true, 2, 16u << 20, base_writer, error), "whole write after budget miss");
++        check(c.size() == 1, "the frozen chain is erased by the whole write");
++        auto later = wide; later.push_back(8);   // best() needs a strict prefix query
++        const auto hit = c.best(later, {}, true);
++        const auto* e4 = c.find(hit.serial);
++        check(e4 && !e4->journal() && e4->live.ids == wide, "whole write replaced the frozen chain");
++        check(c.extensible(later, {}, true, (int64_t) wide.size(), 100) != nullptr, "entry extends again after compaction");
++    }
+     // F4 merge: seg0 (a complete capture) plus two deltas, later wins where they overlap.  One layer with an
+     // indexer plus a draft layer whose indexer is empty in every segment; this geometry has page_size == idx_block.
+     auto fill = [](ConversationBuffer& b, size_t bytes, char c) {
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index a11677e14..e767bbb4e 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -17318,8 +17318,12 @@ int main(int argc, char** argv) {
+             auto draft_of = [&](size_t k) -> const strata::core::QsaState* {
+                 return use_mtp && (stages.empty() || (mtp_first ? k == 0 : k == stages.size())) ? &mtp.kv_state() : nullptr;
+             };
+-            std::vector<strata::core::SavedConversation> parts;
+-            std::vector<std::pair<int64_t, int64_t>> rows;
++            // F6: size the delta BEFORE capturing it.  extensible_prefix cannot know `incoming` (the
++            // capture is what produces it), so approving on incoming=0 and letting store_journal reject
++            // at commit freezes the chain once its committed deltas pass half the base: every later
++            // turn pays the capture and a doomed staging write, and never falls back to a whole write.
++            // Estimate first, re-check extensible with the real bytes, and only then capture; on budget
++            // miss return false so the caller takes the whole-write path, which replaces the entry.
+             uint64_t estimate = 0;
+             for (size_t k = 0; k <= stages.size(); ++k) {
+                 const strata::core::OnDevice on(k ? stages[k-1]->dev : -1);
+@@ -17330,6 +17334,18 @@ int main(int argc, char** argv) {
+                 if (n > UINT64_MAX - estimate || (1 << 20) > UINT64_MAX - estimate - n)
+                     { why = "journal delta size overflow"; return false; }
+                 estimate += n + (1 << 20);   // the same per-stage margin the whole capture's estimate carries
++            }
++            if (const auto* chk = disk_conversations.extensible(live, live_imgs, cvec_cached, from, estimate);
++                    !chk || chk->serial != base->serial) {
++                why = "journal delta of " + std::to_string(estimate >> 20) + " MiB exceeds the compaction budget";
++                std::fprintf(stderr, "strata serve: async disk cache: %s; whole write instead\n", why.c_str());
++                return false;
++            }
++            std::vector<strata::core::SavedConversation> parts;
++            std::vector<std::pair<int64_t, int64_t>> rows;
++            for (size_t k = 0; k <= stages.size(); ++k) {
++                const strata::core::OnDevice on(k ? stages[k-1]->dev : -1);
++                if (cudaDeviceSynchronize() != cudaSuccess) { why = "stage synchronization failed"; return false; }
+                 strata::core::SavedConversation part;
+ #ifdef STRATA_WITH_LOOP
+                 if (!strata::core::conversation_snapshot_save_delta(part, live, live_imgs, base->checkpoints,
+-- 
+2.53.0
+

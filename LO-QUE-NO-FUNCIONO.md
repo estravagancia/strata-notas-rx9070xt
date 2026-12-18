@@ -102,10 +102,21 @@ búsqueda en el código de las versiones siguientes, **no hay fix del NaN** hast
 incluida (buscado `879`, `non-finite` y `NaN` en los commits de cada rango). Lo que sí funciona
 es el diseño alrededor: el motor tira el estado, se reinicia, y la conversación vuelve desde
 disco en segundos —el incidente del 14-12 a 71.577 tokens bajo `0.1.80.1` se recuperó así, con
-un solo reintento visible para el usuario—. Todos los episodios conocidos están por encima de
-52.000 tokens de contexto: el factor de riesgo observado sigue siendo el contexto largo. Y la
-comunidad reportó el 15-12 episodios intermitentes del mismo tipo en otra tarjeta gfx12 con
-prefills frescos de 32K — refuerza el monitor pasivo, no hay acción posible nuestra.
+un solo reintento visible para el usuario—. Y **el patrón cambió de forma el 18-12**: dos
+eventos non-finite en la misma sesión bajo `0.1.84.1` a **28.547 y 36.199** tokens, cuando
+todos los episodios previos estaban entre 52k y 80k. La recuperación volvió a funcionar en
+ambos. El factor «contexto largo» deja de ser necesario; encaja con el reporte comunitario
+del 15-12 (prefills frescos de ~32K en otra gfx12). Sigue sin acción posible nuestra: solo
+monitor pasivo sobre el log EN USO.
+
+## Portar los PRs abiertos del fork de las guardas (#9857 etc.) → no: esperar a v0.2.35+ (18-12, ADR-U12)
+
+El fork ajeno que nos dio las guardas de bucle del agente tiene PRs nuevos aún abiertos
+(WrittenCalls: re-renderiza el texto escrito por el modelo en los argumentos de herramienta y
+preserva el prefijo KV; sus medidas: 3–5 fallos de caché de 24 → 0). No los portamos: su
+beneficio está orientado al brazo Qwen4 y el uso principal de la caja es IQ3_S; además están
+abiertos y «dirty» contra main. Si upstream los absorbe en v0.2.35+, el rebase los trae sin
+trabajo nuestro. Descarte documentado, no olvido.
 
 ---
 

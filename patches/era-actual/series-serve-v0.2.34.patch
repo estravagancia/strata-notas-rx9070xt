@@ -1,0 +1,1533 @@
+From: notas-rx9070xt <notas@local>
+Subject: [PATCH] serie local sobre el serve de v0.2.34: guards de bucle del agente (fork AlligatorDan) + endurecimiento de imagenes + close race
+
+Diff acumulado de nuestros cambios sobre terminal/serve/ entre el tag v0.2.34 y local/up12-rebase-0234 (tip bc67e59a7).
+Para la era .34 este fichero sustituye a los parches sueltos 0006 (close race) y 0010 (guardas): mismo contenido,
+re-plantado sobre la base nueva. Los PRs posteriores de ese fork NO se portaron (decision ADR-U12: esperar a v0.2.35+).
+Generado con: git diff v0.2.34 bc67e59a7 -- terminal/serve/
+---
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index 17c432ecd..7945b1660 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -372,6 +372,12 @@ from serve import ling32_dialect  # noqa: E402
+ from serve import qwen4_kind  # noqa: E402
+ from serve import hip_graph_env  # noqa: E402
+ from serve import kqp_default  # noqa: E402
++from serve.tool_loop_guards import (  # noqa: E402
++    guard_opencode_chat,
++    opencode_idle_guard_setting,
++    shell_loop_feedback_setting,
++    with_shell_loop_feedback,
++)
+ from serve import qwen4_dialect  # noqa: E402
+ from serve.webfiles import subtree_file as web_subtree_file  # noqa: E402
+ from strata_control import engine_component  # noqa: E402
+@@ -3256,51 +3262,148 @@ class StrataEngine:
+         """End the engine process: STOP + QUIT first (the engine frees its memory itself - unpinning tens of GB can take
+         a while; ENGINE_QUIT_WAIT_S), then terminate (ENGINE_TERM_WAIT_S), then kill (ENGINE_KILL_WAIT_S).  Raises
+         EngineStuck when it still runs after all three."""
+-        if self.proc is None:
++        proc = self.proc                                # read once: restart() on another thread may set it to None or
++                                                        # replace it with its successor meanwhile (#4792, same as #344)
++        if proc is None:
+             return
+         try:
+-            if self.proc.poll() is None:
++            if proc.poll() is None:
+                 try:
+                     # STOP first: a request still running ends at its next step instead of being waited for (the
+                     # engine reads stdin on its own thread; QUIT behind a long answer would sit in its queue).
+                     # #6055: marked first, so that request fails (EngineClosing) instead of ending as a reply
+                     self.closing = True
+-                    self.proc.stdin.write("STOP\nQUIT\n")
+-                    self.proc.stdin.flush()
+-                    self.proc.stdin.close()  # Windows' detached stdin reader must see EOF before shutdown
+-                    self.proc.wait(timeout=ENGINE_QUIT_WAIT_S)
++                    proc.stdin.write("STOP\nQUIT\n")
++                    proc.stdin.flush()
++                    proc.stdin.close()  # Windows' detached stdin reader must see EOF before shutdown
++                    proc.wait(timeout=ENGINE_QUIT_WAIT_S)
+                 except (OSError, ValueError, subprocess.TimeoutExpired):
+-                    self.proc.terminate()
+-                    self.proc.wait(timeout=ENGINE_TERM_WAIT_S)
++                    proc.terminate()
++                    proc.wait(timeout=ENGINE_TERM_WAIT_S)
+         except subprocess.TimeoutExpired:
+-            self.proc.kill()
++            proc.kill()
+             try:
+-                self.proc.wait(timeout=ENGINE_KILL_WAIT_S)
++                proc.wait(timeout=ENGINE_KILL_WAIT_S)
+             except subprocess.TimeoutExpired:
+                 raise EngineStuck("Strata is still releasing GPU/RAM; retry unloading after it exits") from None
+         except OSError:
+             pass
+         finally:
+-            if self.proc.poll() is not None:
+-                self._last_exit_code = self.proc.returncode
++            if proc.poll() is not None:
++                self._last_exit_code = proc.returncode  # of the process we closed, whoever is current now
+                 if self.pump is not None and self.pump.ident is not None:   # a restart can stop before starting it
+                     self.pump.join(timeout=2)
+                 try:
+-                    self.proc.stdin.close()             # buffered data may flush again after the engine has exited
++                    proc.stdin.close()                  # buffered data may flush again after the engine has exited
+                 except OSError:
+                     pass
+-                self.proc.stdout.close()
+-                if self.log not in (None, subprocess.DEVNULL):
+-                    self.log.close()
+-                self.proc = None
+-                self.ended = True
+-                self.progress, self.last = None, {}
+-                self.progress_ms, self.reused = 0, 0
++                proc.stdout.close()                     # our fds belong to THIS process, close them either way
++                if self.proc is proc:                   # only the owner of the current process touches shared state;
++                    if self.log not in (None, subprocess.DEVNULL):   # restart() may have reopened the log already
++                        self.log.close()
++                    self.proc = None
++                    self.ended = True
++                    self.progress, self.last = None, {}
++                    self.progress_ms, self.reused = 0, 0
+ 
+ 
+ IMAGE_URL_MAX = 32 << 20        # an image URL is read up to this (the web app attaches pictures of up to 20 MB)
+ 
+ 
++def flag_env(name: str) -> bool:
++    """A switch in the environment: "1" (or "true", "yes", case-insensitive) is on, anything else - including unset -
++    is off."""
++    return os.environ.get(name, "").strip().lower() not in ("", "0", "false", "no")
++
++
++def verbose_errors() -> bool:
++    """Whether the sentences a client gets for a failed image carry the detail (an exception's text, a path, a port).
++    Off: a client cannot use the server as a probe, and the detail goes to the server's window.  STRATA_VERBOSE_ERRORS=1
++    turns it on while debugging."""
++    return flag_env("STRATA_VERBOSE_ERRORS")
++
++
++def image_url_allow_internal() -> bool:
++    """Whether an image URL may point at this PC itself (127.0.0.1, ::1) or at a link-local address.  Off: a picture's
++    URL is not a reason to make the server fetch http://127.0.0.1:<port>/ or http://169.254.169.254/ for whoever sent
++    it.  STRATA_IMAGE_URL_ALLOW_INTERNAL=1 (or "image_url_allow_internal": true in the run config, which sets that
++    variable) allows it."""
++    return flag_env("STRATA_IMAGE_URL_ALLOW_INTERNAL")
++
++
++class UrlRefused(Exception):
++    """An image URL that must not be read, with the reason: the window gets it, the client gets one sentence."""
++
++
++def image_url_refusal(url: str, allow_internal: bool | None = None) -> str | None:
++    """Why `url` must not be read, or None when it may be.  Refused: the loopback and the link-local addresses
++    (127.0.0.1, ::1, 169.254.169.254, fe80::), multicast and the unspecified address.  A LAN address (10/8,
++    172.16/12, 192.168/16) is allowed: this is a home server, and a picture on another machine of one's own network is
++    a normal thing to send.  Every address the host resolves to is checked, so a name whose DNS says 127.0.0.1 is
++    refused like the address itself."""
++    if allow_internal is None:
++        allow_internal = image_url_allow_internal()
++    parts = urlsplit(url)
++    if not parts.hostname:
++        return "the URL names no host"
++    import ipaddress
++
++    def refuse_if_special(ip) -> str | None:
++        if ip.is_multicast or ip.is_unspecified:
++            return f"{parts.hostname} is {ip}, which is not a machine"
++        if not allow_internal and (ip.is_loopback or ip.is_link_local):
++            return (f"{parts.hostname} is {ip} (this PC itself, or a link-local address): "
++                    f"STRATA_IMAGE_URL_ALLOW_INTERNAL=1 allows it")
++        return None
++
++    try:
++        literal = ipaddress.ip_address(parts.hostname)      # an IP written as itself: classify it without any lookup
++    except ValueError:
++        literal = None
++    if literal is not None:
++        return refuse_if_special(literal)
++    port = parts.port or (443 if parts.scheme == "https" else 80)
++    try:
++        infos = socket.getaddrinfo(parts.hostname, port, proto=socket.IPPROTO_TCP)
++    except (socket.gaierror, UnicodeError, ValueError) as e:
++        return f"its host could not be resolved ({e})"
++    for info in infos:                                  # str/bytes of the address, per family
++        try:
++            ip = ipaddress.ip_address(info[4][0])
++        except ValueError:
++            continue
++        refusal = refuse_if_special(ip)
++        if refusal:
++            return refusal
++    return None
++
++
++class ImageRedirects(urllib.request.HTTPRedirectHandler):
++    """At most 3 hops, and every hop's destination is checked like the first one.  Without this a host that answers 302
++    with `Location: http://127.0.0.1:8081/status` took the server to its own endpoints (the audit's third finding),
++    since only the original URL had been looked at."""
++
++    max_redirections = 3
++
++    def redirect_request(self, req, fp, code, msg, headers, newurl):
++        refusal = image_url_refusal(newurl)
++        if refusal:
++            raise UrlRefused(f"{newurl}: {refusal}")
++        return super().redirect_request(req, fp, code, msg, headers, newurl)
++
++
++def image_file_limit() -> int:
++    """The most a local image file may hold, in bytes: 32 MiB, the same bound as an image URL (the web app attaches
++    pictures of up to 20 MB).  STRATA_MAX_IMAGE_FILE_MIB changes it (0 or an unreadable value: the default).  Checked
++    with os.path.getsize before the file is opened, so a 28 GB shard named .png is a 400 and never enters the server's
++    memory."""
++    try:
++        mib = int(os.environ.get("STRATA_MAX_IMAGE_FILE_MIB", "0"))
++    except ValueError:
++        mib = 0
++    return mib << 20 if mib > 0 else IMAGE_URL_MAX
++
++
+ def card_free_mib(index: int | None, amd: bool = False) -> int | None:
+     """Free memory of one card in MiB, from the backend's reader (NVML, the amdgpu files; an integrated Intel GPU: what the system can still give
+     it, #6448) through telemetry.free_vram_mib; None when it cannot be read (nothing is refused for that)."""
+@@ -3353,6 +3456,12 @@ class Vision:
+         self.cpu_only = not cfg.get("gpu")              # a CPU reader by choice: an on-demand start asks the expert cache for nothing
+         self.cpu_note = None                            # why, in words for the person (strata_control/reader_room.py), when the card had no room
+         self.reader = None                              # "own" (Strata's) or "mtmd" (llama.cpp's) from the READY line; None for an older reader
++        where = cfg.get("image_dir") or os.environ.get("STRATA_IMAGE_DIR") or ""
++        # opt-in: with "image_dir" in the vision section (or STRATA_IMAGE_DIR) a local picture has to be inside that
++        # directory; unset, any file the server can read is still read, bounded by image_file_limit().
++        self.image_dir = os.path.realpath(os.path.expanduser(str(where))) if where else None
++        if self.image_dir and not os.path.isdir(self.image_dir):
++            raise RuntimeError(f'"image_dir" is not a directory: {self.image_dir}')
+         self.proc = None
+         self.stopped = True
+         self.lock = threading.RLock()
+@@ -3641,7 +3750,10 @@ class Vision:
+         self._start()
+ 
+     @staticmethod
+-    def load(source: str) -> bytes:
++    def load(source: str, image_dir: str | None = None) -> bytes:
++        """What encode() reads: a data: URL, an http(s) URL, or a path on this computer.  A local file is bounded by
++        image_file_limit() before it is opened, and when the config sets "image_dir" it has to be inside that directory.
++        Anything not read is a ValueError (a 400 that says why)."""
+         if source.startswith("data:"):
+             try:
+                 return base64.b64decode(source.split(",", 1)[1])
+@@ -3657,25 +3769,55 @@ class Vision:
+             raise ValueError("an image file must be on this computer: network paths (\\\\host\\share, //host/share, "
+                              "file://host/...) are not read")
+         if path and os.path.isfile(path):
++            try:
++                size = os.path.getsize(path)
++            except OSError as e:
++                raise ValueError(f"the image could not be read from {path} ({e})") from None
++            limit = image_file_limit()
++            if size > limit:
++                raise ValueError(f"the image file is over {limit >> 20} MiB ({size >> 20} MiB): raise "
++                                 f"STRATA_MAX_IMAGE_FILE_MIB only for a file this server should read")
++            if image_dir and not Vision.inside_image_dir(path, image_dir):
++                raise ValueError(f"the image file {path} is outside \"image_dir\" ({image_dir}): the server only "
++                                 f"reads pictures from that directory")
+             try:
+                 return Path(path).read_bytes()
+             except OSError as e:
+                 raise ValueError(f"the image could not be read from {path} ({e})") from None
+         raise ValueError("an image must be a data: URL, an http(s) URL or a local file path")
+ 
++    @staticmethod
++    def inside_image_dir(path: str, root: str) -> bool:
++        """Whether `path`, with every link and ".." resolved, is inside `root` (both are real paths)."""
++        try:
++            return os.path.commonpath([os.path.realpath(path), root]) == root
++        except ValueError:                                       # different drives on Windows
++            return False
++
+     @staticmethod
+     def download(url: str) -> bytes:
+-        """An image URL's bytes, at most IMAGE_URL_MAX of them: the whole response was read, so a huge or endless one
+-        filled the memory.  One that cannot be read is a ValueError (a 400 that says so), not a dropped connection."""
++        """An image URL's bytes, at most IMAGE_URL_MAX of them.  The host is checked first (image_url_refusal) and the
++        destination of every redirect after it.  A URL that cannot be read, or must not be, is a ValueError (a 400): the
++        reason goes to the server's window, and the client gets one sentence unless STRATA_VERBOSE_ERRORS=1."""
+         too_big = f"the image URL's file is over {IMAGE_URL_MAX >> 20} MiB"
++        neutral = "the image URL could not be read"
++        refusal = image_url_refusal(url)
++        if refusal:
++            print(f"[strata] refused the image URL {url!r}: {refusal}", flush=True)
++            raise ValueError(refusal if verbose_errors() else neutral)
+         try:
+-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "strata"}), timeout=60) as r:
++            opener = urllib.request.build_opener(ImageRedirects())
++            with opener.open(urllib.request.Request(url, headers={"User-Agent": "strata"}), timeout=60) as r:
+                 size = r.headers.get("Content-Length") or ""
+                 if size.isdigit() and int(size) > IMAGE_URL_MAX:
+                     raise ValueError(too_big)
+                 data = r.read(IMAGE_URL_MAX + 1)
++        except UrlRefused as e:
++            print(f"[strata] refused the image URL {url!r}: {e}", flush=True)
++            raise ValueError(str(e) if verbose_errors() else neutral) from None
+         except (OSError, HTTPException) as e:
+-            raise ValueError(f"the image URL could not be read: {e}") from None
++            print(f"[strata] the image URL {url!r} could not be read: {e}", flush=True)
++            raise ValueError(f"the image URL could not be read: {e}" if verbose_errors() else neutral) from None
+         if len(data) > IMAGE_URL_MAX:
+             raise ValueError(too_big)
+         return data
+@@ -3687,9 +3829,15 @@ class Vision:
+         try:
+             import io
+             from PIL import Image
++        except ImportError:
++            return False
++        try:
+             with Image.open(io.BytesIO(data), formats=PICTURE_FORMATS) as im:
+                 return im.getexif().get(0x0112, 1) not in (None, 0, 1)
+-        except Exception:  # noqa: BLE001 - any failure leaves the image as it was sent
++        except Image.DecompressionBombError as e:
++            raise ValueError(f"the image is too large to read ({e}); raise Pillow's Image.MAX_IMAGE_PIXELS only if "
++                             f"this server has the memory for it") from None
++        except Exception:  # noqa: BLE001 - any other failure leaves the image as it was sent
+             return False
+ 
+     @staticmethod
+@@ -3766,7 +3914,12 @@ class Vision:
+     def encode(self, source: str | bytes, keep=()) -> tuple[Path, int]:
+         """-> (embeddings file, number of image tokens).  `source`: what load() reads, or the image's bytes.
+         `keep`: files the caller still needs (never evicted by this call)."""
+-        data = self.normalize(source if isinstance(source, bytes) else self.load(source))
++        if isinstance(source, bytes):
++            data = self.normalize(source)
++        else:
++            # only a Vision built here knows its image_dir; one made with __new__ (the tests) keeps load(source) as it was
++            root = getattr(self, "image_dir", None)
++            data = self.normalize(self.load(source, root) if root else self.load(source))
+         key = hashlib.sha256(data).hexdigest()[:32]
+         with self.lock:
+             if self._ensure_dir() and self.alive():
+@@ -4754,6 +4907,8 @@ class Service:
+         self.reasoning_budget_tokens = 0                 # #123: the config's default thinking budget (0: none)
+         self.repeat_stop_tokens = REPEAT_STOP_TOKENS     # #606: one token this many times in a row ends a reply (0: off)
+         self.anthropic_think_unasked = True               # #278: "anthropic_thinking": "on_request" -> False
++        self.shell_loop_feedback = False                  # opt-in: config "shell_loop_feedback": true or STRATA_SHELL_LOOP_FEEDBACK=1
++        self.opencode_idle_guard = False                  # opt-in: config "opencode_idle_guard": true or STRATA_OPENCODE_IDLE_GUARD=1
+         self.undeclared_tool_calls = "text"               # #4622: config "undeclared_tool_calls": "call" hands a call of an undeclared name to the client
+         self.tool_call_recovery = True                    # default on (0.2.8): tool calls in forms next to the template's; config "tool_call_recovery": false turns it off
+         # (a): a reply to a request with tools that ends in tool-call markup that is no call is written again once (default
+@@ -6021,6 +6176,14 @@ class Service:
+         A control token's text (<|im_start|>, <|im_end|>, <|endoftext|>, ...) inside a message is text as well: only
+         the control tokens the template writes are control tokens.  `store=False` (a token count) reuses the kept
+         prompts without adding or replacing one."""
++        if self.shell_loop_feedback:
++            messages, loop_event = with_shell_loop_feedback(messages)
++            if loop_event is not None and store:
++                print(
++                    f"[strata] shell_loop_feedback period={loop_event.period} "
++                    f"copies={loop_event.copies} level={loop_event.level}",
++                    flush=True,
++                )
+         marked, marked_tools, changed = mark_think_literals(messages, tools, self.literals)
+         prompt = self.render_prompt(marked, marked_tools, kwargs)
+         plain = ()
+@@ -8930,6 +9093,10 @@ def make_handler(svc: Service):
+             req = svc.with_shared(req, "openai")
+             bias_api.normalize(req.get("logit_bias"), len(getattr(svc.tok, "tokens", ())) or None)
+             messages, tools, kw = openai_to_messages(req)
++            if svc.opencode_idle_guard:
++                messages, tools, kw = guard_opencode_chat(
++                    req, (messages, tools, kw), tool_choice_of(req.get("tool_choice"))[0]
++                )
+             require_messages(messages)                # an empty conversation is a 400, as OpenAI answers it, not a reply to nothing
+             self._no_local_images(messages)
+             if tool_choice_of(req.get("tool_choice"))[0] == "none":   # as the Responses route: no tools are offered
+@@ -10447,6 +10614,12 @@ def _main(argv=None, *, lifecycle_event=None, interrupt_exit_code: int = 0) -> i
+         print("[strata] Host check off: any name reaches this server (allowed_hosts \"*\")" if "*" in svc.allowed_hosts
+               else f"[strata] also answers to the host names {', '.join(svc.allowed_hosts)} (allowed_hosts)", flush=True)
+     svc.api_monitor = a.api_monitor or cfg.get("api_monitor") is True
++    if cfg.get("image_url_allow_internal") is True:
++        # a picture URL may point at this PC itself (image_url_refusal reads the variable; a run config key, like
++        # allowed_hosts, cannot be read from a static method)
++        os.environ["STRATA_IMAGE_URL_ALLOW_INTERNAL"] = "1"
++        print("[strata] image URLs may point at this PC itself and at link-local addresses "
++              "(image_url_allow_internal)", flush=True)
+     if svc.api_monitor:
+         print("[strata] API request monitor on (/api-monitor): the last 100 requests' prompts and answers are kept in "
+               "memory" + ("" if svc.api_key else "; anyone who can reach this server can read them (no API key)"),
+@@ -10482,6 +10655,14 @@ def _main(argv=None, *, lifecycle_event=None, interrupt_exit_code: int = 0) -> i
+     svc.anthropic_think_unasked = mode == "model"
+     svc.tool_call_recovery = tool_call_recovery_setting(cfg)
+     svc.undeclared_tool_calls = undeclared_tool_calls_setting(cfg)
++    svc.shell_loop_feedback = shell_loop_feedback_setting(cfg)
++    svc.opencode_idle_guard = opencode_idle_guard_setting(cfg)
++    if svc.shell_loop_feedback or svc.opencode_idle_guard:
++        guards = [name for name, on in (
++            ("shell_loop_feedback", svc.shell_loop_feedback),
++            ("opencode_idle_guard", svc.opencode_idle_guard),
++        ) if on]
++        print(f"[strata] opt-in agent loop guards enabled: {', '.join(guards)}", flush=True)
+     retry = cfg.get("tool_markup_retry", True)         # (a): false (or STRATA_TOOL_MARKUP_RETRY=0) sends the markup as text
+     if not isinstance(retry, bool):
+         raise SystemExit(f"[strata] config \"tool_markup_retry\" must be true or false, not {retry!r}")
+diff --git a/terminal/serve/test_image_bombs.py b/terminal/serve/test_image_bombs.py
+new file mode 100644
+index 000000000..5201ff75c
+--- /dev/null
++++ b/terminal/serve/test_image_bombs.py
+@@ -0,0 +1,84 @@
++"""A JPEG that declares gigapixels in its frame header: Pillow reads that size in Image.open and refuses the image as a
++decompression bomb, and `Vision._exif_rotated` used to catch that refusal with a bare `except Exception` and answer
++"not rotated" - which sent the bytes down the passthrough path, where strata-vision's decoder (stb_image) has no bound
++of its own.  A few hundred bytes of JPEG could ask for hundreds of gigapixels of memory (the audit's finding).
++
++Now the refusal is a ValueError (a 400) from the same place.  What is NOT covered here: a PNG/BMP/GIF that goes
++passthrough without Pillow touching it (step 3, point 3: `image_dimensions()` and the number that comes out of the
++measurement window), and a JPEG of a size Pillow only warns about (89-179 MP, `test_between_the_warning_and_the_error`).
++
++    python -m unittest serve.test_image_bombs -v
++"""
++import io
++import unittest
++import warnings
++
++from PIL import Image
++
++from serve.server import Vision
++
++
++def declared_jpeg(width: int, height: int) -> bytes:
++    """A JPEG of 633 bytes that declares `width`x`height`: a real 8x8 JPEG with the two size fields of its SOF0 frame
++    header rewritten, so it is a header Pillow reads and its own bomb check refuses before anything decodes."""
++    buf = io.BytesIO()
++    Image.new("RGB", (8, 8), (255, 0, 0)).save(buf, format="JPEG")
++    data = bytearray(buf.getvalue())
++    sof = data.index(b"\xff\xc0")                       # SOF0: FF C0 len(2) precision(1) height(2) width(2)
++    assert sof < data.index(b"\xff\xda"), "SOF0 comes before the scan in a baseline JPEG"
++    data[sof + 5:sof + 7] = height.to_bytes(2, "big")
++    data[sof + 7:sof + 9] = width.to_bytes(2, "big")
++    return bytes(data)
++
++
++class Bombs(unittest.TestCase):
++    def test_the_fixture_is_a_bomb_by_pillows_own_check(self):
++        """What the finding is about: Pillow refuses these bytes (and the old bare except turned that into "not
++        rotated")."""
++        with self.assertRaises(Image.DecompressionBombError):
++            Image.open(io.BytesIO(declared_jpeg(30000, 30000)))
++
++    def test_the_refusal_is_a_400_and_not_a_passthrough(self):
++        with self.assertRaisesRegex(ValueError, "the image is too large to read"):
++            Vision.normalize(declared_jpeg(30000, 30000))
++
++    def test_the_exif_read_raises_instead_of_answering_false(self):
++        """The exact regression: False here meant "not rotated", and normalize() passed the bytes through."""
++        with self.assertRaisesRegex(ValueError, "the image is too large to read"):
++            Vision._exif_rotated(declared_jpeg(60000, 60000))
++
++    def test_the_bytes_are_not_decoded_to_decide(self):
++        """The verdict comes from the header: the same bytes are refused, and no pixels are read (the file is 633 bytes
++        and declares 60000x60000, so decoding it is what must not happen)."""
++        bomb = declared_jpeg(60000, 60000)
++        self.assertLess(len(bomb), 4096)
++        with self.assertRaises(ValueError):
++            Vision.normalize(bomb)
++
++    def test_an_ordinary_jpeg_still_passes_through(self):
++        self.assertEqual(Vision.normalize(declared_jpeg(8, 8)), declared_jpeg(8, 8))
++
++    def test_a_corrupt_jpeg_is_still_left_as_it_was(self):
++        """#1229: a tag that cannot be read must not turn a picture the decoder handles into a 400."""
++        corrupt = b"\xff\xd8\xff" + b"zzz"
++        self.assertFalse(Vision._exif_rotated(corrupt))
++        self.assertEqual(Vision.normalize(corrupt), corrupt)
++
++    def test_a_png_is_still_passthrough_for_now(self):
++        """Documented gap, not a bug fixed here: a PNG (or BMP/GIF) never reaches Pillow in normalize(), so its size is
++        what step 3 point 3 has to check before the bytes go to the decoder."""
++        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
++        self.assertEqual(Vision.normalize(png), png)
++
++    def test_between_the_warning_and_the_error(self):
++        """Pillow warns above 89 MP and refuses above twice that (~179 MP): in between, today, the bytes still go
++        passthrough.  The bound of the server's own comes out of the measurement (D2), which is why this test states the
++        current behavior instead of asserting a number."""
++        with warnings.catch_warnings():
++            warnings.simplefilter("ignore")                    # Pillow's DecompressionBombWarning
++            self.assertEqual(Vision.normalize(declared_jpeg(10000, 10000)),
++                             declared_jpeg(10000, 10000))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/terminal/serve/test_image_file_limits.py b/terminal/serve/test_image_file_limits.py
+new file mode 100644
+index 000000000..67b79d94f
+--- /dev/null
++++ b/terminal/serve/test_image_file_limits.py
+@@ -0,0 +1,184 @@
++"""The local image file bound: a picture read from this computer is at most IMAGE_URL_MAX (32 MiB, the same bound as a
++picture read from a URL, `STRATA_MAX_IMAGE_FILE_MIB` changes it), and with "image_dir" in the vision section only files
++inside that directory are read.  Before the bound, a shard or a backup named .png was read whole into the server's
++memory (Path.read_bytes, no size looked at).
++
++    python -m unittest serve.test_image_file_limits -v
++"""
++import http.client
++import json
++import os
++import shutil
++import tempfile
++import time
++import unittest
++from pathlib import Path
++from unittest import mock
++
++from serve.frontend import ChatTemplate
++from serve.server import ByteTokenizer, MockEngine, Service, Vision, image_file_limit, serve
++
++ROOT = Path(__file__).resolve().parent.parent
++
++
++class FileLimits(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.dir = Path(self.tmp.name)
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def sparse(self, name: str, mib: int) -> Path:
++        """A file of `mib` MiB that costs no disk: its bytes are never written (the size is what is checked)."""
++        p = self.dir / name
++        with open(p, "wb") as f:
++            f.truncate(mib << 20)
++        return p
++
++    def test_the_default_bound_is_the_url_bound(self):
++        with mock.patch.dict(os.environ, {}, clear=False):
++            os.environ.pop("STRATA_MAX_IMAGE_FILE_MIB", None)
++            self.assertEqual(image_file_limit(), 32 << 20)
++        with mock.patch.dict(os.environ, {"STRATA_MAX_IMAGE_FILE_MIB": "junk"}):
++            self.assertEqual(image_file_limit(), 32 << 20)
++
++    def test_a_file_over_the_bound_is_refused_before_it_is_read(self):
++        p = self.sparse("big.png", 40)
++        with mock.patch.object(Path, "read_bytes") as read, self.assertRaisesRegex(ValueError, "over 32 MiB"):
++            Vision.load(str(p))
++        read.assert_not_called()
++
++    def test_a_shard_named_png_is_refused_at_once(self):
++        p = self.sparse("shard.png", 400)
++        t0 = time.monotonic()
++        with self.assertRaisesRegex(ValueError, "over 32 MiB"):
++            Vision.load(str(p))
++        self.assertLess(time.monotonic() - t0, 0.5)               # a size is read, not 400 MiB of bytes
++
++    def test_the_bound_can_be_raised_and_lowered(self):
++        p = self.sparse("two.png", 2)
++        with mock.patch.dict(os.environ, {"STRATA_MAX_IMAGE_FILE_MIB": "1"}):
++            with self.assertRaisesRegex(ValueError, "over 1 MiB"):
++                Vision.load(str(p))
++        with mock.patch.dict(os.environ, {"STRATA_MAX_IMAGE_FILE_MIB": "4"}):
++            self.assertEqual(len(Vision.load(str(p))), 2 << 20)
++
++    def test_image_dir_is_the_only_root_when_it_is_set(self):
++        inside = self.dir / "inside"
++        inside.mkdir()
++        ok = inside / "x.png"
++        ok.write_bytes(b"\x89PNG\r\n\x1a\n")
++        outside = self.dir / "y.png"
++        outside.write_bytes(b"x")
++        root = os.path.realpath(inside)
++        self.assertEqual(Vision.load(str(ok), root), b"\x89PNG\r\n\x1a\n")
++        with self.assertRaisesRegex(ValueError, 'outside "image_dir"'):
++            Vision.load(str(outside), root)
++        with self.assertRaisesRegex(ValueError, 'outside "image_dir"'):     # ".." is resolved first
++            Vision.load(str(inside / ".." / "y.png"), root)
++
++    def test_a_link_that_leaves_the_root_is_refused(self):
++        inside = self.dir / "inside"
++        inside.mkdir()
++        secret = self.dir / "secret.png"
++        secret.write_bytes(b"x")
++        link = inside / "link.png"
++        link.symlink_to(secret)
++        with self.assertRaisesRegex(ValueError, 'outside "image_dir"'):
++            Vision.load(str(link), os.path.realpath(inside))
++
++    def test_without_image_dir_a_readable_file_is_read_as_before(self):
++        p = self.dir / "x.png"
++        p.write_bytes(b"\x89PNG\r\n\x1a\n")
++        self.assertEqual(Vision.load(str(p)), b"\x89PNG\r\n\x1a\n")
++
++    def test_the_vision_section_puts_the_root_where_encode_reads_it(self):
++        cfg = {"exe": "x", "mmproj": "m", "model": "w", "image_dir": str(self.dir)}
++        v = Vision(cfg, lazy=True)
++        try:
++            self.assertEqual(v.image_dir, os.path.realpath(self.dir))
++        finally:
++            v.shutdown()
++
++    def test_a_missing_image_dir_is_refused_at_startup(self):
++        cfg = {"exe": "x", "mmproj": "m", "model": "w", "image_dir": str(self.dir / "nope")}
++        with self.assertRaisesRegex(RuntimeError, "not a directory"):
++            Vision(cfg, lazy=True)
++
++
++class OverHttp(unittest.TestCase):
++    """The same bound over HTTP: a local path too big or outside "image_dir" is a 400 that says why (not a 500, not a
++    dropped connection), and one inside it still answers."""
++
++    class FakeVision:
++        """encode() is the real check (Vision.load) with no encoder process behind it; what it returns is not read by
++        MockEngine."""
++
++        def __init__(self, root):
++            self.image_dir = root
++            self.dir = Path(tempfile.mkdtemp(prefix="strata-rows-"))
++            self.rows = self.dir / "img.sve"
++            self.rows.write_bytes(b"rows")
++
++        def encode(self, source):
++            Vision.load(source, self.image_dir)
++            return self.rows, 3
++
++    @classmethod
++    def setUpClass(cls):
++        tok = ByteTokenizer()
++        cls.root = Path(tempfile.mkdtemp(prefix="strata-pictures-"))
++        cls.vision = cls.FakeVision(os.path.realpath(cls.root))
++        svc = Service(MockEngine(tok, "hello there", max_context=4096), tok,
++                      ChatTemplate(ROOT / "serve/chat_template.jinja"), vision=cls.vision)
++        cls.httpd = serve(svc, port=0)
++        cls.port = cls.httpd.server_address[1]
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.httpd.shutdown()
++        cls.httpd.server_close()
++        shutil.rmtree(cls.vision.dir, ignore_errors=True)
++        shutil.rmtree(cls.root, ignore_errors=True)
++
++    def ask(self, path: Path):
++        body = json.dumps({"messages": [{"role": "user", "content": [
++            {"type": "image_url", "image_url": {"url": "file://" + str(path)}}, {"type": "text", "text": "what is it?"}]}],
++            "max_tokens": 4})
++        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
++        try:
++            c.request("POST", "/v1/chat/completions", body, {"Content-Type": "application/json"})
++            r = c.getresponse()
++            return r.status, r.read().decode(errors="replace")
++        finally:
++            c.close()
++
++    def test_a_big_file_is_a_400(self):
++        big = self.root / "big.png"
++        with open(big, "wb") as f:
++            f.truncate(40 << 20)
++        status, out = self.ask(big)
++        self.assertEqual(status, 400, out)
++        self.assertIn("over 32 MiB", out)
++
++    def test_a_file_outside_image_dir_is_a_400(self):
++        outside = Path(tempfile.mkdtemp(prefix="strata-elsewhere-")) / "x.png"
++        outside.write_bytes(b"\x89PNG\r\n\x1a\n")
++        try:
++            status, out = self.ask(outside)
++        finally:
++            shutil.rmtree(outside.parent, ignore_errors=True)
++        self.assertEqual(status, 400, out)
++        self.assertIn("is outside", out)                          # the JSON escapes the quotes of "image_dir"
++        self.assertIn("image_dir", out)
++
++    def test_a_file_inside_image_dir_answers(self):
++        ok = self.root / "x.png"
++        ok.write_bytes(b"\x89PNG\r\n\x1a\n")
++        status, out = self.ask(ok)
++        self.assertEqual(status, 200, out)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/terminal/serve/test_image_ssrf.py b/terminal/serve/test_image_ssrf.py
+new file mode 100644
+index 000000000..01d9163a9
+--- /dev/null
++++ b/terminal/serve/test_image_ssrf.py
+@@ -0,0 +1,169 @@
++"""Image URLs: a URL that points at this PC itself (127.0.0.1, ::1), at a link-local address (169.254.169.254, fe80::),
++at multicast or at the unspecified address is refused before anything connects, and so is every redirect destination
++(a public host that answers 302 with `Location: http://127.0.0.1:8081/status` used to take the server there: the audit's
++third finding).  A LAN address (10/8, 172.16/12, 192.168/16) is allowed on purpose: this is a home server, and a
++picture on another machine of one's own network is a normal thing to send.  The refusal goes to the window; the client
++gets `the image URL could not be read`, unless STRATA_VERBOSE_ERRORS=1.
++
++    python -m unittest serve.test_image_ssrf -v
++"""
++import os
++import threading
++import unittest
++import urllib.error
++import urllib.request
++from unittest import mock
++
++from serve.server import ImageRedirects, UrlRefused, Vision, image_url_allow_internal, image_url_refusal
++
++REFUSED = (
++    "http://127.0.0.1:1/x.png",                          # loopback, IPv4
++    "http://127.0.0.2/x.png",                            # the whole 127/8 is loopback
++    "http://[::1]:8081/x.png",                           # loopback, IPv6
++    "http://localhost:1/x.png",                          # the name of the loopback address
++    "http://169.254.169.254/latest/meta-data/",          # link-local (the cloud metadata address)
++    "http://[fe80::1]/x.png",                            # link-local, IPv6
++    "http://224.0.0.1/x.png",                            # multicast
++    "http://0.0.0.0/x.png",                              # unspecified
++)
++
++ALLOWED = (
++    "http://127.0.0.1:8081/status",                   # this server's own LAN address: allowed on purpose
++    "http://10.0.0.5/x.png",
++    "http://172.16.9.9/x.png",
++    "http://1.1.1.1/x.png",
++)
++
++
++class Refusal(unittest.TestCase):
++    def test_internal_urls_are_refused(self):
++        for url in REFUSED:
++            with self.subTest(url=url):
++                self.assertIsNotNone(image_url_refusal(url))
++
++    def test_lan_urls_are_allowed(self):
++        for url in ALLOWED:
++            with self.subTest(url=url):
++                self.assertIsNone(image_url_refusal(url))
++
++    # The decimal and short IPv4 forms are not IP literals (ipaddress rejects them), so they still go through
++    # getaddrinfo; glibc parses those locally, no packets leave, so the tests' network guard is switched off here.
++    @mock.patch.dict(os.environ, {"STRATA_TEST_ALLOW_NETWORK": "1"})
++    def test_a_name_that_resolves_to_loopback_is_refused(self):
++        """Through getaddrinfo, not through the spelling: a name (or a decimal address) that answers 127.0.0.1 is the
++        same thing as 127.0.0.1."""
++        for url in ("http://2130706433/x.png", "http://127.1/x.png"):
++            with self.subTest(url=url):
++                self.assertIsNotNone(image_url_refusal(url))
++
++    def test_the_switch_allows_the_pc_itself(self):
++        for url in ("http://127.0.0.1:1/x.png", "http://[::1]/x.png", "http://169.254.169.254/x.png"):
++            with self.subTest(url=url):
++                self.assertIsNone(image_url_refusal(url, allow_internal=True))
++        self.assertIsNotNone(image_url_refusal("http://224.0.0.1/x.png", allow_internal=True))
++
++    def test_the_switch_is_the_environment_variable(self):
++        with mock.patch.dict(os.environ, {}, clear=False):
++            os.environ.pop("STRATA_IMAGE_URL_ALLOW_INTERNAL", None)
++            self.assertFalse(image_url_allow_internal())
++        for value, expected in (("1", True), ("true", True), ("yes", True), ("0", False), ("", False)):
++            with self.subTest(value=value), mock.patch.dict(os.environ, {"STRATA_IMAGE_URL_ALLOW_INTERNAL": value}):
++                self.assertEqual(image_url_allow_internal(), expected)
++
++    def test_a_url_without_a_host_is_refused(self):
++        self.assertIsNotNone(image_url_refusal("http:///x.png"))
++
++    def test_a_host_that_does_not_resolve_is_refused(self):
++        import socket
++        with mock.patch("serve.server.socket.getaddrinfo", side_effect=socket.gaierror("no such host")):
++            self.assertIsNotNone(image_url_refusal("http://no-such-host.invalid/x.png"))
++
++
++class Redirects(unittest.TestCase):
++    def test_a_redirect_to_loopback_is_refused(self):
++        handler = ImageRedirects()
++        with self.assertRaises(UrlRefused):
++            handler.redirect_request(urllib.request.Request("http://example.com/x.png"), None, 302, "Found", {},
++                                     "http://127.0.0.1:8081/status")
++
++    def test_a_redirect_to_a_lan_address_is_allowed(self):
++        handler = ImageRedirects()
++        out = handler.redirect_request(urllib.request.Request("http://example.com/x.png"), None, 302, "Found", {},
++                                       "http://10.0.0.5/x.png")
++        self.assertIsNotNone(out)
++
++    def test_at_most_three_hops(self):
++        self.assertEqual(ImageRedirects.max_redirections, 3)
++
++
++class OverHttp(unittest.TestCase):
++    """The refusal as the client sees it: one sentence (no port, no errno), the reason only in the window, and 400."""
++
++    def server(self, to: str = ""):
++        """A tiny HTTP server of its own on 127.0.0.1 (so the tests turn the switch on): /img is a picture, /hop is a
++        redirect to `to`, /loopN redirects to /loopN+1 for ever."""
++        import http.server
++
++        class Files(http.server.BaseHTTPRequestHandler):
++            def log_message(self, *a):
++                pass
++
++            def do_GET(self):
++                if self.path == "/hop" and to:
++                    self.send_response(302)
++                    self.send_header("Location", to)
++                    self.end_headers()
++                    return
++                if self.path.startswith("/loop"):
++                    n = int(self.path[len("/loop"):] or "0")
++                    self.send_response(302)
++                    self.send_header("Location", f"/loop{n + 1}")
++                    self.end_headers()
++                    return
++                body = b"\x89PNG\r\n\x1a\n" + b"x" * 32
++                self.send_response(200)
++                self.send_header("Content-Length", str(len(body)))
++                self.end_headers()
++                self.wfile.write(body)
++
++        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files)
++        threading.Thread(target=httpd.serve_forever, daemon=True).start()
++        return httpd
++
++    def test_an_internal_url_never_connects(self):
++        with self.assertRaisesRegex(ValueError, "^the image URL could not be read$"):
++            Vision.download("http://127.0.0.1:1/x.png")
++
++    def test_a_refusal_says_why_with_the_switch_on(self):
++        with mock.patch.dict(os.environ, {"STRATA_VERBOSE_ERRORS": "1"}):
++            with self.assertRaisesRegex(ValueError, "STRATA_IMAGE_URL_ALLOW_INTERNAL=1 allows it"):
++                Vision.download("http://127.0.0.1:1/x.png")
++
++    def test_the_switch_lets_a_local_server_be_read(self):
++        httpd = self.server("")
++        try:
++            base = f"http://127.0.0.1:{httpd.server_address[1]}"
++            with mock.patch.dict(os.environ, {"STRATA_IMAGE_URL_ALLOW_INTERNAL": "1"}):
++                self.assertTrue(Vision.download(base + "/img").startswith(b"\x89PNG"))
++                with mock.patch.dict(os.environ, {}, clear=False):     # and off again, the same URL is refused
++                    os.environ.pop("STRATA_IMAGE_URL_ALLOW_INTERNAL", None)
++                    with self.assertRaisesRegex(ValueError, "^the image URL could not be read$"):
++                        Vision.download(base + "/img")
++        finally:
++            httpd.shutdown()
++            httpd.server_close()
++
++    def test_a_local_server_that_redirects_is_read_and_an_endless_one_is_cut(self):
++        httpd = self.server("")
++        try:
++            base = f"http://127.0.0.1:{httpd.server_address[1]}"
++            with mock.patch.dict(os.environ, {"STRATA_IMAGE_URL_ALLOW_INTERNAL": "1", "STRATA_VERBOSE_ERRORS": "1"}):
++                with self.assertRaisesRegex(ValueError, "could not be read"):
++                    Vision.download(base + "/loop")                    # 3 hops is the limit
++        finally:
++            httpd.shutdown()
++            httpd.server_close()
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/terminal/serve/test_ling32_images.py b/terminal/serve/test_ling32_images.py
+index f8c2f8383..99b8ae009 100644
+--- a/terminal/serve/test_ling32_images.py
++++ b/terminal/serve/test_ling32_images.py
+@@ -30,7 +30,9 @@ from serve.test_inkling_serve_e2e import _make_png_bytes  # noqa: E402
+ 
+ REPLY = "I see a picture." + ROLE_END
+ IMAGE_TOKENS = 196              # the mock's default: the 448x448 picture
+-CAPS = {"LING32_MOCK_CAPS": "images=1"}
++CAPS = {"LING32_MOCK_CAPS": "images=1",
++        # local (P2): this serve refuses loopback image URLs unless asked; the URL-fetch test below serves from 127.0.0.1
++        "STRATA_IMAGE_URL_ALLOW_INTERNAL": "1"}
+ 
+ 
+ def vision_harness(td, **kw):
+diff --git a/terminal/serve/test_server.py b/terminal/serve/test_server.py
+index 9b02fb92d..00dcade00 100644
+--- a/terminal/serve/test_server.py
++++ b/terminal/serve/test_server.py
+@@ -6725,7 +6725,10 @@ class ImageSources(unittest.TestCase):
+         threading.Thread(target=httpd.serve_forever, daemon=True).start()
+         base = f"http://127.0.0.1:{httpd.server_address[1]}"
+         try:
+-            with mock.patch.object(server, "IMAGE_URL_MAX", 1000):
++            # local hardening: this server refuses internal addresses (SSRF) and shortens error sentences unless
++            # STRATA_VERBOSE_ERRORS=1; this test serves from 127.0.0.1 and checks the reasons
++            with mock.patch.object(server, "IMAGE_URL_MAX", 1000), mock.patch.dict(
++                    os.environ, {"STRATA_IMAGE_URL_ALLOW_INTERNAL": "1", "STRATA_VERBOSE_ERRORS": "1"}):
+                 for q in ("", "?length"):
+                     with self.subTest(q=q):
+                         self.assertEqual(server.Vision.load(base + "/small" + q), b"x" * 100)
+diff --git a/terminal/serve/test_tool_loop_guards.py b/terminal/serve/test_tool_loop_guards.py
+new file mode 100644
+index 000000000..7efcb3a71
+--- /dev/null
++++ b/terminal/serve/test_tool_loop_guards.py
+@@ -0,0 +1,327 @@
++"""Tests for opt-in agent loop guards (shell_loop_feedback and opencode_idle_guard).
++
++    python -m unittest serve.test_tool_loop_guards -v
++"""
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++import json
++import os
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from serve.tool_loop_guards import (  # noqa: E402
++    LoopGuard,
++    command_key,
++    detect_idle_loop,
++    guard_opencode_chat,
++    idle_streak,
++    opencode_idle_guard_setting,
++    shell_loop_feedback_setting,
++    with_shell_loop_feedback,
++)
++
++TOOLS = [{"name": "execute"}, {"name": "shell"}]
++
++
++def shell_turn(cmd="pwd", tool="bash", field="command", cwd=""):
++    return [
++        {"role": "assistant", "tool_calls": [{"function": {"name": tool, "arguments": {field: cmd, "workdir": cwd}}}]},
++        {"role": "tool", "content": "output"},
++    ]
++
++
++def feedback_notices(messages):
++    return [x["content"] for x in messages if x.get("role") == "user" and x.get("content", "").startswith("Agent feedback:")]
++
++
++def step(cid, name, args, result):
++    fn = {"name": name, "arguments": args}
++    return [
++        {"role": "assistant", "content": "", "tool_calls": [{"id": cid, "function": fn}]},
++        {"role": "tool", "tool_call_id": cid, "content": result},
++    ]
++
++
++def background(job="sh_123"):
++    return step(
++        job,
++        "shell",
++        {"command": "example", "background": True},
++        f"Command moved to the background (shell ID: {job}).\nPID: 42\n"
++        "Output is streaming to: example\nYou will be notified automatically when the command finishes.",
++    )
++
++
++def bg_done(job="sh_123"):
++    return [{
++        "role": "user",
++        "content": f'<background-result kind="shell" id="{job}" state="completed">\n'
++                   "(no output, exit code 0)\n</background-result>",
++    }]
++
++
++def echoes(n):
++    out = []
++    for i, value in enumerate(["idle", "end turn", "awaiting", "stop", "done"][:n]):
++        out.extend(step(f"c{i}", "execute", {"code": "return " + json.dumps(value) + ";"}, value))
++    return out
++
++
++def endings(n):
++    out = []
++    for i, value in enumerate(["complete", "end-of-round", "done", "end", "end-of-turn"][:n]):
++        pair = step(f"end{i}", "execute", {"code": "return " + json.dumps(value) + ";"}, value)
++        pair[0]["content"] = "The package is ready. All done."
++        out.extend(pair)
++    return out
++
++
++def wire(messages):
++    raw = deepcopy(messages)
++    for msg in raw:
++        for call in msg.get("tool_calls", []):
++            fn = call["function"]
++            call["type"] = "function"
++            fn["arguments"] = json.dumps(fn["arguments"])
++    return raw
++
++
++def check_idle(messages):
++    return idle_streak(wire(messages), messages)
++
++
++class SettingsTests(unittest.TestCase):
++    def test_defaults_off(self):
++        with patch.dict(os.environ, {}, clear=False):
++            os.environ.pop("STRATA_SHELL_LOOP_FEEDBACK", None)
++            os.environ.pop("STRATA_OPENCODE_IDLE_GUARD", None)
++            self.assertFalse(shell_loop_feedback_setting({}))
++            self.assertFalse(opencode_idle_guard_setting({}))
++
++    def test_config_and_env_precedence(self):
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "1", "STRATA_OPENCODE_IDLE_GUARD": "true"}):
++            self.assertTrue(shell_loop_feedback_setting({}))
++            self.assertTrue(opencode_idle_guard_setting({}))
++            self.assertFalse(shell_loop_feedback_setting({"shell_loop_feedback": False}))
++            self.assertFalse(opencode_idle_guard_setting({"opencode_idle_guard": False}))
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "0", "STRATA_OPENCODE_IDLE_GUARD": "off"}):
++            self.assertTrue(shell_loop_feedback_setting({"shell_loop_feedback": True}))
++            self.assertTrue(opencode_idle_guard_setting({"opencode_idle_guard": True}))
++
++    def test_invalid_values_raise(self):
++        with self.assertRaises(SystemExit):
++            shell_loop_feedback_setting({"shell_loop_feedback": "yes"})
++        with self.assertRaises(SystemExit):
++            opencode_idle_guard_setting({"opencode_idle_guard": 1})
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "maybe"}):
++            with self.assertRaises(SystemExit):
++                shell_loop_feedback_setting({})
++
++
++class LoopGuardTests(unittest.TestCase):
++    def alerts(self, cmds):
++        g = LoopGuard()
++        return [(i, n) for i, c in enumerate(cmds, 1) if (n := g.observe(c))]
++
++    def test_identical(self):
++        self.assertEqual([i for i, _ in self.alerts(["x"] * 12)], [3, 4, 6, 10])
++
++    def test_alternation(self):
++        a = self.alerts(["edit", "test"] * 4)
++        self.assertEqual([(i, n.period) for i, n in a], [(6, 2), (8, 2)])
++
++    def test_long_cycle(self):
++        self.assertEqual(self.alerts([str(i) for i in range(14)] * 3)[0][1].period, 14)
++
++    def test_temp_filename_normalization(self):
++        seq = [f"echo 42 > /tmp/probe{i}.py && cat /tmp/probe{i}.py" for i in (1, 3, 42)]
++        self.assertTrue(self.alerts(seq)[0][1].normalized)
++        self.assertNotEqual(command_key("cp /tmp/a1.py /tmp/a1.py"), command_key("cp /tmp/a1.py /tmp/a2.py"))
++
++    def test_progress_no_alert(self):
++        self.assertFalse(self.alerts([f"echo {i} > /tmp/probe{i}.py" for i in range(10)]))
++        self.assertFalse(self.alerts([f"cat src/a{i}.py" for i in range(10)]))
++        self.assertFalse(self.alerts(["edit", "test", "edit", "test", "fix", "test"]))
++
++    def test_reset(self):
++        self.assertFalse(self.alerts(["c", "c", None, "c", "c"]))
++        self.assertEqual([n.level for _, n in self.alerts(["x"] * 3 + ["y"] * 3)], [1, 1])
++
++    def test_prompt_text(self):
++        n = self.alerts(["x"] * 3)[0][1]
++        self.assertNotIn("/app", n.message(False))
++        self.assertIn("/app", n.message(True))
++
++
++class ShellFeedbackAdapterTests(unittest.TestCase):
++    def test_threshold(self):
++        for n in (0, 1, 2):
++            m = shell_turn() * n
++            self.assertIs(with_shell_loop_feedback(m)[0], m)
++        for tool in ("shell", "bash", "Bash", "powershell", "exec_command", "shell_command"):
++            m = shell_turn(tool=tool, field="cmd" if tool == "exec_command" else "command") * 3
++            old = deepcopy(m)
++            r, e = with_shell_loop_feedback(m)
++            self.assertEqual(m, old)
++            self.assertEqual(e.period, 1)
++            self.assertEqual(r[-1]["role"], "user")
++            self.assertNotIn("/app", r[-1]["content"])
++            self.assertEqual(with_shell_loop_feedback(r)[0], r)
++
++    def test_backoff(self):
++        m = shell_turn() * 12
++        r, event = with_shell_loop_feedback(m)
++        self.assertIsNone(event)
++        self.assertEqual(len(feedback_notices(r)), 4)
++        self.assertIn("returned to the loop", feedback_notices(r)[-1])
++        self.assertEqual(r[:7], with_shell_loop_feedback(m[:6])[0])
++
++    def test_cycle(self):
++        r, event = with_shell_loop_feedback((shell_turn("a") + shell_turn("b")) * 3)
++        self.assertEqual(event.period, 2)
++        self.assertEqual(len(feedback_notices(r)), 1)
++
++    def test_boundaries(self):
++        for mid in (
++            [{"role": "user", "content": "repeat"}],
++            shell_turn(tool="read"),
++            shell_turn(cwd="other"),
++            shell_turn(tool="powershell"),
++            shell_turn(cmd="echo 4"),
++            shell_turn(cmd=[]),
++        ):
++            self.assertFalse(feedback_notices(with_shell_loop_feedback(shell_turn() * 2 + mid + shell_turn() * 2)[0]))
++        self.assertFalse(feedback_notices(with_shell_loop_feedback(shell_turn(tool="search") * 5)[0]))
++
++    def test_group(self):
++        a, t = shell_turn()
++        group = [{"role": "assistant", "tool_calls": a["tool_calls"] * 3}, t, t, t]
++        self.assertIsNone(with_shell_loop_feedback(group[:-1])[1])
++        self.assertEqual(with_shell_loop_feedback(group)[0][:-1], group)
++
++    def test_isolation(self):
++        with ThreadPoolExecutor(4) as pool:
++            a = list(pool.map(lambda n: bool(with_shell_loop_feedback(shell_turn() * n)[1]), [2, 3] * 20))
++        self.assertEqual(a, [False, True] * 20)
++
++
++class OpenCodeIdleGuardTests(unittest.TestCase):
++    def test_threshold_and_cutoff(self):
++        for n in range(6):
++            m = background() + echoes(n)
++            old = deepcopy(m)
++            req = {"messages": wire(m)}
++            converted = m, TOOLS, {}
++            out, tools, kw = guard_opencode_chat(req, converted, "auto")
++            self.assertEqual(m, old)
++            self.assertIs(tools, TOOLS if n <= 3 else None)
++            self.assertEqual(len(out), len(m) + (n >= 3))
++            if n >= 3:
++                self.assertIn("plain-text", out[-1]["content"])
++            self.assertIs(kw, converted[2])
++
++    def test_lifecycle(self):
++        for prefix in ([], background() + bg_done(), background() + background("sh_456") + bg_done("sh_456") + bg_done()):
++            self.assertEqual(check_idle(prefix + echoes(4)), 0)
++        self.assertEqual(check_idle(background() + background("sh_456") + bg_done("sh_456") + echoes(4)), 4)
++        self.assertEqual(check_idle(background() + echoes(4) + bg_done()), 0)
++        for mid in (
++            bg_done(),
++            [{"role": "user", "content": "new task"}],
++            [{"role": "assistant", "content": "Status"}],
++            step("c6", "read", {}, "ok"),
++            step("c7", "execute", {"code": "return await work()"}, "ok"),
++        ):
++            self.assertEqual(check_idle(background() + echoes(2) + mid + echoes(4)[4:]), 0)
++        self.assertEqual(check_idle(background() + [{"role": "user", "content": "status"}] + echoes(3)), 3)
++
++    def test_after_result(self):
++        for prefix in ([], bg_done(), background() + bg_done(), background() + echoes(4) + bg_done()):
++            for n in range(6):
++                m = prefix + endings(n)
++                req = {"messages": wire(m)}
++                before = deepcopy(req)
++                out, tools, _ = guard_opencode_chat(req, (m, TOOLS, {}), "auto")
++                self.assertEqual(before, req)
++                self.assertEqual(detect_idle_loop(req["messages"], m), (n, "ending") if n >= 3 else (0, None))
++                self.assertIs(tools, TOOLS if n <= 3 else None)
++                self.assertEqual(len(out) - len(m), int(n >= 3))
++                if n >= 3:
++                    self.assertIn("final answer", out[-1]["content"])
++                    self.assertNotIn("report its result automatically", out[-1]["content"])
++        m = background() + endings(3)
++        self.assertEqual(detect_idle_loop(wire(m), m), (3, "waiting"))
++
++    def test_completion_boundaries(self):
++        for mid in (bg_done(), [{"role": "user", "content": "Continue"}], step("r", "read", {}, "end")):
++            self.assertEqual(check_idle(endings(2) + mid + endings(4)[4:]), 0)
++            self.assertEqual(check_idle(endings(4) + mid), 0)
++        for value in ("complete the function", "end-to-end", "done.json", "the end", "done with one step"):
++            m = endings(2) + step("x", "execute", {"code": "return " + json.dumps(value)}, value)
++            self.assertEqual(check_idle(m), 0)
++        self.assertEqual(check_idle(echoes(1) + endings(2)), 0)
++        self.assertEqual(check_idle(echoes(2) + endings(3)), 4)
++        self.assertEqual(check_idle(endings(2) + step("x", "execute", {"code": 'return "END OF TURN."'}, "END OF TURN.")), 3)
++        self.assertEqual(check_idle(endings(2) + step("x", "execute", {"code": 'return "done"'}, "error")), 0)
++
++    def test_strict(self):
++        m = background() + echoes(3)
++        self.assertEqual(check_idle(m[:-1]), 0)
++        self.assertEqual(check_idle(m[2:]), 0)
++        for code in [
++            'work(); return "awaiting";',
++            'return "awaiting"; work()',
++            "return foo",
++            'return "awaiting"+""',
++            'return \n"awaiting"',
++            r'return "bad\q"',
++            123,
++        ]:
++            x = deepcopy(m)
++            x[-2]["tool_calls"][0]["function"]["arguments"]["code"] = code
++            self.assertEqual(check_idle(x), 0)
++        for index, key, value in [
++            (1, "content", "running"),
++            (1, "tool_call_id", "x"),
++            (-1, "content", "error"),
++            (-1, "content", None),
++            (-1, "tool_call_id", "mismatch"),
++            (-2, "tool_calls", []),
++        ]:
++            x = deepcopy(m)
++            x[index][key] = value
++            self.assertEqual(check_idle(x), 0)
++        x = deepcopy(m)
++        x[-2]["tool_calls"] *= 2
++        self.assertEqual(check_idle(x), 0)
++        self.assertEqual(check_idle(m[:4] + m[2:4] * 3), 0)
++        x = deepcopy(m)
++        x[0]["tool_calls"][0]["function"]["arguments"]["background"] = False
++        self.assertEqual(check_idle(x), 0)
++
++    def test_exempt(self):
++        m = background() + echoes(4)
++        for choice, extra in [
++            ("auto", {"strata_mcp": True}),
++            ("auto", {"response_format": {"type": "json_object"}}),
++            ("required", {}),
++            ("named", {}),
++            ("none", {}),
++        ]:
++            orig = m, TOOLS, {}
++            self.assertIs(guard_opencode_chat({"messages": wire(m), **extra}, orig, choice), orig)
++        for tools in (None, [{"name": "shell"}]):
++            orig = m, tools, {}
++            self.assertIs(guard_opencode_chat({"messages": wire(m)}, orig, "auto"), orig)
++
++    def test_isolation(self):
++        with ThreadPoolExecutor(4) as pool:
++            self.assertEqual(list(pool.map(check_idle, [background() + echoes(4), echoes(4)] * 15)), [4, 0] * 15)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/terminal/serve/tool_loop_guards.py b/terminal/serve/tool_loop_guards.py
+new file mode 100644
+index 000000000..a8e0b394f
+--- /dev/null
++++ b/terminal/serve/tool_loop_guards.py
+@@ -0,0 +1,335 @@
++"""Opt-in request-local agent loop guards for Strata serve.
++
++Both guards are off by default so the default serving path stays byte-identical:
++- ``shell_loop_feedback`` (config bool or ``STRATA_SHELL_LOOP_FEEDBACK=1``):
++  detects three consecutive copies of the same shell command or sequence of up
++  to 16 shell commands in the supplied conversation history and appends an
++  advisory user-role reminder to the prompt without mutating persistent history.
++- ``opencode_idle_guard`` (config bool or ``STRATA_OPENCODE_IDLE_GUARD=1``):
++  detects repeated OpenCode ``execute`` tool calls that only return a literal
++  JSON string (while a background shell job is pending, or repeating completion
++  markers such as ``done`` / ``complete`` / ``end-of-turn``). On the 3rd
++  consecutive call it appends a plain-text stop reminder; on the 4th+ call it
++  also withholds tools for that reply only.
++"""
++from collections import deque
++from dataclasses import dataclass
++import hashlib
++import json
++import os
++import re
++
++# ---------------------------------------------------------------------------
++# Opt-in config / environment parsing
++# ---------------------------------------------------------------------------
++
++_TRUTHY = frozenset(("1", "true", "yes", "on"))
++_FALSY = frozenset(("", "0", "false", "no", "off"))
++
++
++def _bool_setting(cfg: dict, key: str, env_name: str) -> bool:
++    val = cfg.get(key)
++    if val is None:
++        raw = os.environ.get(env_name)
++        if raw is None:
++            return False
++        low = raw.strip().lower()
++        if low in _TRUTHY:
++            return True
++        if low in _FALSY:
++            return False
++        raise SystemExit(f'[strata] env {env_name} must be 0/1 or true/false, not {raw!r}')
++    if not isinstance(val, bool):
++        raise SystemExit(f'[strata] config "{key}" must be true or false, not {val!r}')
++    return val
++
++
++def shell_loop_feedback_setting(cfg: dict) -> bool:
++    return _bool_setting(cfg, "shell_loop_feedback", "STRATA_SHELL_LOOP_FEEDBACK")
++
++
++def opencode_idle_guard_setting(cfg: dict) -> bool:
++    return _bool_setting(cfg, "opencode_idle_guard", "STRATA_OPENCODE_IDLE_GUARD")
++
++
++# ---------------------------------------------------------------------------
++# Shell command-cycle detector (advisory only, request-local)
++# ---------------------------------------------------------------------------
++
++# Numbered temporary files can vary between identical probes. Keep distinct
++# filenames distinct within one command, including repeated references.
++_TEMP = re.compile(r"(/tmp/[A-Za-z_-]+)([0-9]+)(?=\.[A-Za-z][A-Za-z0-9_]*\b)")
++
++SHELLS = frozenset((
++    "bash", "powershell", "pwsh", "shell", "shell_command",
++    "exec_command", "run_command", "terminal", "run_terminal_cmd",
++))
++
++
++def command_key(command: str) -> str:
++    names = {}
++
++    def rename(m):
++        return m[1] + "#" + str(names.setdefault(m[0], len(names)))
++
++    normalized = _TEMP.sub(rename, command.strip())
++    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
++
++
++@dataclass(frozen=True)
++class LoopNotice:
++    period: int
++    copies: int
++    level: int
++    normalized: bool
++
++    def message(self, commit_hint: bool = False) -> str:
++        pattern = (
++            "the same shell command"
++            if self.period == 1
++            else f"the same sequence of {self.period} shell commands"
++        )
++        variant = " (ignoring temporary file numbering)" if self.normalized else ""
++        action = (
++            "Stop repeating this sequence. Identify the last concrete failure, "
++            "then use a different diagnostic or make a different change. "
++            "Do not keep toggling between two edits or rerunning a hanging test. "
++            "If your changes already meet the requirements, finish."
++        )
++        if self.level > 1:
++            action = (
++                "You returned to the loop after a warning. Stop the failing experiment. "
++                "Review your current changes against the original requirements. "
++                "Use a new approach or finish with an honest account of unresolved issues."
++            )
++        suffix = " Commit your changes in /app before finishing." if commit_hint else ""
++        return (
++            f"Agent feedback: you issued {pattern} {self.copies} times in a row"
++            f"{variant}. {action}{suffix}"
++        )
++
++
++class LoopGuard:
++    """One instance per request replay. Advisory only. Observe calls in execution order."""
++
++    def __init__(self):
++        self.history = deque(maxlen=48)
++        self.previous = None
++        self.level = 0
++        self.since = 0
++
++    def observe(self, command):
++        if not command:
++            self.history.clear()
++            self.previous = None
++            return None
++        self.history.append((command_key(command), hashlib.sha256(command.encode()).digest()))
++        self.since += 1
++        keys = [k for k, _ in self.history]
++        for k in range(1, len(keys) // 3 + 1):
++            block = keys[-k:]
++            if keys[-3 * k:] != block * 3:
++                continue
++            # Same pattern can match at every offset. Warn at most once per
++            # cycle, then back off. A new command breaks the active warning.
++            if k > 1 and len(set(block)) == 1:
++                continue
++            signature = min(tuple(block[i:] + block[:i]) for i in range(k))
++            again = self.previous == signature
++            if again and self.since < max(k, min(8, 2 ** (self.level - 1))):
++                return None
++            self.level = min(4, self.level + 1) if again else 1
++            self.since = 0
++            self.previous = signature
++            copies = 3
++            while (copies + 1) * k <= len(keys) and keys[-(copies + 1) * k:] == block * (copies + 1):
++                copies += 1
++            raw = [x for _, x in self.history][-copies * k:]
++            return LoopNotice(k, copies, self.level, raw != raw[-k:] * copies)
++        self.previous = None
++        return None
++
++
++def shell_key(call):
++    fn = call.get("function") if isinstance(call, dict) else None
++    if not isinstance(fn, dict):
++        return None
++    name = fn.get("name")
++    args = fn.get("arguments")
++    if not isinstance(name, str) or not isinstance(args, dict):
++        return None
++    name = name.lower()
++    if name not in SHELLS:
++        return None
++    cmd = args.get("command") or args.get("cmd")
++    if not isinstance(cmd, str) or not cmd.strip():
++        return None
++    directory = args.get("workdir") or args.get("cwd") or args.get("working_directory") or ""
++    if not isinstance(directory, str):
++        return None
++    return name + "\0" + directory + "\0" + cmd.strip()
++
++
++def with_shell_loop_feedback(messages):
++    """Replay only supplied history. No shared session state or client mutations."""
++    guard = LoopGuard()
++    out = []
++    i = 0
++    latest = None
++    while i < len(messages):
++        m = messages[i]
++        out.append(m)
++        i += 1
++        calls = m.get("tool_calls") if m.get("role") == "assistant" else None
++        if not calls:
++            guard = LoopGuard()
++            continue
++        start = i
++        while i < len(messages) and messages[i].get("role") == "tool":
++            out.append(messages[i])
++            i += 1
++        if i - start != len(calls):
++            guard = LoopGuard()
++            continue
++        notice = None
++        for call in calls:
++            cmd = shell_key(call)
++            if not cmd:
++                guard = LoopGuard()
++                notice = None
++                continue
++            notice = guard.observe(cmd) or notice
++        if notice is not None:
++            # Existing benchmark/client feedback or a real user turn takes priority.
++            if i < len(messages) and messages[i].get("role") in ("user", "system", "developer"):
++                continue
++            out.append({"role": "user", "content": notice.message(False)})
++            if i == len(messages):
++                latest = notice
++    return (out if len(out) != len(messages) else messages), latest
++
++
++# ---------------------------------------------------------------------------
++# OpenCode background-shell & completion-echo idle guard (request-local)
++# ---------------------------------------------------------------------------
++
++_BG_START = re.compile(r"Command moved to the background \(shell ID: (sh_[A-Za-z0-9_-]+)\)\.\r?\nPID: \d+")
++_BG_DONE = re.compile(r'<background-result kind="shell" id="(sh_[A-Za-z0-9_-]+)"')
++_LITERAL_RETURN = re.compile(r'\s*return[ \t]*("(?:[^"\\\r\n]|\\.)*")[ \t]*;?\s*')
++IDLE_WARN_AT = 3
++
++# Explicit attempts to finish a turn are meaningful even if the job already
++# reported completion or the start of the job was compacted out of history.
++_END_MARKER = re.compile(
++    r"(?:done|complete[d]?|finished|stop|halt|end|end[ _-]+(?:of[ _-]+)?(?:turn|round|response|task|session))"
++    r"[.!]?",
++    re.IGNORECASE,
++)
++
++_END_ADVICE = (
++    "Agent feedback: Repeating completion messages and calling execute to return a string "
++    "keeps this turn running. End the turn now with a single short plain-text final answer "
++    "based on the results already available. Do not call any tool or emit a tool call. "
++    "Do not invent a pending job or claim unverified results."
++)
++
++_WAIT_ADVICE = (
++    "Agent feedback: Repeated execute calls that only return strings do not end your turn. "
++    "A background shell job will report its result automatically. "
++    "End this turn now with one brief plain-text status update. Do not call any tools, "
++    "poll, or claim the job succeeded before its result arrives."
++)
++
++
++def _is_literal_echo(args, result) -> bool:
++    if set(args) != {"code"}:
++        return False
++    code = args["code"]
++    if not isinstance(code, str) or len(code) > 1024:
++        return False
++    match = _LITERAL_RETURN.fullmatch(code)
++    if not match:
++        return False
++    try:
++        return json.loads(match[1]) == result
++    except ValueError:
++        return False
++
++
++def _matched_pair(raw, messages, i):
++    """Accept just one completed call per step, matched by its wire ID."""
++    if i < 1:
++        return None
++    prev, msg = messages[i - 1:i + 1]
++    calls = prev.get("tool_calls") or []
++    result = msg.get("content")
++    if (msg.get("role") != "tool" or prev.get("role") != "assistant"
++            or len(calls) != 1 or not isinstance(result, str)):
++        return None
++    cid = raw[i].get("tool_call_id")
++    raw_calls = raw[i - 1].get("tool_calls") or []
++    fn = calls[0]["function"]
++    args = fn.get("arguments")
++    if (not isinstance(cid, str) or not cid or len(raw_calls) != 1
++            or raw_calls[0].get("id") != cid or not isinstance(args, dict)):
++        return None
++    return fn["name"], args, result, cid
++
++
++def detect_idle_loop(raw, messages):
++    """Inspect the tail first. Only look for a pending shell after repeated echoes."""
++    if len(raw) != len(messages):
++        return 0, None
++    i = len(messages) - 1
++    ids = set()
++    ending = 0
++    while (pair := _matched_pair(raw, messages, i)):
++        name, args, result, cid = pair
++        if name != "execute" or not _is_literal_echo(args, result):
++            break
++        if cid in ids:
++            return 0, None
++        if ending == len(ids) and _END_MARKER.fullmatch(result.strip()):
++            ending += 1
++        ids.add(cid)
++        i -= 2
++    if len(ids) < IDLE_WARN_AT:
++        return 0, None
++    done = set()
++    for j in range(i, 0, -1):
++        msg = messages[j]
++        text = msg.get("content")
++        if not isinstance(text, str):
++            continue
++        if msg.get("role") == "user":
++            done.update(_BG_DONE.findall(text))
++        elif msg.get("role") == "tool" and text.startswith("Command moved to the background"):
++            pair = _matched_pair(raw, messages, j)
++            if pair and pair[0] == "shell" and pair[1].get("background") is True:
++                started = _BG_START.match(text)
++                if (started and started[1] not in done
++                        and "You will be notified automatically" in text):
++                    return len(ids), "waiting"
++    if ending >= IDLE_WARN_AT:
++        return ending, "ending"
++    return 0, None
++
++
++def idle_streak(raw, messages) -> int:
++    return detect_idle_loop(raw, messages)[0]
++
++
++def guard_opencode_chat(req, converted, choice):
++    """Only affect auto-choice Chat Completions. No changes to persistent history."""
++    messages, tools, kwargs = converted
++    if (choice != "auto" or req.get("strata_mcp") or req.get("response_format")
++            or not any(t.get("name") == "execute" for t in tools or [])):
++        return converted
++    streak, mode = detect_idle_loop(req["messages"], messages)
++    if streak < IDLE_WARN_AT:
++        return converted
++    cutoff = streak > IDLE_WARN_AT
++    advice = _END_ADVICE if mode == "ending" else _WAIT_ADVICE
++    advice += " Tools are disabled for this reply only." if cutoff else ""
++    print(f"[strata] opencode_idle_guard streak={streak} cutoff={cutoff} mode={mode}", flush=True)
++    return [*messages, {"role": "user", "content": advice}], None if cutoff else tools, kwargs

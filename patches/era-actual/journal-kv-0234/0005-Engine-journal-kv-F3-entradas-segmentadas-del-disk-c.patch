@@ -1,0 +1,683 @@
+From 3b0667da8200e1886f0fffaa1539de43d157e8bf Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 01:15:47 +0000
+Subject: [PATCH 5/7] [Engine] journal-kv F3: entradas segmentadas del disk
+ cache (indice STKVIX2)
+
+Entry gana chain[stage] de Segment{row_base,cells,bytes} y journal(); el
+indice v2 (magic STKVIX2) lleva la cadena, el v1 queda byte a byte igual.
+extensible() decide si un delta puede extender una entrada: mismo cvec,
+live ids prefijo estricto (edicion/rewind caen a escritura completa),
+imagenes ancladas en el prefijo iguales, checkpoints cubiertos, cap de 32
+segmentos y deltas <= mitad del tamano base. store_journal() escribe los
+segmentos stage-k-segN.bin (el fichero base nunca se reescribe), reescribe
+el indice tras cada append (si se corta antes, recover borra los
+segmentos no listados y conserva la cadena previa), reserva bajo guard y
+compone la cadena; rollback limpia los ficheros escritos. recover() lee
+v1 y v2, valida continuidad de filas y tamanos por segmento, y descarta
+la entrada si falta un segmento comprometido. ConversationDiskAsync gana
+submit_journal() y Result.journal (poll hace store_journal con el mismo
+rename por stage).
+
+Tests: conversation_journal_test (nuevo, CPU): append, rechazos,
+rollback, solapamiento < pagina, no-op de instantanea identica, cap de 32
+segmentos (33o forzado a reescritura), restart con v2, segmento no
+comiteado borrado, fichero intruso/segmento perdido descartan la entrada.
+conversation_disk_async_test: append por el worker async con session
+files v1 base + v2 delta. cpu-check 231/231 verde.
+---
+ engine/CMakeLists.txt                         |   3 +
+ .../include/strata/core/conversation_disk.hpp | 239 +++++++++++++++++-
+ .../strata/core/conversation_disk_async.hpp   |  51 +++-
+ .../src/core/conversation_disk_async_test.cpp |  24 +-
+ engine/src/core/conversation_journal_test.cpp | 192 ++++++++++++++
+ 5 files changed, 488 insertions(+), 21 deletions(-)
+ create mode 100644 engine/src/core/conversation_journal_test.cpp
+
+diff --git a/engine/CMakeLists.txt b/engine/CMakeLists.txt
+index 8d3b7b70b..3ae08aa64 100644
+--- a/engine/CMakeLists.txt
++++ b/engine/CMakeLists.txt
+@@ -225,6 +225,9 @@ if(STRATA_BUILD_CONVERSATION_TESTS)
+     add_executable(conversation_disk_test src/core/conversation_disk_test.cpp)
+     target_include_directories(conversation_disk_test PRIVATE include)
+     add_test(NAME conversation_disk_test COMMAND conversation_disk_test)
++    add_executable(conversation_journal_test src/core/conversation_journal_test.cpp)
++    target_include_directories(conversation_journal_test PRIVATE include)
++    add_test(NAME conversation_journal_test COMMAND conversation_journal_test)
+     add_executable(conversation_disk_async_test src/core/conversation_disk_async_test.cpp src/core/conversation_file.cpp)
+     target_include_directories(conversation_disk_async_test PRIVATE include)
+     add_test(NAME conversation_disk_async_test COMMAND conversation_disk_async_test)
+diff --git a/engine/include/strata/core/conversation_disk.hpp b/engine/include/strata/core/conversation_disk.hpp
+index 9c5995afe..7cb8c8624 100644
+--- a/engine/include/strata/core/conversation_disk.hpp
++++ b/engine/include/strata/core/conversation_disk.hpp
+@@ -17,13 +17,26 @@
+ namespace strata::core {
+ class ConversationDiskCache {
+ public:
++    // journal-kv: one entry's chain is one complete image (seg0, stage-k.bin) plus delta segments
++    // (stage-k-segN.bin, N >= 1), each covering the K/V rows [row_base, row_base + cells) that new
++    // tokens added.  Later segments may overlap an earlier one by less than a page; the reader
++    // overlays them in order.
++    struct Segment {
++        int64_t row_base = 0;
++        int64_t cells = 0;
++        uint64_t bytes = 0;
++    };
+     struct Entry {
+         uint64_t serial = 0, used = 0, bytes = 0;
+         bool cvec = true;
+         ConversationCheckpoint live;
+         std::vector<ConversationCheckpoint> checkpoints;
+         std::vector<std::string> files;
++        // journal-kv: per stage, its segment chain.  Empty for an entry written whole by store() (v1
++        // index, one complete file per stage); non-empty once appends turned it into a journal entry.
++        std::vector<std::vector<Segment>> chain;
+         std::filesystem::path dir;
++        bool journal() const { return !chain.empty(); }
+     };
+     struct Match { uint64_t serial = 0; int64_t tokens = 0; bool live = false; };
+     ConversationDiskCache() = default;
+@@ -96,6 +109,12 @@ public:
+     }
+     void guard(uint64_t serial) { guarded_ = serial; }
+     void unguard() { guarded_ = 0; }
++    // journal-kv: the file of one segment of a stage's chain (segment 0 is the complete base image).
++    static std::filesystem::path segment_path(const Entry& e, size_t stage, size_t index) {
++        const auto dir = e.dir;
++        return stage < e.files.size() && index == 0 ? std::filesystem::path(e.files[stage])
++            : dir / ("stage-" + std::to_string(stage) + "-seg" + std::to_string(index) + ".bin");
++    }
+     void touch(uint64_t serial) {
+         for (auto& e : entries_) if (e.serial == serial) {
+             e.used = ++clock_;
+@@ -207,7 +226,160 @@ public:
+             return false;
+         }
+     }
++    // journal-kv: the entry a delta may extend, or null.  Same cvec; the entry's live ids a strict prefix of
++    // the new ones (an edit or rewind is not a prefix, and falls back to a whole write); the same images on
++    // the shared prefix; every checkpoint it holds still covered; and room under the compaction rule (more
++    // than 32 segments, or the deltas past half the base, rewrite the entry whole).  `incoming` is the
++    // delta's expected bytes, so the rule is checked before the capture is worth taking.
++    const Entry* extensible(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
++                            bool cvec, int64_t from_tokens, uint64_t incoming = 0) const {
++        if (!enabled() || from_tokens < 1 || (int64_t) ids.size() <= from_tokens) return nullptr;
++        const Entry* hit = nullptr;
++        for (const auto& e : entries_) {
++            if (e.serial == guarded_ || e.cvec != cvec) continue;
++            if ((int64_t) e.live.ids.size() != from_tokens) continue;
++            if (!std::equal(e.live.ids.begin(), e.live.ids.end(), ids.begin())) continue;
++            // Images anchored in the shared prefix must be the same list; one anchored past it is new.
++            std::vector<ConversationImageKey> shared;
++            for (const auto& im : imgs) if (im.start < from_tokens) shared.push_back(im);
++            if (e.live.imgs != shared) continue;
++            bool covered = true;
++            for (const auto& cp : e.checkpoints)
++                if (!conversation_covers(e.live, cp.ids, cp.imgs)) { covered = false; break; }
++            if (!covered) continue;
++            if (chain_segments(e) + 1 > journal_max_segments) continue;
++            const uint64_t base = chain_base_bytes(e);
++            if (!base || chain_delta_bytes(e) + incoming > base / 2) continue;
++            if (!hit || e.used > hit->used) hit = &e;
++        }
++        return hit;
++    }
++    // journal-kv: append one delta segment per stage to an existing complete entry.  Only the appended
++    // bytes are reserved and the base file is never rewritten; `rows` carries each stage's (row_base, cells)
++    // of the delta.  The writer renames each segment into the entry directory, and the v2 index is rewritten
++    // after every stage landed: a cut before that leaves segment files the index does not list, which
++    // recover() removes, so the previous chain stays whole.
++    bool store_journal(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
++                       const std::vector<ConversationCheckpoint>& checks, bool cvec, uint64_t base_serial,
++                       int64_t from_tokens, const std::vector<std::pair<int64_t, int64_t>>& rows,
++                       uint64_t estimate,
++                       const std::function<bool(const std::string&, size_t, size_t&, std::string&)>& writer,
++                       std::string& error, bool mirror = false) {
++        if (!enabled() || (!mirror && !wants(ids.size()))) return false;
++        if (persistent_ && contains(ids, imgs, checks, cvec)) return true;
++        Entry* p = nullptr;
++        for (auto& e : entries_) if (e.serial == base_serial) p = &e;
++        if (!p) { error = "journal base entry is gone"; return false; }
++        if (p->serial == guarded_) { error = "journal base entry is in use"; return false; }
++        const Entry* ok = extensible(ids, imgs, cvec, from_tokens, estimate);
++        if (!ok || ok->serial != base_serial) { error = "journal base entry cannot be extended"; return false; }
++        const size_t stages = p->files.size();
++        if (stages < 1 || rows.size() != stages) { error = "journal stage count differs"; return false; }
++        const int64_t base_cells = ((from_tokens + journal_page - 1) / journal_page) * journal_page;
++        int64_t extent = -1;
++        for (size_t k = 0; k < stages; ++k) {
++            const int64_t rb = rows[k].first, cells = rows[k].second;
++            if (cells <= 0 || rb < 0 || (rb != base_cells && rb != base_cells - journal_page) ||
++                rb + cells < base_cells) { error = "journal delta rows do not continue the chain"; return false; }
++            if (extent < 0) extent = rb + cells;
++            else if (rb + cells != extent) { error = "journal stages disagree on the extent"; return false; }
++        }
++        {
++            const uint64_t prev = guarded_;
++            guarded_ = base_serial;
++            const bool room = reserve(estimate, error);
++            guarded_ = prev;
++            if (!room) return false;
++        }
++        const size_t first = chain_segments(*p);
++        if (first + 1 > journal_max_segments) { error = "journal compaction due"; return false; }
++        std::vector<std::string> written;
++        std::vector<uint64_t> sizes(stages, 0);
++        Entry old = *p;                          // rollback copy (kept only until the commit lands)
++        try {
++            uint64_t added = 0;
++            for (size_t k = 0; k < stages; ++k) {
++                const auto dest = (p->dir / ("stage-" + std::to_string(k) + "-seg" + std::to_string(first) + ".bin")).string();
++                size_t bytes = 0;
++                if (!writer(dest, k, bytes, error)) throw std::runtime_error(error.empty() ? "journal segment write failed" : error);
++                if (bytes == 0 || bytes > estimate - added) throw std::runtime_error("journal segment exceeded reservation");
++                written.push_back(dest); sizes[k] = bytes; added += bytes;
++            }
++            if (chain_delta_bytes(old) + sizes[0] > chain_base_bytes(old) / 2) throw std::runtime_error("journal compaction due");
++            Entry next = old;
++            std::vector<std::vector<Segment>> chain(stages);
++            for (size_t k = 0; k < stages; ++k) {
++                if (old.chain.empty()) {
++                    std::error_code ec;
++                    const auto size0 = (uint64_t) std::filesystem::file_size(old.files[k], ec);
++                    if (ec || !size0) throw std::runtime_error("journal base file is unreadable");
++                    chain[k].push_back({0, base_cells, size0});
++                } else {
++                    if (old.chain[k].size() != first) throw std::runtime_error("journal chain changed under the capture");
++                    chain[k] = old.chain[k];
++                }
++                chain[k].push_back({rows[k].first, rows[k].second, sizes[k]});
++            }
++            std::swap(next.chain, chain);
++            next.live.ids = ids; next.live.imgs = imgs;
++            next.checkpoints.clear();
++            if (const auto* cp = session_checkpoint(checks)) {
++                next.checkpoints.emplace_back();
++                next.checkpoints.back().ids = cp->ids; next.checkpoints.back().imgs = cp->imgs;
++            }
++            next.used = ++clock_;
++            uint64_t total = persistent_ ? index_bytes(next).size() : 0;
++            for (const auto& st : next.chain) for (const auto& seg : st) total += seg.bytes;
++            if (total > old.bytes + estimate) throw std::runtime_error("journal entry exceeded reservation");
++            next.bytes = total;
++            if (persistent_) write_index(next);
++            bytes_ = bytes_ - old.bytes + next.bytes;
++            *p = std::move(next);
++            // The entries the extended conversation now covers go, exactly as a whole store would drop them.
++            std::vector<uint64_t> replaced;
++            for (const auto& other : entries_) if (other.serial != base_serial && other.serial != guarded_ && other.cvec == cvec) {
++                auto covered = [&](const ConversationCheckpoint& cp) {
++                    return conversation_covers(p->live, cp.ids, cp.imgs) ||
++                        std::any_of(p->checkpoints.begin(), p->checkpoints.end(), [&](const auto& c) {
++                            return conversation_covers(c, cp.ids, cp.imgs);
++                        });
++                };
++                if (covered(other.live) && std::all_of(other.checkpoints.begin(), other.checkpoints.end(), covered))
++                    replaced.push_back(other.serial);
++            }
++            for (auto serial : replaced) erase(serial, "superseded");
++            return true;
++        } catch (const std::exception& e) {
++            error = e.what();
++            *p = std::move(old);
++            for (const auto& file : written) {
++                std::error_code ec; std::filesystem::remove(file, ec);
++            }
++            return false;
++        }
++    }
+ private:
++    // journal-kv: chain shapes of an entry (a v1 entry is one segment whose rows start at 0 and whose
++    // cells the base image itself carries; its file size is read on demand, only when extending).
++    static size_t chain_segments(const Entry& e) { return e.chain.empty() ? 1 : e.chain[0].size(); }
++    static uint64_t chain_delta_bytes(const Entry& e) {
++        uint64_t n = 0;
++        if (!e.chain.empty()) for (size_t i = 1; i < e.chain[0].size(); ++i) n += e.chain[0][i].bytes;
++        return n;
++    }
++    uint64_t chain_base_bytes(const Entry& e) const {
++        if (!e.chain.empty()) return e.chain[0][0].bytes;
++        if (e.files.empty()) return 0;
++        std::error_code ec;
++        const auto n = std::filesystem::file_size(e.files[0], ec);
++        return ec ? 0 : (uint64_t) n;
++    }
++    // journal-kv: a chain with >= 1 segment per stage is written with the v2 index (it carries the
++    // chain); the default path keeps the v1 bytes exactly as before.
++    static constexpr uint64_t index_magic_v1 = 0x31584944564b5453ull;
++    static constexpr uint64_t index_magic_v2 = 0x00325849564b5453ull;   // "STKVIX2"
++    static constexpr size_t journal_max_segments = 32;                  // compact at 33
++    static constexpr int64_t journal_page = 4;                          // one KV page = qsa_real_shapes().page_size
+     static const ConversationCheckpoint* session_checkpoint(const std::vector<ConversationCheckpoint>& checks) {
+         const ConversationCheckpoint* cp = nullptr;
+         for (const auto& c : checks) if (!cp || c.ids.size() > cp->ids.size()) cp = &c;
+@@ -227,10 +399,16 @@ private:
+     }
+     std::vector<uint8_t> index_bytes(const Entry& e) const {
+         disk_index::Codec c;
+-        c.put(0x31584944564b5453ull); c.put(compatibility_); c.put(e.serial); c.put(e.used);
++        const bool v2 = !e.chain.empty();
++        c.put(v2 ? index_magic_v2 : index_magic_v1);
++        c.put(compatibility_); c.put(e.serial); c.put(e.used);
+         c.put(e.cvec ? 1 : 0); c.put(e.files.size()); c.put(e.bytes);
+         c.checkpoint(e.live); c.put(e.checkpoints.size());
+         for(const auto& cp:e.checkpoints)c.checkpoint(cp);
++        if (v2) for (const auto& stage : e.chain) {
++            c.put(stage.size());
++            for (const auto& seg : stage) { c.put((uint64_t)seg.row_base); c.put((uint64_t)seg.cells); c.put(seg.bytes); }
++        }
+         c.put(disk_index::hash(c.b,c.b.size()));return std::move(c.b);
+     }
+     void write_index(const Entry& e) const {
+@@ -255,7 +433,10 @@ private:
+                     throw std::runtime_error("index memory limit");
+                 c.at=c.b.size()-8;const auto checksum=c.get();c.b.resize(c.b.size()-8);c.at=0;
+                 if(disk_index::hash(c.b,c.b.size())!=checksum)throw std::runtime_error("index checksum");
+-                if(c.get()!=0x31584944564b5453ull || c.get()!=compatibility_)throw std::runtime_error("different model/build/configuration");
++                const auto magic=c.get();
++                if((magic!=index_magic_v1 && magic!=index_magic_v2) || c.get()!=compatibility_)
++                    throw std::runtime_error("different model/build/configuration");
++                const bool v2=magic==index_magic_v2;
+                 Entry e;e.serial=c.get();e.used=c.get();const auto mode=c.get();const auto stages=c.get();e.bytes=c.get();
+                 if(!e.serial || e.serial==UINT64_MAX || e.used==UINT64_MAX || mode>1 || stages<1 || stages>8 ||
+                    item.path().filename()!=std::to_string(e.serial))throw std::runtime_error("index geometry");
+@@ -263,20 +444,60 @@ private:
+                 if(e.live.ids.empty())throw std::runtime_error("empty entry");
+                 auto n=c.get();if(n>1)throw std::runtime_error("index checkpoint count");e.checkpoints.resize((size_t)n);
+                 for(auto& cp:e.checkpoints)c.checkpoint(cp,max_tokens_);
++                if(v2) {
++                    e.chain.resize(stages);
++                    for(size_t k=0;k<stages;++k) {
++                        auto count=c.get();
++                        if(count<1 || count>journal_max_segments)throw std::runtime_error("journal segment count");
++                        int64_t end=-1;
++                        for(uint64_t i=0;i<count;++i) {
++                            Segment seg;seg.row_base=(int64_t)c.get();seg.cells=(int64_t)c.get();seg.bytes=c.get();
++                            if(seg.cells<=0 || seg.row_base<0 || seg.row_base>(int64_t)max_tokens_ ||
++                               seg.cells>(int64_t)max_tokens_-seg.row_base)throw std::runtime_error("journal segment rows");
++                            if(i==0) {
++                                if(seg.row_base!=0)throw std::runtime_error("journal chain does not start at row 0");
++                            } else if(seg.row_base!=end && seg.row_base!=end-journal_page) {
++                                throw std::runtime_error("journal chain is not continuous");
++                            }
++                            if(seg.row_base+seg.cells<end)throw std::runtime_error("journal chain shrinks");
++                            end=seg.row_base+seg.cells;
++                            e.chain[k].push_back(seg);
++                        }
++                        if(e.chain[k].back().row_base+e.chain[k].back().cells!=end)
++                            throw std::runtime_error("journal chain extent");
++                    }
++                }
+                 if(c.at!=c.b.size())throw std::runtime_error("trailing disk index bytes");
+                 uint64_t total=index_size;
++                std::vector<std::string> committed{e.dir/"index.bin"};
+                 for(size_t k=0;k<stages;++k) {
+-                    auto path=e.dir/("stage-"+std::to_string(k)+".bin");struct stat part{};
+-                    if(::lstat(path.c_str(),&part)||!S_ISREG(part.st_mode)||part.st_nlink!=1||part.st_uid!=::getuid()||
+-                       (part.st_mode&0022)||part.st_size<=0 || (uint64_t)part.st_size>UINT64_MAX-total)
+-                        throw std::runtime_error("missing/invalid stage file");
+-                    total+=(uint64_t)part.st_size;e.files.push_back(path.string());
++                    const auto segs=v2?e.chain[k].size():1;
++                    for(size_t i=0;i<segs;++i) {
++                        auto path=e.dir/(i==0?"stage-"+std::to_string(k)+".bin"
++                                              :"stage-"+std::to_string(k)+"-seg"+std::to_string(i)+".bin");
++                        struct stat part{};
++                        if(::lstat(path.c_str(),&part)||!S_ISREG(part.st_mode)||part.st_nlink!=1||part.st_uid!=::getuid()||
++                           (part.st_mode&0022)||part.st_size<=0 || (uint64_t)part.st_size>UINT64_MAX-total)
++                            throw std::runtime_error("missing/invalid stage file");
++                        if(v2 && (uint64_t)part.st_size!=e.chain[k][i].bytes)
++                            throw std::runtime_error("journal segment size");
++                        total+=(uint64_t)part.st_size;committed.push_back(path.string());
++                        if(i==0)e.files.push_back(path.string());
++                    }
+                 }
+                 for(const auto& file:fs::directory_iterator(e.dir)) {
+                     const auto name=file.path().filename().string();
+                     if(name.rfind(".index-",0)==0) {fs::remove_all(file.path());continue;}
+-                    if(name!="index.bin" && std::find(e.files.begin(),e.files.end(),file.path().string())==e.files.end())
+-                        throw std::runtime_error("uncommitted file in entry");
++                    if(name=="index.bin" ||
++                       std::find(committed.begin(),committed.end(),file.path().string())!=committed.end()) continue;
++                    // A cut between the segment rename and the index rewrite leaves files the index does not
++                    // list: drop them, the committed chain stays whole.
++                    if(v2 && name.rfind("stage-",0)==0 && name.find("-seg")!=std::string::npos) {
++                        std::error_code ec;fs::remove(file.path(),ec);
++                        std::fprintf(stderr,"strata serve: persistent disk cache: dropped uncommitted segment %s\n",name.c_str());
++                        continue;
++                    }
++                    throw std::runtime_error("uncommitted file in entry");
+                 }
+                 if(total!=e.bytes || total>budget_)throw std::runtime_error("entry size/budget");
+                 if(total>UINT64_MAX-bytes_)throw std::runtime_error("cache size overflow");
+diff --git a/engine/include/strata/core/conversation_disk_async.hpp b/engine/include/strata/core/conversation_disk_async.hpp
+index d4d819738..27f8a5848 100644
+--- a/engine/include/strata/core/conversation_disk_async.hpp
++++ b/engine/include/strata/core/conversation_disk_async.hpp
+@@ -14,6 +14,12 @@ class ConversationDiskAsync {
+         uint64_t estimate = 0;
+         bool mirror = false;
+         std::string error;
++        // journal-kv: a delta append instead of a whole image.  `rows` is each stage's (row_base, cells)
++        // in the captured delta; the base entry is the one the delta extends.
++        bool journal = false;
++        uint64_t base_serial = 0;
++        int64_t from_tokens = 0;
++        std::vector<std::pair<int64_t, int64_t>> rows;
+     };
+     ConversationDiskCache& cache_;
+     std::future<Result> job_;
+@@ -36,22 +42,41 @@ public:
+         }
+         bool ok = false;
+         if (r.error.empty()) {
+-            ok = cache_.store(r.key.live.ids, r.key.live.imgs, r.key.checkpoints, r.key.cvec,
+-                r.sizes.size(), r.estimate,
+-                [&](const std::string& dest, size_t k, size_t& bytes, std::string& error) {
+-                    std::error_code ec;
+-                    std::filesystem::rename(r.dir / (std::to_string(k) + ".bin"), dest, ec);
+-                    if (ec) { error = ec.message(); return false; }
+-                    bytes = r.sizes[k]; return true;
+-                }, r.error, r.mirror);
++            auto rename_stage = [&](const std::string& dest, size_t k, size_t& bytes, std::string& error) {
++                std::error_code ec;
++                std::filesystem::rename(r.dir / (std::to_string(k) + ".bin"), dest, ec);
++                if (ec) { error = ec.message(); return false; }
++                bytes = r.sizes[k]; return true;
++            };
++            ok = r.journal
++                ? cache_.store_journal(r.key.live.ids, r.key.live.imgs, r.key.checkpoints, r.key.cvec,
++                    r.base_serial, r.from_tokens, r.rows, r.estimate, rename_stage, r.error, r.mirror)
++                : cache_.store(r.key.live.ids, r.key.live.imgs, r.key.checkpoints, r.key.cvec,
++                    r.sizes.size(), r.estimate, rename_stage, r.error, r.mirror);
+         }
+         std::error_code ec;
+         std::filesystem::remove_all(r.dir, ec);
+         std::fprintf(stderr, "strata serve: async disk cache: %s %zu tokens%s%s\n",
+-            ok ? "committed" : "failed", r.key.live.ids.size(), r.error.empty() ? "" : "; ", r.error.c_str());
++            ok ? (r.journal ? "appended" : "committed") : "failed", r.key.live.ids.size(),
++            r.error.empty() ? "" : "; ", r.error.c_str());
+     }
+     bool submit(SavedConversation image, SessionFileIdentity identity, uint64_t estimate,
+                 SessionWriteOptions options, bool mirror, std::string& error) {
++        return launch(std::move(image), identity, estimate, std::move(options), mirror, {}, error);
++    }
++    // journal-kv: capture only the tail past `from_tokens` into the entry `base_serial` (which `extensible()`
++    // approved); the files land in the staging directory like a whole write, and poll() appends them.
++    bool submit_journal(SavedConversation image, SessionFileIdentity identity, uint64_t base_serial,
++                        int64_t from_tokens, std::vector<std::pair<int64_t, int64_t>> rows, uint64_t estimate,
++                        SessionWriteOptions options, bool mirror, std::string& error) {
++        if (rows.empty()) { error = "journal delta has no rows"; return false; }
++        Result j; j.journal = true; j.base_serial = base_serial; j.from_tokens = from_tokens;
++        j.rows = std::move(rows);
++        return launch(std::move(image), identity, estimate, std::move(options), mirror, std::move(j), error);
++    }
++private:
++    bool launch(SavedConversation image, SessionFileIdentity identity, uint64_t estimate,
++                SessionWriteOptions options, bool mirror, Result journal, std::string& error) {
+         poll();
+         if (busy()) { error = "previous write still in flight; skip snapshot"; return false; }
+         if (!cache_.reserve(estimate, error)) return false;
+@@ -60,13 +85,17 @@ public:
+             std::filesystem::create_directory(dir);
+             std::filesystem::permissions(dir, std::filesystem::perms::owner_all);
+             job_ = std::async(std::launch::async,
+-                [image = std::move(image), identity, estimate, options = std::move(options), mirror, dir, start = worker_start_]() mutable {
++                [image = std::move(image), identity, estimate, options = std::move(options), mirror, dir,
++                 journal = std::move(journal), start = worker_start_]() mutable {
+                     if (start) start();
+                     Result r; r.dir = dir; r.estimate = estimate; r.mirror = mirror;
++                    r.journal = journal.journal; r.base_serial = journal.base_serial;
++                    r.from_tokens = journal.from_tokens; r.rows = std::move(journal.rows);
+                     r.key.live.ids = image.live.ids; r.key.live.imgs = image.live.imgs; r.key.cvec = image.cvec;
+                     for (const auto& cp : image.checkpoints) {
+                         r.key.checkpoints.emplace_back();
+-                        r.key.checkpoints.back().ids = cp.ids; r.key.checkpoints.back().imgs = cp.imgs;
++                        r.key.checkpoints.back().ids = cp.ids;
++                        r.key.checkpoints.back().imgs = cp.imgs;
+                     }
+                     try {
+                         auto parts = std::move(image.stage_images);
+diff --git a/engine/src/core/conversation_disk_async_test.cpp b/engine/src/core/conversation_disk_async_test.cpp
+index 573f4f7b6..e7bd87b30 100644
+--- a/engine/src/core/conversation_disk_async_test.cpp
++++ b/engine/src/core/conversation_disk_async_test.cpp
+@@ -51,13 +51,35 @@ int main() {
+         };
+         check(async.submit(sample(10),id,1u<<20,options,false,error)); async.poll(true);
+         check(cache.size()==1 && cache.best(std::vector<int32_t>(33,10),{},true).tokens==0);
++        // journal-kv: append a delta through the async worker; base stays v1, the segment is v2.
++        auto base2=sample(7); base2.live.ids[31]=8;
++        base2.kv[0].pooled.resize(4096); base2.stage_images[0].kv[0].pooled.resize(4096);
++        auto delta=base2; delta.live.ids.push_back(9); delta.live.gdn.resize(0);
++        check(async.submit(std::move(base2),id,1u<<20,{},false,error)); async.poll(true);
++        auto q=delta.live.ids; q.push_back(10);
++        auto m7=cache.best(q,{},true); check(m7.serial!=0&&m7.tokens==32);
++        auto e7=cache.find(m7.serial);
++        auto shrink=[](SavedConversation& s){s.kv[0].k.resize(0);s.kv[0].v.resize(0);s.kv[0].k_scale.resize(0);
++            s.kv[0].v_scale.resize(0);s.kv[0].pooled.resize(0);s.kv[0].row_base=32;
++            for(auto& k:s.kv){k.row_base=32;}};
++        shrink(delta); shrink(delta.stage_images[0]);
++        check(async.submit_journal(std::move(delta),id,m7.serial,32,{{32,4},{32,4}},1400,{},false,error));
++        async.poll(true);
++        e7=cache.find(m7.serial);
++        check(e7&&e7->journal()&&e7->chain[0].size()==2&&e7->live.ids.size()==33);
++        for(size_t k=0;k<2;++k) {
++            SavedConversation s; size_t n=0;
++            check(session_file_read(e7->files[k],id,s,n,error)&&s.kv[0].row_base==0);
++            check(session_file_read(ConversationDiskCache::segment_path(*e7,k,1),id,s,n,error)&&
++                  s.kv[0].row_base==32&&s.live.ids.size()==(k?32u:33u));
++        }
+     }
+     fs::create_directory(root/"persistent"/"async-pending");
+     std::ofstream(root/"persistent"/"async-pending"/"0.bin") << "interrupted transfer";
+     // Committed data survives restart; unfinished transfer files do not.
+     {
+         ConversationDiskCache cache; check(cache.open(root.string(),4u<<20,0,error,true,99,32768));
+-        check(cache.size()==1 && cache.best(std::vector<int32_t>(33,7),{},true).tokens==32);
++        check(cache.size()==2 && cache.best(std::vector<int32_t>(33,7),{},true).tokens==32);
+         check(!fs::exists(cache.staging_path()));
+     }
+     fs::remove_all(root); std::puts("async disk cache: overlap, ownership, split-stage restore, restart and failure passed");
+diff --git a/engine/src/core/conversation_journal_test.cpp b/engine/src/core/conversation_journal_test.cpp
+new file mode 100644
+index 000000000..a78dde70f
+--- /dev/null
++++ b/engine/src/core/conversation_journal_test.cpp
+@@ -0,0 +1,192 @@
++#include "strata/core/conversation_disk.hpp"
++#include <fstream>
++#include <sys/wait.h>
++using namespace strata::core;
++namespace fs = std::filesystem;
++static void check(bool b, const char* m) { if (!b) { std::fprintf(stderr, "FAIL %s\n", m); std::exit(1); } }
++static std::string slurp(const fs::path& p) {
++    std::ifstream f(p, std::ios::binary); return std::string(std::istreambuf_iterator<char>(f), {});
++}
++// A delta's rows from F2's semantics: floor(base/page)*page .. ceil(upto/page)*page.
++static std::pair<int64_t, int64_t> rows_for(int64_t base, int64_t upto, int64_t page = 4) {
++    const int64_t rb = (base / page) * page, cells = ((upto + page - 1) / page) * page - rb;
++    return {rb, cells};
++}
++int main() {
++    const auto root = fs::temp_directory_path() / ("strata-journal-test-" + std::to_string(getpid()));
++    fs::remove_all(root); fs::create_directory(root); fs::permissions(root, fs::perms::owner_all);
++    std::string error;
++    // Base capture: two stages, 400 bytes each, 60008 tokens (a multiple of the page).
++    auto base_writer = [](const std::string& file, size_t k, size_t& n, std::string&) {
++        std::ofstream f(file, std::ios::binary); f << std::string(4u << 20, k ? 'B' : 'A'); n = 4u << 20;
++        const bool ok = bool(f); f.close();
++        fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write); return ok;
++    };
++    auto small_writer = [](size_t bytes) {
++        return [bytes](const std::string& file, size_t k, size_t& n, std::string&) {
++            std::ofstream f(file, std::ios::binary); f << std::string(bytes, k ? 'd' : 'c'); n = bytes;
++            const bool ok = bool(f); f.close();
++            fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write); return ok;
++        };
++    };
++    std::vector<int32_t> b(60008, 1);
++    uint64_t serial = 0;
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 77, 200000), "open persistent");
++        check(c.store(b, {}, {}, true, 2, 16u << 20, base_writer, error), "store base");
++        serial = c.best(std::vector<int32_t>(60009, 1), {}, true).serial;
++        check(serial != 0, "base match");
++        const auto* e = c.find(serial);
++        check(e && !e->journal() && e->files.size() == 2, "v1 entry shape");
++        const auto before_bytes = c.bytes();
++
++        // extensible(): only a strict prefix extension with the same cvec/images.
++        auto ids1 = b; ids1.push_back(2);
++        check(c.extensible(ids1, {}, true, 60008, 100) == e, "extensible yes");
++        auto edited = ids1; edited[100] = 9;
++        check(c.extensible(edited, {}, true, 60008, 100) == nullptr, "edit not a prefix");
++        check(c.extensible(ids1, {}, false, 60008, 100) == nullptr, "steering isolated");
++        check(c.extensible(ids1, {{1, 2}}, true, 60008, 100) == nullptr, "image mismatch");
++        check(c.extensible(ids1, {}, true, 60008, (3u << 20)) == nullptr, "delta past half the base compacts");
++        check(c.extensible(b, {}, true, 60008, 100) == nullptr, "no new tokens");
++        check(c.extensible(ids1, {}, true, 60000, 100) == nullptr, "base must be the live length");
++        c.guard(serial);
++        check(c.extensible(ids1, {}, true, 60008, 100) == nullptr, "guarded base not extended");
++        c.unguard();
++
++        // Append the first delta: rows start at the page-aligned base (60008) through 60012.
++        auto r1 = rows_for(60008, 60009);
++        check(r1.first == 60008 && r1.second == 4, "row math");
++        std::vector<std::pair<int64_t, int64_t>> rows1 = {r1, r1};
++        check(c.store_journal(ids1, {}, {}, true, serial, 60008, rows1, 1000, small_writer(100), error), "append 1");
++        e = c.find(serial);
++        check(e && e->journal() && e->chain.size() == 2 && e->chain[0].size() == 2 && e->chain[1].size() == 2,
++              "chain grew to 2 segments per stage");
++        check(e->chain[0][0].row_base == 0 && e->chain[0][0].cells == 60008 && e->chain[0][0].bytes == 4u << 20,
++              "base segment record");
++        check(e->chain[0][1].row_base == 60008 && e->chain[0][1].cells == 4 && e->chain[0][1].bytes == 100,
++              "delta segment record");
++        check(e->live.ids == ids1, "live ids advanced");
++        check(slurp(e->files[0]) == std::string(4u << 20, 'A'), "base file never rewritten");
++        check(fs::exists(ConversationDiskCache::segment_path(*e, 0, 1)) &&
++              fs::exists(ConversationDiskCache::segment_path(*e, 1, 1)) &&
++              slurp(ConversationDiskCache::segment_path(*e, 0, 1)) == std::string(100, 'c'), "segment files landed");
++        check(c.bytes() > before_bytes, "bytes account for the delta and its index");
++        auto after1 = c.bytes();
++
++        // Rejections leave the entry untouched and remove nothing committed.
++        const auto dup_before = c.bytes();
++        check(c.store_journal(ids1, {}, {}, true, serial, 60008, rows1, 1000, small_writer(100), error) &&
++              c.find(serial)->chain[0].size() == 2 && c.bytes() == dup_before,
++              "same snapshot is a no-op");
++        auto ids2 = ids1; ids2.push_back(3);   // 60010 tokens; base_cells=60012, row_base=60008 (=end-page)
++        auto r2 = rows_for(60009, 60010);
++        check(r2.first == 60008 && r2.second == 4, "overlapping row math");
++        std::vector<std::pair<int64_t, int64_t>> bad_rows = {{60000, 12}, {60000, 12}};
++        check(!c.store_journal(ids2, {}, {}, true, serial, 60009, bad_rows, 1000, small_writer(100), error),
++              "non-continuing rows rejected");
++        std::vector<std::pair<int64_t, int64_t>> mismatch = {r2, {60012, 8}};
++        check(!c.store_journal(ids2, {}, {}, true, serial, 60009, mismatch, 1000, small_writer(100), error),
++              "stages disagree rejected");
++        auto failing = [](const std::string& file, size_t k, size_t& n, std::string& e) {
++            if (k) { e = "injected"; return false; }
++            std::ofstream f(file, std::ios::binary); f << std::string(100, 'c'); n = 100;
++            const bool ok = bool(f); f.close();
++            fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write); return ok;
++        };
++        check(!c.store_journal(ids2, {}, {}, true, serial, 60009, {r2, r2}, 1000, failing, error),
++              "failed append rejected");
++        e = c.find(serial);
++        check(e->chain[0].size() == 2 && c.bytes() == after1 && !fs::exists(ConversationDiskCache::segment_path(*e, 0, 2)),
++              "failed append rolls back clean");
++        check(!c.store_journal(ids2, {}, {}, true, serial, 60009, {r2, r2}, 300, small_writer(500), error) &&
++              c.find(serial)->chain[0].size() == 2, "oversized segment rejected");
++        // Overlapping tail (row_base = end - page) accepted.
++        check(c.store_journal(ids2, {}, {}, true, serial, 60009, {r2, r2}, 1000, small_writer(100), error),
++              "overlapping delta accepted");
++        check(c.find(serial)->chain[0].size() == 3 && c.find(serial)->live.ids == ids2, "chain of 3");
++
++        // Superseding: a full store of a longer branch replaces the journal entry.
++        auto ids3 = ids2; ids3.push_back(4);
++        check(c.store_journal(ids3, {}, {}, true, serial, 60010, {rows_for(60010, 60011), rows_for(60010, 60011)},
++                              1000, small_writer(100), error), "append 3");
++        check(c.size() == 1 && c.find(serial)->chain[0].size() == 4, "chain of 4");
++    }
++    // Restart: the v2 index rebuilds the chain and validates every segment.
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 77, 200000) && c.size() == 1, "reopen indexed");
++        const auto* e = c.find(serial);
++        check(e && e->journal() && e->chain.size() == 2 && e->chain[0].size() == 4 && e->live.ids.size() == 60011,
++              "chain recovered");
++        auto q = b; q.push_back(2); q.push_back(3); q.push_back(4); q.push_back(9);
++        check(c.best(q, {}, true).tokens == 60011, "journal entry match");
++        // A cut between the segment rename and the index rewrite: the uncommitted segment is dropped.
++        std::ofstream(e->dir / "stage-0-seg4.bin") << "partial";
++        std::ofstream(e->dir / ".index-tmp") << "partial";
++    }
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 77, 200000) && c.size() == 1, "reopen after cut");
++        const auto* e = c.find(serial);
++        check(e && e->chain[0].size() == 4 && !fs::exists(e->dir / "stage-0-seg4.bin") &&
++              !fs::exists(e->dir / ".index-tmp"), "uncommitted segment dropped");
++        // A stranger file still discards the entry (fail-closed).
++        std::ofstream(e->dir / "junk.bin") << "x";
++    }
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 77, 200000) && c.size() == 0,
++              "stranger file discards entry");
++    }
++    // A missing committed segment discards the entry.
++    uint64_t serial2 = 0;
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 78, 200000), "open identity 78");
++        check(c.store(b, {}, {}, true, 2, 16u << 20, base_writer, error), "store base 2");
++        serial2 = c.best(std::vector<int32_t>(60009, 1), {}, true).serial;
++        auto ids1 = b; ids1.push_back(2);
++        auto r = rows_for(60008, 60009);
++        check(c.store_journal(ids1, {}, {}, true, serial2, 60008, {r, r}, 1000, small_writer(100), error),
++              "append for loss");
++    }
++    {
++        const auto dir = root / "persistent" / std::to_string(serial2);
++        for (const auto& item : fs::directory_iterator(dir))
++            if (item.path().filename().string().find("-seg1.bin") != std::string::npos) fs::remove(item.path());
++        ConversationDiskCache c;
++        check(c.open(root.string(), 32u << 20, 60001, error, true, 78, 200000) && c.size() == 0,
++              "missing committed segment discards entry");
++    }
++    // Segment count: the 32-segment cap forces a whole rewrite before the 33rd segment.
++    {
++        ConversationDiskCache c;
++        check(c.open(root.string(), 64u << 20, 60001, error, true, 79, 200000), "open identity 79");
++        auto huge = [](const std::string& file, size_t k, size_t& n, std::string&) {
++            std::ofstream f(file, std::ios::binary); n = 200000; f.write(std::string(n, k ? 'B' : 'A').data(), n);
++            const bool ok = bool(f); f.close();
++            fs::permissions(file, fs::perms::owner_read | fs::perms::owner_write); return ok;
++        };
++        check(c.store(b, {}, {}, true, 2, 2000000, huge, error), "store huge base");
++        auto serial3 = c.best(std::vector<int32_t>(60009, 1), {}, true).serial;
++        std::vector<int32_t> ids = b;
++        for (int i = 0; i < 31; ++i) {
++            const int64_t from = (int64_t) ids.size();
++            ids.push_back(100 + i);
++            auto r = rows_for(from, (int64_t) ids.size());
++            check(c.store_journal(ids, {}, {}, true, serial3, from, {r, r}, 1024, small_writer(16), error), "tiny append");
++        }
++        check(c.find(serial3)->chain[0].size() == 32, "cap reached");
++        auto next = ids; next.push_back(999);
++        const int64_t from = (int64_t) ids.size();
++        auto r = rows_for(from, (int64_t) next.size());
++        check(c.extensible(next, {}, true, from, 1024) == nullptr, "cap makes entry inextensible");
++        check(!c.store_journal(next, {}, {}, true, serial3, from, {r, r}, 1024, small_writer(16), error) &&
++              c.find(serial3)->chain[0].size() == 32, "33rd segment refused");
++        check(c.store(next, {}, {}, true, 2, 2000000, huge, error), "whole rewrite compacts");
++    }
++    fs::remove_all(root);
++    std::puts("conversation_journal_test passed");
++}
+-- 
+2.53.0
+

@@ -1,0 +1,104 @@
+From 6bf7ddcfc21a182004966bf21f2e3260af33d428 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 00:21:26 +0000
+Subject: [PATCH 1/7] [Other] journal-kv: diseno del journal KV incremental
+ (segmentos v2, captura de cola, commit atomico, gates)
+
+---
+ JOURNAL-KV-DESIGN.md | 84 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 84 insertions(+)
+ create mode 100644 JOURNAL-KV-DESIGN.md
+
+diff --git a/JOURNAL-KV-DESIGN.md b/JOURNAL-KV-DESIGN.md
+new file mode 100644
+index 000000000..599e54c45
+--- /dev/null
++++ b/JOURNAL-KV-DESIGN.md
+@@ -0,0 +1,84 @@
++# Journal KV incremental para el disk cache de conversación (proyecto `local/journal-kv-0233`)
++
++Problema medido (17-12, brazo IQ3_S `-up`, contexto vivo ~113k): cada turno reescribe el snapshot
++completo — `queued 113802 tokens; capture_ms=330 transfer_bytes≈1.85 GB` + `removed … (superseded)`
++— y esas ráfagas de 1,85 GB/turno se solapan con el streaming KV (24-28 GB/petición) y el swap de
++expertos: la hipótesis de las caídas «sin pausa» a 20-40 tok/s. Objetivo: mover solo la cola nueva
++(~700 tokens ≈ 11 MB/turno, ~160× menos).
++
++## Hechos verificados en el fuente (base `3bafc6c9c`)
++
++1. **Layout KV lineal por fila lógica.** `conversation_kv_save` copia con offsets lógicos directos
++   sobre los pools (`conversation_snapshot.cpp:485-488`: `src[i] + at`), y ya tiene reutilización de
++   prefijo en RAM: parámetro `unchanged_tokens` con `keep` = páginas completas + filas completas del
++   indexer, recopiando la página parcial y la «moving spare row» (`:470-473`).
++2. **En streaming (`kv_mode != 0`) la fuente autoritativa es el pool host**, en orden identidad:
++   `pools()` usa `st.host.*` (`conversation_snapshot.cpp:93-104`) y `valid()` exige el «authoritative
++   host pool» (`:111`). La residency map no entra en el snapshot. `block_pos` viaja en el checkpoint,
++   no reordena el payload KV (`conversation_state.cpp:144`).
++3. **La ruta de disco no usa la reutilización**: `generate.cpp:17015` llama a
++   `conversation_snapshot_save(part, view, …)` sin `reuse`, y el worker escribe un fichero completo
++   nuevo por turno (`conversation_disk_async.hpp:74-81`); al publicar, `store()` purga la entrada
++   cubierta (`conversation_disk.hpp:187-199`).
++4. **Formato de fichero v1**: header 64 B con magic+version+model/config+payload y **`reserved:u64[2]`**
++   (`conversation_file.cpp:848-849`); por capa KV un header de 7 i64
++   (`format, cells, heads, head_dim, page_size, pooled_rows, idx_dim`, `put_kv_header :677-680`) y 5
++   partes con longitud u64; hash de payload global por fichero (escritura `:1175`, lectura `:1327`);
++   escritura temporal + rename atómico + fsync de dir. El checkpoint profundo (~118 MB en esta
++   geometría) viaja en cada fichero (`put_checkpoint :682-688`).
++5. **El índice persistente** (`index.bin`, magic `STKVIX1`) lista stages y bytes por entrada;
++   `recover()` descarta entradas con magic/compatibilidad/checksum malos y limpia restos `.index-*`
++   (`conversation_disk.hpp:243-296`) — ganchos naturales para una extensión atómica.
++
++## Diseño (v2, fail-closed como el resto del subsistema)
++
++**Entrada segmentada**: una entrada del disk cache pasa de `stage-k.bin` a una cadena ordenada
++`stage-k-seg0.bin` (base completa, formato v2) + `stage-k-segN.bin` (deltas). Cada segmento es un
++session file auto-validado (hash de payload propio).
++
++1. **Session file v2** (`kVersion` 2): el header por capa KV gana un octavo i64 `row_base` (celdas
++   previas; base = 0). Un delta declara `cells` = celdas nuevas y su payload contiene solo esas filas.
++   Los ficheros v1 siguen leyéndose igual (`row_base` implícito 0); los v2 son rechazados por motores
++   viejos por version+identity — sin riesgo cruzado.
++2. **Captura de delta**: helper nuevo `conversation_snapshot_save_delta(image, view, …, from_tokens)`
++   que reutiliza `layout()`/`pools()` y copia solo `[keep, sizes)` por parte (misma fórmula de `keep`
++   del reuse existente: página parcial + spare row se recopian; el lector superpone al aplicar).
++   Los checkpoints en un delta llevan solo ids/imgs/used (listas ligeras), sin los vectores pesados:
++   el estado vivo/checkpoint se toma siempre del último segmento.
++3. **Commit atómico**: `ConversationDiskAsync` gana un modo append; al publicar, `poll()` renombra los
++   segmentos a la dir de la entrada extendida y reescribe `index.bin` vía `.index-<seq>` + rename
++   (recuperación ya limpia restos). Si algo falla, la entrada queda en su cadena anterior intacta.
++   La extensión solo se intenta si la nueva conversación cubre estrictamente la live ids de la
++   entrada (misma cvec/imagen-prefijo) y `from_tokens` == último `upto` comiteado; cualquier
++   desalineación (edición, rewind, cambio de imágenes) cae al camino completo de hoy.
++4. **Índice v2**: `STKVIX2` añade por stage: nº de segmentos y la cadena esperada `(row_base, cells)`
++   contigua hasta `cells_total`; `recover()` valida continuidad y tamaños y descarta la entrada entera
++   ante hueco/duplicado (nunca mezcla versiones dentro de una cadena).
++5. **Restore**: en `generate.cpp` (~24475), si la entrada tiene >1 segmento por stage: leer seg0
++   completo; para cada delta, validar identity/geometry/row_base contiguo y apendar las filas a los
++   buffers de `SavedConversation`; el resto (validate → kv_restore → checkpoint_restore) idéntico.
++6. **Presupuesto**: `reserve()` estima solo el delta (≈11 MB + holgura); `e.bytes` suma segmentos.
++   Regla de compactación: al superar 32 segmentos por stage o si la suma de deltas > ½ de un snapshot
++   completo, se reescribe la base completa (camino existente) y se truncan los segmentos.
++7. **Activación**: opt-in `--conversation-cache-journal` (por brazo). Sin flag, comportamiento exacto
++   de hoy (v1). Con flag: las entradas v1 existentes NO se descartan — en su siguiente reescritura
++   completa pasan a v2; migración gradual sin prefill en frío forzado.
++
++## Gates (este espacio)
++
++- ctest completo con baseline conocido (5 conocidos de la era + 2 defectos `qwen4_kind.py` de `.33`)
++  + tests nuevos en `conversation_file_test`, `conversation_disk_test`, `conversation_disk_async_test`:
++  round-trip journal→restart, edición→fallback a completo, corte tras rename parcial (índice viejo
++  intacto), hueco en cadena→discard, contabilidad de budget, supersede con cadenas.
++- `py-serve` (baseline 2895 OK + los 2 conocidos).
++- Paridad propia IQ3_S: mismo brazo `-up`, suite y chunk habituales; métricas objetivo:
++  `transfer_bytes` por turno ~MBs (vs 1,85 GB), `capture_ms` ~ms (vs 330), lentas <55 vs base 28/204,
++  pausas GPU vs base 11/día. El A/B lo lanza el usuario.
++
++## Riesgos y mitigaciones
++
++- **Que un byte del prefijo cambie entre commits** (edits/rewind): cubierto por el chequeo de
++  extensión estricta + fallback completo; nunca se aplica un delta sobre contenido dudosamente igual.
++- **Corte de luz a mitad**: todo es rename atómico + índice versionado; `recover()` fail-closed.
++- **Formato compartido con spill/park** (`conversation_spill.hpp` usa session files para parked): el
++  journal NO toca esos consumidores — solo la ruta disk-cache append/restore.
+-- 
+2.53.0
+
