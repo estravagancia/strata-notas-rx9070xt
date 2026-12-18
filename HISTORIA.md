@@ -349,35 +349,45 @@ crónica; el método es el mismo desde octubre.
 
 ## Qué se logró, en números comprensibles
 
-Estos son los números publicados por esta misma caja, actualizados con la ejecución de
-producción auditada del **14 de noviembre de 2026** (modelo IQ3_S; cada escalón intermedio
-sigue medido con su fecha). **Pertenecen a la era anterior** (motor 0.1.57.90): la era actual
-tiene sus propias tablas en [RESULTADOS.md](RESULTADOS.md), y aún no hay una ejecución de
-producción auditada con su configuración definitiva. Para quien no conozca la unidad: un
-token es aproximadamente
-media palabra en español; 80–94 tokens por segundo vienen a ser 40–45 palabras por segundo,
+Estos son los números que ha ido publicando esta misma caja, columna a columna como se
+fueron midiendo: la columna central es la era anterior (motor `0.1.57.90`, ejecutada el
+14-11) y la última es la era actual (motor **`0.1.84.1`**). Cada fila dice qué ejecución dio
+el número, porque las cifras solo son comparables dentro de su era y su configuración: leer
+la tabla de izquierda a derecha tiene trampa (entre columnas cambiaron modelo, configuración
+y protocolo — ver el asterisco), y sigue sin haber una ejecución auditada con la
+configuración completa de producción actual (al A/B del 18-12 le faltan visión y vector de
+control, aunque sea el único corrido ya con el pack y el muestreo de producción). Para quien
+no conozca la unidad: un token es aproximadamente
+media palabra en español; 78–80 tokens por segundo vienen a ser unas 40 palabras por segundo,
 más rápido que la mayoría de nosotros tecleamos.
 
-| Qué hace | Antes (ancla del 23-10, `-anclaje98`) | Ahora (14 de noviembre) |
-|---|---|---|
-| Escribir una conversación normal | 74,6 tokens/s | **88 de media, 79,5 de mediana** *(el uso diario típico ronda ~94 y los mejores tramos de la ejecución llegan a ~112\*)* |
-| Releer y entender un texto de 4.000 tokens | 1.957,7 tokens/s | **~2.500 tokens/s** (responde en ~1,6 s) |
-| Releer un texto de 16.000 tokens | 2.409,4 tokens/s | **~3.500 tokens/s** (responde en ~4,6 s) |
-| Releer un texto de 32.000 tokens | — (no se medía) | **~3.460 tokens/s** (responde en ~9,3 s) |
-| Memoria de conversación | 98.000 tokens | **94.000 tokens** con IQ3_S (131.000 con IQ3_XXS) |
-| Recuperar del disco una conversación larga | — (no existía) | **81.166 tokens en 629 ms** † |
+| Qué hace | Antes (ancla del 23-10, `-anclaje98`) | Era anterior (14-11, `0.1.57.90`) | Ahora (era `0.1.84.1`) |
+|---|---|---|---|
+| Escribir una conversación normal | 74,6 tokens/s | **88 de media, 79,5 de mediana** *(el uso diario típico ronda ~94 y los mejores tramos de la ejecución llegan a ~112\*)* | **78,0 tokens/s de media** (A/B de cierre de era del 18-12, run2 válido — primera vez con el pack y el muestreo de producción; sin visión ni vector de control, suite corta). Con la config de validación del 14-12 (`0.1.80.1`) fueron 79,2: el tramo completo quedó **plano en velocidad** |
+| Releer y entender un texto de 4.000 tokens | 1.957,7 tokens/s | **~2.500 tokens/s** (responde en ~1,6 s) | **2.564 tokens/s** (responde en ~1,6 s; medido el 14-12 con `0.1.80.1`, configuración de validación) |
+| Releer un texto de 16.000 tokens | 2.409,4 tokens/s | **~3.500 tokens/s** (responde en ~4,6 s) | **3.575 tokens/s** (responde en ~4,5 s; igual medición del 14-12) |
+| Releer un texto de 32.000 tokens | — (no se medía) | **~3.460 tokens/s** (responde en ~9,3 s) | **3.568 tokens/s** (responde en ~9,1 s; igual medición del 14-12) |
+| Memoria de conversación | 98.000 tokens | **94.000 tokens** con IQ3_S (131.000 con IQ3_XXS) | **131.072 tokens** en la config actual (con vector de control); sesiones vivas de más de 105.000 tokens verificadas con el journal KV en uso real |
+| Recuperar del disco una conversación larga | — (no existía) | **81.166 tokens en 629 ms** † | **114.693 tokens en 775 ms** con el journal KV (18-12, uso real, no banco de pruebas) † |
+| Aguantar una caída del motor | — (no había relevo) | El motor relee la conversación desde disco en segundos (caso real del 13-11: primer request en ~2,3 s tras reiniciar, frente a ~17 s esperados en frío) | Lo mismo, con el journal por delante; el relevo en frío también funciona: **71.577 tokens releídos en 21,6 s** (incidente real del 14-12) y el servicio sigue desde el request siguiente |
 
-† Capacidad añadida tras esa baseline, con el parche CacheKV; no estaba en la caja del 5 de noviembre.
-El récord absoluto de restauración desde disco (13 de noviembre, uso real, no un banco de
-pruebas; cifra tomada de los registros del motor, sin log publicado en este repo).
-La restauración más rápida por debajo de tres décimas fue de 77.944 tokens en 287 ms. Detalle en la
-sección del 13 de noviembre.
+† Capacidad añadida tras la baseline del 5 de noviembre, con el parche CacheKV de la era ajena.
+La cifra de la columna central (81.166 en 629 ms, 13-11) viene de los registros del motor en
+uso real, no de un banco de pruebas, sin log crudo publicado en este repo; la restauración más
+rápida por debajo de tres décimas fue de 77.944 tokens en 287 ms (detalle en la sección del
+13 de noviembre). La cifra de la última columna (18-12) es del journal KV propio, con greps de
+re-auditoría publicados en
+[benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).
 
-\* La comparación directa de los dos extremos tiene trampa: en medio cambió la configuración
-y el protocolo de medida. Cada escalón intermedio sí está medido contra su inmediato anterior;
-el total es una orientación, no una medida. Lo medido en frío y con control: +2 % (27 oct, engine 0.1.52
+\* La comparación entre columnas tiene trampa: en medio cambiaron el modelo, la configuración
+y el protocolo de medida. Cada escalón dentro de una misma era sí está medido contra su
+inmediato anterior; el recorrido completo es una orientación, no una medida. Los escalones de
+la era anterior (entre sus dos primeras columnas), medidos en frío y con control: +2 % (27 oct, engine 0.1.52
 con un interruptor apagado), +3,5 % (30 oct, runtime ROCm 10.3), +6 % releyendo (31 oct, engine 0.1.55),
 +5,5 % escribiendo (3 nov, engine 0.1.56 con DFlash2), +10,7 % releyendo 4.000 tokens (5 nov, engine 0.1.57).
+En la era actual no hay escalones que sumar: las promociones del tramo (de `0.1.57.90` a
+`0.1.84.1`) midieron **planas** una tras otra; lo que cambió entre columnas no es la velocidad
+sino la capacidad y la resistencia (contexto, journal, recuperación).
 
 *12 de noviembre: la producción cambió de modelo (IQ3_S, con contexto de
 94.000 en lugar de 131.000). Ese cambio **bajó la velocidad** —un 5,5 % escribiendo y
