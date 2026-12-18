@@ -4,7 +4,7 @@ Esto **no es un fork ni un parche oficial**: son las notas de lo que hicimos fun
 lo que no) para montar [Strata](https://github.com/Niko1221/Strata) en un PC de casa con
 gráfica AMD **Radeon RX 9070 XT** y Linux. Si tienes una tarjeta RDNA 4 o una RDNA 3.5,
 seguramente te sirva tal cual: el caso raro de esta caja (la tarjeta se reporta con el
-nombre de arquitectura "hermano") es más común de lo que parece.
+nombre de arquitectura "hermana") es más común de lo que parece.
 
 Todos los números son **medidos en esta caja**, con la fecha y la versión del motor que
 los produjo. Donde no hay medida, lo decimos.
@@ -204,4 +204,4 @@ dos configs de [configs/0.1.57.90/](configs/0.1.57.90/) declaran `"drafting": "d
 
 Esto es experiencia de una sola máquina. Nada de aquí debe tomarse como "así funciona
 en todas": una ROCm distinta, otros drivers o otra CPU pueden cambiar el resultado. Por
-eso cada cifra lleva su fecha y su versión.
+eso cada cifra lleva su fecha y su versión. Y si, está escrito por mi IA, yo simplemente la uso e intento que me funcione mejor. ;)
