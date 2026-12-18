@@ -1,0 +1,683 @@
+From 9126219108a8714bd455ccf1c2e0495ae30f41cd Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 07:48:27 +0000
+Subject: [PATCH 6/6] [Engine] journal-kv F4: restore multi-segmento y
+ activacion opt-in
+
+---
+ JOURNAL-KV-DESIGN.md                          |  14 +-
+ .../strata/core/conversation_cache.hpp        | 159 ++++++++++++++++++
+ .../include/strata/core/conversation_disk.hpp |  13 ++
+ .../strata/core/conversation_snapshot.hpp     |  22 +++
+ engine/src/core/conversation_journal_test.cpp |  99 +++++++++++
+ engine/src/core/conversation_state.cpp        | 104 ++++++++++++
+ engine/src/program/generate.cpp               | 133 ++++++++++++++-
+ 7 files changed, 532 insertions(+), 12 deletions(-)
+
+diff --git a/JOURNAL-KV-DESIGN.md b/JOURNAL-KV-DESIGN.md
+index 599e54c45..3a04219e6 100644
+--- a/JOURNAL-KV-DESIGN.md
++++ b/JOURNAL-KV-DESIGN.md
+@@ -54,15 +54,17 @@ session file auto-validado (hash de payload propio).
+ 4. **Índice v2**: `STKVIX2` añade por stage: nº de segmentos y la cadena esperada `(row_base, cells)`
+    contigua hasta `cells_total`; `recover()` valida continuidad y tamaños y descarta la entrada entera
+    ante hueco/duplicado (nunca mezcla versiones dentro de una cadena).
+-5. **Restore**: en `generate.cpp` (~24475), si la entrada tiene >1 segmento por stage: leer seg0
+-   completo; para cada delta, validar identity/geometry/row_base contiguo y apendar las filas a los
+-   buffers de `SavedConversation`; el resto (validate → kv_restore → checkpoint_restore) idéntico.
++5. **Restore**: en `generate.cpp` (~24560), si la entrada tiene cadena por stage: leer seg0 y cada delta
++   con `session_file_read` (payload queda `file_backed`, no se materializa) y componer una imagen con
++   `conversation_journal_merge` (más reciente gana; checkpoints del seg0, estado vivo del último); el resto
++   (validate → kv_restore → checkpoint_restore) idéntico.
+ 6. **Presupuesto**: `reserve()` estima solo el delta (≈11 MB + holgura); `e.bytes` suma segmentos.
+    Regla de compactación: al superar 32 segmentos por stage o si la suma de deltas > ½ de un snapshot
+    completo, se reescribe la base completa (camino existente) y se truncan los segmentos.
+-7. **Activación**: opt-in `--conversation-cache-journal` (por brazo). Sin flag, comportamiento exacto
+-   de hoy (v1). Con flag: las entradas v1 existentes NO se descartan — en su siguiente reescritura
+-   completa pasan a v2; migración gradual sin prefill en frío forzado.
++7. **Activación**: opt-in por entorno `STRATA_JOURNAL_KV=1` (por brazo, como `STRATA_DISK_CACHE_ASYNC`);
++   sin él, comportamiento exacto de hoy (v1). Decidido así en F4 para no tocar el registro de settings de
++   upstream (`tools/settings-register.json`), que es suyo. Con el entorno: las entradas v1 existentes NO se
++   descartan — su primer delta añade la cadena sobre la base v1; migración gradual sin prefill en frío.
+ 
+ ## Gates (este espacio)
+ 
+diff --git a/engine/include/strata/core/conversation_cache.hpp b/engine/include/strata/core/conversation_cache.hpp
+index 2a25fc2ce..d00a69528 100644
+--- a/engine/include/strata/core/conversation_cache.hpp
++++ b/engine/include/strata/core/conversation_cache.hpp
+@@ -3,6 +3,7 @@
+ #pragma once
+ 
+ #include "strata/core/conversation_buffer.hpp"
++#include "strata/kernels/qsa.hpp"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -216,6 +217,7 @@ inline std::vector<ConversationCheckpoint> conversation_checkpoints_prefixing(
+     return out;
+ }
+ 
++
+ struct SavedConversation {
+     // Runtime compatibility only; NOT a model/weights identity or disk schema.
+     std::array<int64_t, 18> geometry{};
+@@ -251,6 +253,163 @@ struct SavedConversation {
+         return n;
+     }
+ };
++// journal-kv F4: merge one stage's chain — segment 0 (the complete image) plus its delta segments, each read
++// separately (stream_kv keeps their payload on disk) — into one image: the newest segment's running state, the
++// base segment's checkpoints (the chain's pinned identity), and a composite K/V serving logical rows [0, extent)
++// by routing each row to the last segment covering it (later wins: a delta re-captures less than a page of the
++// previous tail, and the indexer's moving spare row belongs to the newest image).  Requires page_size ==
++// idx_block, the geometry this engine runs: the v2 header's row_base then locates the indexer rows too.  Any
++// geometry, identity, extent or hole mismatch is refused rather than restored wrong.  Pure host-side
++// composition: each merged layer buffer is a file-backed reader, so nothing is copied and no whole K/V is
++// materialized; the merged image validates and restores like a whole capture.
++inline bool conversation_journal_merge(SavedConversation& merged, std::vector<SavedConversation>&& segments,
++                                std::string& error) {
++    auto refuse = [&error](const char* why) {
++        error = std::string("journal merge: ") + why;
++        return false;
++    };
++    if (segments.empty()) return refuse("no segments");
++    if (segments.size() == 1) { merged = std::move(segments.front()); return true; }
++    const auto shapes = strata::kernels::qsa_real_shapes();
++    // The delta headers carry row_base in cells; the indexer's rows are located by it only when one page is one
++    // indexer block (the geometry this engine runs: qsa_real_shapes page_size 4, idx_block 4).
++    if (shapes.page_size != shapes.idx_block) return refuse("page_size must equal idx_block");
++    auto cbuf = [](const ConversationKv& k, size_t i) -> const ConversationBuffer& {
++        return i == 0 ? k.k : i == 1 ? k.v : i == 2 ? k.k_scale : i == 3 ? k.v_scale : k.pooled;
++    };
++    auto mbuf = [](ConversationKv& k, size_t i) -> ConversationBuffer& {
++        return i == 0 ? k.k : i == 1 ? k.v : i == 2 ? k.k_scale : i == 3 ? k.v_scale : k.pooled;
++    };
++    for (size_t s = 0; s < segments.size(); ++s) {
++        const auto& b = segments[s];
++        if (!b.stage_images.empty()) return refuse("a segment carries stage parts");
++        if (b.kv.size() != segments[0].kv.size()) return refuse("segments carry a different number of layers");
++        if (s == 0) continue;
++        if (b.geometry != segments[0].geometry || b.layer_lo != segments[0].layer_lo ||
++            b.layer_hi != segments[0].layer_hi || b.cvec != segments[0].cvec)
++            return refuse("segments disagree on the session or its layers");
++#ifdef STRATA_WITH_LOOP
++        if (b.loop_key != segments[0].loop_key) return refuse("segments disagree on the loop key");
++#endif
++    }
++    // Keep every segment alive behind the composite readers; their payload stays where it was read.
++    auto holder = std::make_shared<std::vector<SavedConversation>>(std::move(segments));
++    SavedConversation out;
++    out.geometry = (*holder)[0].geometry;
++    out.layer_lo = (*holder)[0].layer_lo; out.layer_hi = (*holder)[0].layer_hi;
++    out.cvec = (*holder)[0].cvec;
++#ifdef STRATA_WITH_LOOP
++    out.loop_key = (*holder)[0].loop_key;
++#endif
++    // The chain's checkpoint identity and heavy bytes come from the base segment (a delta carries ids/images
++    // only); the running state is the newest segment's, the only one that can carry it.  Moved out of the holder:
++    // nothing behind the readers touches them.
++    out.checkpoints = std::move((*holder)[0].checkpoints);
++    out.live = std::move((*holder).back().live);
++    out.live_pending = std::move((*holder).back().live_pending);
++    out.kv.resize(holder->size() ? (*holder)[0].kv.size() : 0);
++    for (size_t j = 0; j < (*holder)[0].kv.size(); ++j) {
++        const ConversationKv& b0 = (*holder)[0].kv[j];
++        if (b0.row_base != 0) return refuse("the base segment is not a complete image");
++        int64_t prev_base = -1;
++        for (size_t s = 1; s < holder->size(); ++s) {
++            const auto& d = (*holder)[s].kv[j];
++            if (d.format != b0.format || d.heads != b0.heads || d.head_dim != b0.head_dim ||
++                d.page_size != b0.page_size || d.idx_dim != b0.idx_dim)
++                return refuse("a segment's layer geometry differs");
++            if (d.row_base < prev_base) return refuse("segments are out of order");
++            if (d.cells <= 0) return refuse("an empty delta segment");
++            prev_base = d.row_base;
++        }
++        int64_t cells_end = b0.cells, pooled_end = 0;
++        for (const auto& seg : *holder) {
++            const auto& d = seg.kv[j];
++            if (d.row_base % shapes.idx_block) return refuse("a row base is not an indexer block boundary");
++            cells_end = std::max(cells_end, d.row_base + d.cells);
++            // A layer whose indexer is empty in every segment (the draft layer of some captures) keeps no rows: its
++            // row base must not invent any.
++            if (d.pooled_rows) pooled_end = std::max(pooled_end, d.row_base / shapes.idx_block + d.pooled_rows);
++        }
++        // A layer that has an indexer must have one row per completed page of the merged extent: a delta that
++        // advances cells without carrying its rows leaves garbage rows in the pool, so refuse it here rather than
++        // letting conversation_kv_validate reject the image at restore.
++        if (pooled_end && (size_t) pooled_end * shapes.idx_block < (size_t) cells_end)
++            return refuse("the chain leaves indexer rows missing");
++        ConversationKv& m = out.kv[j];
++        m.format = b0.format; m.heads = b0.heads; m.head_dim = b0.head_dim;
++        m.page_size = b0.page_size; m.idx_dim = b0.idx_dim;
++        m.cells = cells_end; m.pooled_rows = pooled_end; m.row_base = 0; m.dev_tag = 0;
++        for (size_t i = 0; i < 5; ++i) {
++            const bool pooled = i == 4;
++            const size_t rows0 = pooled ? (size_t) b0.pooled_rows : (size_t) b0.cells;
++            if (!rows0) {   // the draft layer's indexer is legitimately empty; a K/V payload may not be
++                if (!pooled) return refuse("the base segment has no K/V rows");
++                for (const auto& seg : *holder)
++                    if (cbuf(seg.kv[j], i).size() || seg.kv[j].pooled_rows)
++                        return refuse("a layer without indexer rows carries one");
++                continue;
++            }
++            const size_t bytes0 = cbuf(b0, i).size();
++            if (!bytes0) {   // a part this capture format does not carry (the scale buffers of an f16 image): the
++                for (const auto& seg : *holder)  // merged layer carries none either, and no reader is installed.
++                    if (cbuf(seg.kv[j], i).size()) return refuse("a segment carries a part the base has none of");
++                continue;
++            }
++            if (bytes0 % rows0) return refuse("the base payload is not row-aligned");
++            const size_t stride = bytes0 / rows0;
++            if (pooled && stride != (size_t) b0.idx_dim * 4) return refuse("an indexer row's width differs");
++            struct Piece { size_t begin, end, src, seg; };
++            std::vector<Piece> pieces;
++            size_t total = 0;
++            for (size_t s = 0; s < holder->size(); ++s) {
++                const auto& d = (*holder)[s].kv[j];
++                const int64_t rb = pooled ? d.row_base / shapes.idx_block : d.row_base;
++                if (rb < 0) return refuse("a negative row base");
++                const size_t rows = pooled ? (size_t) d.pooled_rows : (size_t) d.cells;
++                const size_t bytes = cbuf(d, i).size();
++                if (bytes != rows * stride) return refuse("a segment's payload differs from its rows");
++                const size_t a = (size_t) rb * stride, bnd = a + bytes;
++                // Later wins: an incoming segment shadows whatever it overlaps (the indexer's re-captured spare
++                // row is the usual case), keeping the unshadowed heads and tails of the earlier pieces.
++                std::vector<Piece> kept;
++                for (const auto& p : pieces) {
++                    if (p.end <= a || p.begin >= bnd) { kept.push_back(p); continue; }
++                    if (p.begin < a) kept.push_back({p.begin, a, p.src, p.seg});
++                    if (p.end > bnd) kept.push_back({bnd, p.end, p.src + (bnd - p.begin), p.seg});
++                }
++                pieces = std::move(kept);
++                pieces.push_back({a, bnd, 0, s});
++                total = std::max(total, bnd);
++            }
++            std::sort(pieces.begin(), pieces.end(), [](const Piece& x, const Piece& y) { return x.begin < y.begin; });
++            size_t at = 0;
++            for (const auto& p : pieces) {
++                if (p.begin != at || p.end <= p.begin) return refuse("the chain leaves a hole");
++                at = p.end;
++            }
++            mbuf(m, i).file_backed(total, [holder, j, i, pieces](size_t off, void* p, size_t n) {
++                auto* outp = static_cast<uint8_t*>(p);
++                while (n) {
++                    const Piece* hit = nullptr;
++                    for (const auto& pc : pieces)
++                        if (pc.begin <= off && off < pc.end) { hit = &pc; break; }
++                    if (!hit) return false;
++                    const size_t take = std::min(n, hit->end - off);
++                    auto cbuf2 = [](const ConversationKv& k, size_t i2) -> const ConversationBuffer& {
++                        return i2 == 0 ? k.k : i2 == 1 ? k.v : i2 == 2 ? k.k_scale : i2 == 3 ? k.v_scale : k.pooled;
++                    };
++                    if (!cbuf2((*holder)[hit->seg].kv[j], i).read(outp, hit->src + (off - hit->begin), take)) return false;
++                    outp += take; off += take; n -= take;
++                }
++                return true;
++            });
++        }
++    }
++    merged = std::move(out);
++    return true;
++}
++
++
+ 
+ /// `c` holds the state `ids` (with `images`) describes, or a continuation of it: its tokens start with `ids` and
+ /// its pictures below ids.size() are exactly `images`.  What an idle batch slot holds is then parked already (or
+diff --git a/engine/include/strata/core/conversation_disk.hpp b/engine/include/strata/core/conversation_disk.hpp
+index 7cb8c8624..cfc88b722 100644
+--- a/engine/include/strata/core/conversation_disk.hpp
++++ b/engine/include/strata/core/conversation_disk.hpp
+@@ -254,6 +254,19 @@ public:
+         }
+         return hit;
+     }
++    // journal-kv: the same choice with no known split point: every entry whose conversation is a strict prefix of
++    // `ids` is a candidate, and `from_tokens` comes back as the winner's own length.
++    const Entry* extensible_prefix(const std::vector<int32_t>& ids, const std::vector<ConversationImageKey>& imgs,
++                                   bool cvec, int64_t& from_tokens, uint64_t incoming = 0) const {
++        const Entry* best = nullptr;
++        for (const auto& e : entries_) {
++            const int64_t n = (int64_t) e.live.ids.size();
++            if (n < 1 || n >= (int64_t) ids.size()) continue;
++            const Entry* cand = extensible(ids, imgs, cvec, n, incoming);
++            if (cand && (!best || cand->used > best->used)) { best = cand; from_tokens = n; }
++        }
++        return best;
++    }
+     // journal-kv: append one delta segment per stage to an existing complete entry.  Only the appended
+     // bytes are reserved and the base file is never rewritten; `rows` carries each stage's (row_base, cells)
+     // of the delta.  The writer renames each segment into the entry directory, and the v2 index is rewritten
+diff --git a/engine/include/strata/core/conversation_snapshot.hpp b/engine/include/strata/core/conversation_snapshot.hpp
+index 0b1140d0b..9faa4f029 100644
+--- a/engine/include/strata/core/conversation_snapshot.hpp
++++ b/engine/include/strata/core/conversation_snapshot.hpp
+@@ -30,6 +30,28 @@ bool conversation_kv_save_delta(ConversationKv& out, const QsaState& state, cons
+ // disk-space and RAM preflight.
+ size_t conversation_kv_delta_bytes(const QsaState& state, const ModelGeometry& g,
+                                    int64_t upto, bool include_index, int64_t base_tokens);
++// journal-kv F4: a journal delta image for one stage — the session's full running state (the live checkpoint,
++// which only the newest state can carry), the chain's checkpoint identity (`base_checkpoints`: ids/images of the
++// entry's pinned checkpoint, the heavy vectors left empty — the merged image takes them from the base segment),
++// and the K/V tail past `from_tokens` (conversation_kv_save_delta).  The view's ids/images must extend the base
++// entry's live ids exactly; anything else (an edit, a rewind, a shared-K/V layer) is refused.
++bool conversation_snapshot_save_delta(SavedConversation& image, const std::vector<int32_t>& ids,
++                                      const std::vector<ConversationImageKey>& images,
++                                      const std::vector<ConversationCheckpoint>& base_checkpoints, bool cvec,
++#ifdef STRATA_WITH_LOOP
++                                      uint64_t loop_key,
++#endif
++                                      const SessionState& session, const ModelGeometry& g, const QsaState* draft,
++                                      int64_t from_tokens, std::string& error);
++// The journal delta's estimate: the same bytes conversation_snapshot_save_delta would write (0 when the capture
++// would be refused).  The caller admits it before capturing (and reserves it with its own margin, as the whole
++// capture's estimate is reserved).
++bool conversation_journal_estimate(size_t& bytes, const std::vector<int32_t>& ids,
++                                   const std::vector<ConversationImageKey>& images,
++                                   const std::vector<ConversationCheckpoint>& base_checkpoints,
++                                   const SessionState& session, const ModelGeometry& g, const QsaState* draft,
++                                   int64_t from_tokens, std::string& error);
++
+ bool conversation_kv_capture_bytes(const ConversationKv& image, const QsaState& state, const ModelGeometry& g,
+                                    int64_t upto, bool include_index, size_t& bytes, std::string& error);
+ // No CUDA calls or destination writes. Used for whole-session prevalidation.
+diff --git a/engine/src/core/conversation_journal_test.cpp b/engine/src/core/conversation_journal_test.cpp
+index a78dde70f..14667e035 100644
+--- a/engine/src/core/conversation_journal_test.cpp
++++ b/engine/src/core/conversation_journal_test.cpp
+@@ -1,4 +1,5 @@
+ #include "strata/core/conversation_disk.hpp"
++#include <cstring>
+ #include <fstream>
+ #include <sys/wait.h>
+ using namespace strata::core;
+@@ -187,6 +188,104 @@ int main() {
+               c.find(serial3)->chain[0].size() == 32, "33rd segment refused");
+         check(c.store(next, {}, {}, true, 2, 2000000, huge, error), "whole rewrite compacts");
+     }
++    // F4 merge: seg0 (a complete capture) plus two deltas, later wins where they overlap.  One layer with an
++    // indexer plus a draft layer whose indexer is empty in every segment; this geometry has page_size == idx_block.
++    auto fill = [](ConversationBuffer& b, size_t bytes, char c) {
++        b.resize(bytes);
++        b.visit(0, bytes, [&](uint8_t* p, size_t n, size_t) { std::memset(p, c, n); return true; });
++    };
++    auto layer = [&](int64_t cells, int64_t row_base, int64_t pooled_rows, char c) {
++        ConversationKv kv;
++        kv.format = 0; kv.cells = cells; kv.heads = 2; kv.head_dim = 256; kv.page_size = 4;
++        kv.pooled_rows = pooled_rows; kv.idx_dim = 3; kv.row_base = row_base;
++        fill(kv.k, (size_t) cells * 8, c); fill(kv.v, (size_t) cells * 16, char(c + 1));
++        fill(kv.pooled, (size_t) pooled_rows * 12, char(c + 2));   // the row stride is idx_dim * 4 = 12 bytes
++        return kv;
++    };
++    auto image = [](size_t ids, std::vector<ConversationCheckpoint> checks, ConversationKv kv0, ConversationKv kv1) {
++        SavedConversation s;
++        s.layer_lo = 0; s.layer_hi = 4; s.cvec = true;
++        s.live.ids.assign(ids, 1);
++        s.checkpoints = std::move(checks);
++        s.kv = {std::move(kv0), std::move(kv1)};
++        return s;
++    };
++    ConversationCheckpoint heavy, light;
++    heavy.ids.assign(8, 7);
++    heavy.gdn.assign(64, 'g');
++    light.ids = heavy.ids;      // same id prefix, no state: the lightweight checkpoint of policy A-prime
++    auto seg0 = [&] { return image(60, {heavy}, layer(64, 0, 16, 'A'), layer(64, 0, 0, 'a')); };
++    auto seg1 = [&] { return image(64, {light}, layer(8, 56, 2, 'B'), layer(8, 56, 0, 'b')); };
++    auto seg2 = [&] { return image(68, {light}, layer(8, 64, 2, 'C'), layer(8, 64, 0, 'c')); };
++    const auto cell_at = [](const ConversationKv& kv, size_t row) {
++        std::string out;
++        kv.k.visit(row * 8, 8, [&](const uint8_t* p, size_t n, size_t) { out.assign((const char*) p, n); return true; });
++        return out;
++    };
++    const auto pooled_at = [](const ConversationKv& kv, size_t row) {
++        std::string out;
++        kv.pooled.visit(row * 12, 12, [&](const uint8_t* p, size_t n, size_t) { out.assign((const char*) p, n); return true; });
++        return out;
++    };
++    {
++        // Happy path: a complete base plus two deltas; the later segment shadows the earlier one where they meet.
++        std::vector<SavedConversation> segs;
++        segs.push_back(seg0()); segs.push_back(seg1()); segs.push_back(seg2());
++        SavedConversation m;
++        check(conversation_journal_merge(m, std::move(segs), error), "a base and two deltas merge");
++        check(m.kv[0].cells == 72 && m.kv[0].row_base == 0 && m.kv[0].pooled_rows == 18, "merged extent");
++        check(m.kv[1].cells == 72 && m.kv[1].pooled_rows == 0, "the merged draft layer keeps no indexer rows");
++        check(m.kv[0].k.size() == 72 * 8 && m.kv[0].pooled.size() == 18 * 12, "merged payload sizes");
++        check(m.live.ids.size() == 68, "live ids come from the newest segment");
++        check(m.checkpoints.size() == 1 && m.checkpoints[0].gdn == heavy.gdn, "checkpoint bytes come from the base");
++        check(cell_at(m.kv[0], 0) == std::string(8, 'A') && cell_at(m.kv[0], 55) == std::string(8, 'A'), "base rows kept");
++        check(cell_at(m.kv[0], 56) == std::string(8, 'B') && cell_at(m.kv[0], 63) == std::string(8, 'B'), "delta 1 lands");
++        check(cell_at(m.kv[0], 64) == std::string(8, 'C') && cell_at(m.kv[0], 71) == std::string(8, 'C'), "delta 2 lands");
++        check(pooled_at(m.kv[0], 13) == std::string(12, char('A' + 2)), "base indexer rows kept");
++        check(pooled_at(m.kv[0], 14) == std::string(12, char('B' + 2)), "delta 1 indexer rows land");
++        check(pooled_at(m.kv[0], 16) == std::string(12, char('C' + 2)), "the later delta shadows the base indexer rows");
++        check(pooled_at(m.kv[0], 17) == std::string(12, char('C' + 2)), "the last delta's own indexer rows land");
++        char buf[32];
++        check(m.kv[0].k.read(buf, 63 * 8, 16) && buf[7] == 'B' && buf[8] == 'C', "one read crossing a segment seam");
++        check(m.kv[0].pooled.read(buf, 15 * 12, 24) && buf[11] == char('B' + 2) && buf[12] == char('C' + 2),
++              "one indexer read crossing a segment seam");
++    }
++    {   // A single segment is the v1 case: taken as it stands.
++        std::vector<SavedConversation> one;
++        one.push_back(seg0());
++        SavedConversation m;
++        check(conversation_journal_merge(m, std::move(one), error) && m.kv[0].cells == 64, "single segment passes through");
++    }
++    {   // Refusals: a hole in the extent, indexer rows missing, a base that is not complete, a geometry break.
++        std::vector<SavedConversation> segs;
++        segs.push_back(seg0()); segs.push_back(seg1());
++        segs.push_back(image(68, {light}, layer(4, 68, 1, 'C'), layer(4, 68, 0, 'c')));
++        SavedConversation m;
++        check(!conversation_journal_merge(m, std::move(segs), error), "a hole in the extent is refused");
++    }
++    {
++        std::vector<SavedConversation> segs;
++        segs.push_back(seg0()); segs.push_back(seg1());
++        segs.push_back(image(68, {light}, layer(8, 64, 1, 'C'), layer(8, 64, 0, 'c')));   // cells advance, one row short
++        SavedConversation m;
++        check(!conversation_journal_merge(m, std::move(segs), error), "missing indexer rows are refused");
++    }
++    {
++        auto base = seg0();
++        base.kv[0].row_base = 8;
++        std::vector<SavedConversation> segs;
++        segs.push_back(std::move(base)); segs.push_back(seg1());
++        SavedConversation m;
++        check(!conversation_journal_merge(m, std::move(segs), error), "a base segment with a row base is refused");
++    }
++    {
++        auto d = seg1();
++        d.kv[0].idx_dim = 4;
++        std::vector<SavedConversation> segs;
++        segs.push_back(seg0()); segs.push_back(std::move(d));
++        SavedConversation m;
++        check(!conversation_journal_merge(m, std::move(segs), error), "a segment with another geometry is refused");
++    }
+     fs::remove_all(root);
+     std::puts("conversation_journal_test passed");
+ }
+diff --git a/engine/src/core/conversation_state.cpp b/engine/src/core/conversation_state.cpp
+index d6727791c..94b8d9a2d 100644
+--- a/engine/src/core/conversation_state.cpp
++++ b/engine/src/core/conversation_state.cpp
+@@ -730,6 +730,110 @@ bool conversation_snapshot_save(SavedConversation& image, const ConversationView
+     return true;
+ }
+ 
++// journal-kv F4: capture one journal delta segment (see the header).  Same contract as conversation_snapshot_save:
++// the caller has synchronized and must not run the session until the file is written.  The base entry's live ids
++// are a prefix of `ids` (ConversationDiskCache::extensible checked that before the capture); what this refuses is
++// what the capture itself can see: a state that shrank under `from_tokens`, a shared-K/V layer, a base checkpoint
++// the new ids no longer cover.
++bool conversation_snapshot_save_delta(SavedConversation& image, const std::vector<int32_t>& ids,
++                                      const std::vector<ConversationImageKey>& images,
++                                      const std::vector<ConversationCheckpoint>& base_checkpoints, bool cvec,
++#ifdef STRATA_WITH_LOOP
++                                      uint64_t loop_key,
++#endif
++                                      const SessionState& ss, const ModelGeometry& g, const QsaState* draft,
++                                      int64_t from_tokens, std::string& error) {
++    conversation_checkpoint_join(nullptr);   // the last turn checkpoint's DMA (STRATA_CKPT_ASYNC)
++    conversation_park_join();                // the previous park's K/V DMA
++    ConversationView view{ids, images, {}, cvec};
++#ifdef STRATA_WITH_LOOP
++    view.loop_key = loop_key;
++#endif
++    if (!view_validate(view, ss, g, error)) return false;
++    if (from_tokens < 0 || from_tokens > (int64_t) ids.size())
++        return fail(error, "journal delta: row base outside the extent");
++    // The base entry's checkpoints travel as identity only; ConversationDiskCache::extensible has already checked
++    // that its live ids are a strict prefix of `ids`, its images match on the shared prefix and each checkpoint it
++    // holds is still covered (conversation_covers).  Nothing here can contradict that without the entry itself.
++    // Build into a new object so a failure cannot publish a partial delta.
++    SavedConversation captured;
++    captured.geometry = geometry_key(g);
++    captured.layer_lo = ss.layer_lo; captured.layer_hi = ss.layer_hi;
++    captured.cvec = cvec;
++#ifdef STRATA_WITH_LOOP
++    captured.loop_key = loop_key;
++#endif
++    captured.live.ids = ids; captured.live.imgs = images;
++    // The chain's checkpoint identity, light: ids/images and stamps only — the heavy vectors stay empty, and a
++    // merged image takes the base segment's (the session file reader does not validate their semantics, so the
++    // identity travels and the bytes do not).
++    for (const auto& c : base_checkpoints) {
++        ConversationCheckpoint light;
++        light.ids = c.ids; light.imgs = c.imgs; light.used = c.used; light.pinned = c.pinned;
++        captured.checkpoints.push_back(std::move(light));
++    }
++    if (!sync(error)) return false;
++    bool live_staged = false;
++    if (!checkpoint_save(captured.live, ss, g, error, live_staged)) return false;
++    // STRATA_CKPT_ASYNC: as in conversation_snapshot_save, the image waits for the background GDN copy.
++    if (live_staged)
++        captured.live_pending = std::shared_ptr<void>(new char, [dst = (const void*) captured.live.gdn.data()](void* p) {
++            conversation_checkpoint_join(dst);
++            delete (char*) p;
++        });
++    const int64_t upto = (int64_t) ids.size();
++    const size_t layers = owned_qsa(ss);
++    captured.kv.resize(layers + (draft ? 1 : 0));
++    for (size_t j = 0; j < layers; ++j)
++        if (!conversation_kv_save_delta(captured.kv[j], owned(ss, j), g, upto, true, from_tokens, error)) return false;
++    // The draft's final cell may not have been computed when the output cap was reached (as in the whole
++    // capture): its delta starts one token earlier, which keeps its row_base on the chain's continuity rule.
++    if (draft && !conversation_kv_save_delta(captured.kv.back(), *draft, g, upto, false,
++                                             std::max<int64_t>(0, from_tokens - 1), error)) return false;
++    image = std::move(captured);
++    return true;
++}
++
++// journal-kv F4: the delta's estimate — the bytes conversation_snapshot_save_delta would write, under the same
++// accounting as conversation_snapshot_bytes (no file framing; the caller reserves the estimate with its own
++// margin, as the whole capture's estimate is reserved).  0, with why, when the capture would be refused.
++bool conversation_journal_estimate(size_t& bytes, const std::vector<int32_t>& ids,
++                                   const std::vector<ConversationImageKey>& images,
++                                   const std::vector<ConversationCheckpoint>& base_checkpoints,
++                                   const SessionState& ss, const ModelGeometry& g, const QsaState* draft,
++                                   int64_t from_tokens, std::string& error) {
++    bytes = 0;
++    const ConversationView view{ids, images, {}, false};
++    if (!view_validate(view, ss, g, error)) return false;
++    if (from_tokens < 0 || from_tokens > (int64_t) ids.size())
++        return fail(error, "journal delta: row base outside the extent");
++    ConversationStateSizes z;
++    if (!conversation_session_sizes(g, ss, z, error)) return false;
++    size_t ids_n = 0, images_n = 0, checkpoints_n = 0, layers_n = 0, tails = 0, dead = 0, positions = 0;
++    const auto qsa = (uint64_t) owned_qsa(ss);
++    if (!product(ids_n, {ids.size(), sizeof(int32_t)}) ||
++        !product(images_n, {images.size(), sizeof(ConversationImageKey)}) ||
++        !product(checkpoints_n, {base_checkpoints.size(), sizeof(ConversationCheckpoint)}) ||
++        !product(layers_n, {qsa + (draft ? 1 : 0), sizeof(ConversationKv)}) ||
++        !product(tails, {qsa, z.tail}) || !product(dead, {qsa, z.dead}) ||
++        !product(positions, {qsa, z.block_pos})) return fail(error, "journal delta metadata byte count overflow");
++    for (size_t n : {ids_n, images_n, checkpoints_n, layers_n, tails, dead, positions, z.gdn, ss.ple_hist ? z.ple : 0})
++        if (!add(bytes, n)) return fail(error, "journal delta byte count overflow");
++    for (const auto& c : base_checkpoints)
++        if (!metadata_bytes(c, bytes)) return fail(error, "checkpoint byte count overflow");
++    const int64_t upto = (int64_t) ids.size();   // view_validate bounds this by signed max_cells
++    for (uint64_t i = 0; i < qsa + (draft ? 1 : 0); ++i) {
++        const bool index = i < qsa;
++        const auto& st = index ? owned(ss, (size_t) i) : *draft;
++        const int64_t base = index ? from_tokens : std::max<int64_t>(0, from_tokens - 1);
++        const size_t n = conversation_kv_delta_bytes(st, g, upto, index, base);
++        if (!n || !add(bytes, n))
++            return fail(error, index ? "invalid or overflowing journal delta K/V byte estimate"
++                                     : "invalid or overflowing journal delta draft byte estimate");
++    }
++    return true;
++}
++
+ bool conversation_snapshot_sources(SavedConversation& meta, std::vector<SessionKvSource>& sources,
+                                    const ConversationView& view, const SessionState& ss, const ModelGeometry& g,
+                                    const QsaState* draft, std::string& error) {
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index cf1654138..2b09c828a 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -16954,6 +16954,61 @@ int main(int argc, char** argv) {
+             return v && std::strcmp(v, "1") == 0;
+         }() && o.batch == 0 && o.peer_device < 1;
+         strata::core::ConversationDiskAsync async_disk(disk_conversations, [] { StageThreads::spread_current_thread(); });
++        // journal-kv: opt-in incremental parking (off unless STRATA_JOURNAL_KV=1).  A conversation that grew from
++        // one already on disk appends one delta segment per stage instead of rewriting every byte; the entry's
++        // chain decides when a whole rewrite is cheaper.  Any refusal here falls back to the whole-image path
++        // below, which stays as it was.
++        const bool journal_kv = [] {
++            const char* v = std::getenv("STRATA_JOURNAL_KV");
++            return v && v[0] != '\0' && std::strcmp(v, "0") != 0;
++        }();
++        struct JournalPlan {
++            uint64_t serial = 0;                       // the disk entry the delta extends
++            int64_t from_tokens = 0;                   // the conversation that entry holds
++            uint64_t estimate = 0;                     // the bytes the delta files take, with margin
++            std::vector<std::pair<int64_t, int64_t>> rows;   // each stage file's (row_base, cells)
++            std::vector<strata::core::SavedConversation> parts;   // one delta image per stage file
++        };
++        // Capture the whole plan on the engine thread (a worker never touches a device): one delta image per
++        // stage file.  False, and the caller parks the whole image.
++        auto journal_plan = [&](JournalPlan& plan, std::string& why) -> bool {
++            if (!journal_kv || !disk_conversations.enabled()) return false;
++            int64_t from = 0;
++            const auto* base = disk_conversations.extensible_prefix(live, live_imgs, cvec_cached, from);
++            if (!base) return false;
++            auto state_of = [&](size_t k) -> strata::core::SessionState& { return k ? stages[k-1]->ss : ss; };
++            auto draft_of = [&](size_t k) -> const strata::core::QsaState* {
++                return use_mtp && (stages.empty() || (mtp_first ? k == 0 : k == stages.size())) ? &mtp.kv_state() : nullptr;
++            };
++            std::vector<strata::core::SavedConversation> parts;
++            std::vector<std::pair<int64_t, int64_t>> rows;
++            uint64_t estimate = 0;
++            for (size_t k = 0; k <= stages.size(); ++k) {
++                const strata::core::OnDevice on(k ? stages[k-1]->dev : -1);
++                if (cudaDeviceSynchronize() != cudaSuccess) { why = "stage synchronization failed"; return false; }
++                size_t n = 0;
++                if (!strata::core::conversation_journal_estimate(n, live, live_imgs, base->checkpoints,
++                        state_of(k), g, draft_of(k), from, why)) return false;
++                if (n > UINT64_MAX - estimate || (1 << 20) > UINT64_MAX - estimate - n)
++                    { why = "journal delta size overflow"; return false; }
++                estimate += n + (1 << 20);   // the same per-stage margin the whole capture's estimate carries
++                strata::core::SavedConversation part;
++#ifdef STRATA_WITH_LOOP
++                if (!strata::core::conversation_snapshot_save_delta(part, live, live_imgs, base->checkpoints,
++                        cvec_cached, loop_key_cached, state_of(k), g, draft_of(k), from, why)) return false;
++#else
++                if (!strata::core::conversation_snapshot_save_delta(part, live, live_imgs, base->checkpoints,
++                        cvec_cached, state_of(k), g, draft_of(k), from, why)) return false;
++#endif
++                for (auto& kv : part.kv) { kv.pending.reset(); kv.dev_tag = 0; }   // no GPU-owning byte crosses over
++                if (part.kv.empty()) { why = "journal delta carries no K/V layer"; return false; }
++                rows.emplace_back(part.kv[0].row_base, part.kv[0].cells);
++                parts.push_back(std::move(part));
++            }
++            plan.serial = base->serial; plan.from_tokens = from; plan.estimate = estimate;
++            plan.rows = std::move(rows); plan.parts = std::move(parts);
++            return true;
++        };
+         auto enqueue_disk = [&]() -> bool {
+             async_disk.poll();
+             if (!live_ok || !disk_conversations.enabled() ||
+@@ -16975,6 +17030,28 @@ int main(int argc, char** argv) {
+                 strata::core::conversation_park_join();
+                 strata::core::SessionFileIdentity identity;
+                 if (!session_identity(identity, why, {})) throw std::runtime_error(why);
++                // journal-kv: extend the disk entry that holds this conversation's prefix, when one can be.
++                {
++                    JournalPlan plan;
++                    std::string jwhy;
++                    if (journal_plan(plan, jwhy)) {
++                        strata::core::SavedConversation image = std::move(plan.parts[0]);
++                        image.stage_images.assign(std::make_move_iterator(plan.parts.begin() + 1),
++                                                  std::make_move_iterator(plan.parts.end()));
++                        strata::core::SessionWriteOptions options;
++                        options.durable = o.conversation_cache_persist;
++                        options.min_free_bytes = (uint64_t) o.conversation_cache_disk_min_free_mib << 20;
++                        if (async_disk.submit_journal(std::move(image), identity, plan.serial, plan.from_tokens,
++                                plan.rows, plan.estimate, std::move(options), mirror_wants(live.size()), why)) {
++                            std::fprintf(stderr, "strata serve: async disk cache: queued delta of %lld tokens past "
++                                             "%lld in %.1f ms\n", (long long) live.size() - (long long) plan.from_tokens,
++                                             (long long) plan.from_tokens,
++                                             std::chrono::duration<double,std::milli>(Clock::now()-t0).count());
++                            return true;
++                        }
++                        why.clear();
++                    }
++                }
+                 const ConvCheckpoint* deepest = nullptr;
+                 for (const auto& cp : checks) if (cp.stage_parts.size() == stages.size() &&
+                         (!deepest || cp.ids.size() > deepest->ids.size())) deepest = &cp;
+@@ -17053,6 +17130,28 @@ int main(int argc, char** argv) {
+                 strata::core::SessionFileIdentity identity;
+                 if (!session_identity(identity, why, [&] { disk_beat(0, 0); }))
+                     throw std::runtime_error(why);
++                // journal-kv: extend the disk entry that holds this conversation's prefix, when one can be.
++                {
++                    JournalPlan plan;
++                    std::string jwhy;
++                    if (journal_plan(plan, jwhy)) {
++                        strata::core::SessionWriteOptions wo;
++                        wo.durable = o.conversation_cache_persist;
++                        wo.min_free_bytes = (uint64_t) o.conversation_cache_disk_min_free_mib << 20;
++                        wo.progress = disk_beat;
++                        const bool appended = disk_conversations.store_journal(live, live_imgs, checks, cvec_cached,
++                            plan.serial, plan.from_tokens, plan.rows, plan.estimate,
++                            [&](const std::string& dest, size_t k, size_t& bytes, std::string& e) {
++                                return strata::core::session_file_write(dest, plan.parts[k], identity, bytes, e, wo);
++                            }, why, mirror_wants(live.size()));
++                        std::fprintf(stderr, "strata serve: disk cache: %s delta of %lld tokens past %lld in %.1f ms\n",
++                            appended ? "appended" : "skipped", (long long) live.size() - (long long) plan.from_tokens,
++                            (long long) plan.from_tokens,
++                            std::chrono::duration<double, std::milli>(Clock::now() - t0).count());
++                        if (appended) { strata::core::progress_at("request"); return true; }
++                        why.clear();
++                    }
++                }
+                 const ConvCheckpoint* deepest = nullptr;
+                 for (const auto& cp : checks) if (cp.stage_parts.size() == stages.size() &&
+                         (!deepest || cp.ids.size() > deepest->ids.size())) deepest = &cp;
+@@ -24474,12 +24573,34 @@ int main(int argc, char** argv) {
+                         strata::core::SavedConversation part; size_t bytes = 0;
+                         if (!strata::core::session_file_read(entry->files[k], identity, part, bytes, why, limits))
+                             throw std::runtime_error(why);
+-                        if (part.checkpoints.size() != entry->checkpoints.size())
+-                            throw std::runtime_error("stage checkpoint count differs");
+-                        for (size_t j = 0; j < part.checkpoints.size(); ++j)
+-                            if (part.checkpoints[j].ids != entry->checkpoints[j].ids ||
+-                                part.checkpoints[j].imgs != entry->checkpoints[j].imgs)
+-                                throw std::runtime_error("stage checkpoint identity differs");
++                        // journal-kv: a chained stage is read as its segments and composed into one image.
++                        // The readers stay lazy (nothing materializes), and the base segment carries the
++                        // checkpoints with their state while the entry's index record follows the newest delta -
++                        // so the checkpoint identity checks apply to a whole (unchained) stage file only.
++                        if (!entry->chain.empty()) {
++                            if (k >= entry->chain.size() || entry->chain[k].empty())
++                                throw std::runtime_error("journal entry has no chain for this stage");
++                            std::vector<strata::core::SavedConversation> segs;
++                            segs.push_back(std::move(part));
++                            for (size_t s = 1; s < entry->chain[k].size(); ++s) {
++                                strata::core::SavedConversation delta; size_t dbytes = 0;
++                                if (!strata::core::session_file_read(
++                                        strata::core::ConversationDiskCache::segment_path(*entry, k, s).string(),
++                                        identity, delta, dbytes, why, limits))
++                                    throw std::runtime_error("journal segment: " + why);
++                                segs.push_back(std::move(delta));
++                            }
++                            std::string merr;
++                            if (!strata::core::conversation_journal_merge(part, std::move(segs), merr))
++                                throw std::runtime_error(merr);
++                        } else {
++                            if (part.checkpoints.size() != entry->checkpoints.size())
++                                throw std::runtime_error("stage checkpoint count differs");
++                            for (size_t j = 0; j < part.checkpoints.size(); ++j)
++                                if (part.checkpoints[j].ids != entry->checkpoints[j].ids ||
++                                    part.checkpoints[j].imgs != entry->checkpoints[j].imgs)
++                                    throw std::runtime_error("stage checkpoint identity differs");
++                        }
+                         if (part.live.ids != entry->live.ids || part.live.imgs != entry->live.imgs || part.cvec != entry->cvec ||
+                             !strata::core::conversation_snapshot_validate(part, state, g, draft, why))
+                             throw std::runtime_error("invalid stage: " + why);
+-- 
+2.53.0
+

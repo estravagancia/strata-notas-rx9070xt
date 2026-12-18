@@ -1,0 +1,759 @@
+From b9c1dbe302e2265aec6d8ef0317ab0163d0b515b Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 23:08:16 +0000
+Subject: [PATCH] [Serve] port opt-in agent loop guards from AlligatorDan
+ q4-turbo-gfx1100 (6fdf09bfb): shell_loop_feedback + opencode_idle_guard,
+ module and tests byte-identical, wiring adapted to our server.py
+
+---
+ terminal/serve/server.py                |  28 ++
+ terminal/serve/test_tool_loop_guards.py | 327 +++++++++++++++++++++++
+ terminal/serve/tool_loop_guards.py      | 335 ++++++++++++++++++++++++
+ 3 files changed, 690 insertions(+)
+ create mode 100644 terminal/serve/test_tool_loop_guards.py
+ create mode 100644 terminal/serve/tool_loop_guards.py
+
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index 4f4eb6c60..7f5ad1fb2 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -348,6 +348,12 @@ from serve import inkling_dialect  # noqa: E402
+ from serve import ling32_kind  # noqa: E402
+ from serve import ling32_dialect  # noqa: E402
+ from serve import qwen4_kind  # noqa: E402
++from serve.tool_loop_guards import (  # noqa: E402
++    guard_opencode_chat,
++    opencode_idle_guard_setting,
++    shell_loop_feedback_setting,
++    with_shell_loop_feedback,
++)
+ from serve import qwen4_dialect  # noqa: E402
+ from serve.webfiles import subtree_file as web_subtree_file  # noqa: E402
+ from strata_control import engine_component  # noqa: E402
+@@ -4883,6 +4889,8 @@ class Service:
+         self.reasoning_budget_tokens = 0                 # #123: the config's default thinking budget (0: none)
+         self.repeat_stop_tokens = REPEAT_STOP_TOKENS     # #606: one token this many times in a row ends a reply (0: off)
+         self.anthropic_think_unasked = True               # #278: "anthropic_thinking": "on_request" -> False
++        self.shell_loop_feedback = False                  # opt-in: config "shell_loop_feedback": true or STRATA_SHELL_LOOP_FEEDBACK=1
++        self.opencode_idle_guard = False                  # opt-in: config "opencode_idle_guard": true or STRATA_OPENCODE_IDLE_GUARD=1
+         self.undeclared_tool_calls = "text"               # #4622: config "undeclared_tool_calls": "call" hands a call of an undeclared name to the client
+         self.tool_call_recovery = True                    # default on (0.2.8): tool calls in forms next to the template's; config "tool_call_recovery": false turns it off
+         # (a): a reply to a request with tools that ends in tool-call markup that is no call is written again once (default
+@@ -6151,6 +6159,14 @@ class Service:
+         A control token's text (<|im_start|>, <|im_end|>, <|endoftext|>, ...) inside a message is text as well: only
+         the control tokens the template writes are control tokens.  `store=False` (a token count) reuses the kept
+         prompts without adding or replacing one."""
++        if self.shell_loop_feedback:
++            messages, loop_event = with_shell_loop_feedback(messages)
++            if loop_event is not None and store:
++                print(
++                    f"[strata] shell_loop_feedback period={loop_event.period} "
++                    f"copies={loop_event.copies} level={loop_event.level}",
++                    flush=True,
++                )
+         marked, marked_tools, changed = mark_think_literals(messages, tools, self.literals)
+         prompt = self.render_prompt(marked, marked_tools, kwargs)
+         plain = ()
+@@ -9055,6 +9071,10 @@ def make_handler(svc: Service):
+             req = svc.with_shared(req, "openai")
+             bias_api.normalize(req.get("logit_bias"), len(getattr(svc.tok, "tokens", ())) or None)
+             messages, tools, kw = openai_to_messages(req)
++            if svc.opencode_idle_guard:
++                messages, tools, kw = guard_opencode_chat(
++                    req, (messages, tools, kw), tool_choice_of(req.get("tool_choice"))[0]
++                )
+             require_messages(messages)                # an empty conversation is a 400, as OpenAI answers it, not a reply to nothing
+             self._no_local_images(messages)
+             if tool_choice_of(req.get("tool_choice"))[0] == "none":   # as the Responses route: no tools are offered
+@@ -10608,6 +10628,14 @@ def _main(argv=None, *, lifecycle_event=None, interrupt_exit_code: int = 0) -> i
+     svc.anthropic_think_unasked = mode == "model"
+     svc.tool_call_recovery = tool_call_recovery_setting(cfg)
+     svc.undeclared_tool_calls = undeclared_tool_calls_setting(cfg)
++    svc.shell_loop_feedback = shell_loop_feedback_setting(cfg)
++    svc.opencode_idle_guard = opencode_idle_guard_setting(cfg)
++    if svc.shell_loop_feedback or svc.opencode_idle_guard:
++        guards = [name for name, on in (
++            ("shell_loop_feedback", svc.shell_loop_feedback),
++            ("opencode_idle_guard", svc.opencode_idle_guard),
++        ) if on]
++        print(f"[strata] opt-in agent loop guards enabled: {', '.join(guards)}", flush=True)
+     retry = cfg.get("tool_markup_retry", True)         # (a): false (or STRATA_TOOL_MARKUP_RETRY=0) sends the markup as text
+     if not isinstance(retry, bool):
+         raise SystemExit(f"[strata] config \"tool_markup_retry\" must be true or false, not {retry!r}")
+diff --git a/terminal/serve/test_tool_loop_guards.py b/terminal/serve/test_tool_loop_guards.py
+new file mode 100644
+index 000000000..7efcb3a71
+--- /dev/null
++++ b/terminal/serve/test_tool_loop_guards.py
+@@ -0,0 +1,327 @@
++"""Tests for opt-in agent loop guards (shell_loop_feedback and opencode_idle_guard).
++
++    python -m unittest serve.test_tool_loop_guards -v
++"""
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++import json
++import os
++from pathlib import Path
++import sys
++import unittest
++from unittest.mock import patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from serve.tool_loop_guards import (  # noqa: E402
++    LoopGuard,
++    command_key,
++    detect_idle_loop,
++    guard_opencode_chat,
++    idle_streak,
++    opencode_idle_guard_setting,
++    shell_loop_feedback_setting,
++    with_shell_loop_feedback,
++)
++
++TOOLS = [{"name": "execute"}, {"name": "shell"}]
++
++
++def shell_turn(cmd="pwd", tool="bash", field="command", cwd=""):
++    return [
++        {"role": "assistant", "tool_calls": [{"function": {"name": tool, "arguments": {field: cmd, "workdir": cwd}}}]},
++        {"role": "tool", "content": "output"},
++    ]
++
++
++def feedback_notices(messages):
++    return [x["content"] for x in messages if x.get("role") == "user" and x.get("content", "").startswith("Agent feedback:")]
++
++
++def step(cid, name, args, result):
++    fn = {"name": name, "arguments": args}
++    return [
++        {"role": "assistant", "content": "", "tool_calls": [{"id": cid, "function": fn}]},
++        {"role": "tool", "tool_call_id": cid, "content": result},
++    ]
++
++
++def background(job="sh_123"):
++    return step(
++        job,
++        "shell",
++        {"command": "example", "background": True},
++        f"Command moved to the background (shell ID: {job}).\nPID: 42\n"
++        "Output is streaming to: example\nYou will be notified automatically when the command finishes.",
++    )
++
++
++def bg_done(job="sh_123"):
++    return [{
++        "role": "user",
++        "content": f'<background-result kind="shell" id="{job}" state="completed">\n'
++                   "(no output, exit code 0)\n</background-result>",
++    }]
++
++
++def echoes(n):
++    out = []
++    for i, value in enumerate(["idle", "end turn", "awaiting", "stop", "done"][:n]):
++        out.extend(step(f"c{i}", "execute", {"code": "return " + json.dumps(value) + ";"}, value))
++    return out
++
++
++def endings(n):
++    out = []
++    for i, value in enumerate(["complete", "end-of-round", "done", "end", "end-of-turn"][:n]):
++        pair = step(f"end{i}", "execute", {"code": "return " + json.dumps(value) + ";"}, value)
++        pair[0]["content"] = "The package is ready. All done."
++        out.extend(pair)
++    return out
++
++
++def wire(messages):
++    raw = deepcopy(messages)
++    for msg in raw:
++        for call in msg.get("tool_calls", []):
++            fn = call["function"]
++            call["type"] = "function"
++            fn["arguments"] = json.dumps(fn["arguments"])
++    return raw
++
++
++def check_idle(messages):
++    return idle_streak(wire(messages), messages)
++
++
++class SettingsTests(unittest.TestCase):
++    def test_defaults_off(self):
++        with patch.dict(os.environ, {}, clear=False):
++            os.environ.pop("STRATA_SHELL_LOOP_FEEDBACK", None)
++            os.environ.pop("STRATA_OPENCODE_IDLE_GUARD", None)
++            self.assertFalse(shell_loop_feedback_setting({}))
++            self.assertFalse(opencode_idle_guard_setting({}))
++
++    def test_config_and_env_precedence(self):
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "1", "STRATA_OPENCODE_IDLE_GUARD": "true"}):
++            self.assertTrue(shell_loop_feedback_setting({}))
++            self.assertTrue(opencode_idle_guard_setting({}))
++            self.assertFalse(shell_loop_feedback_setting({"shell_loop_feedback": False}))
++            self.assertFalse(opencode_idle_guard_setting({"opencode_idle_guard": False}))
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "0", "STRATA_OPENCODE_IDLE_GUARD": "off"}):
++            self.assertTrue(shell_loop_feedback_setting({"shell_loop_feedback": True}))
++            self.assertTrue(opencode_idle_guard_setting({"opencode_idle_guard": True}))
++
++    def test_invalid_values_raise(self):
++        with self.assertRaises(SystemExit):
++            shell_loop_feedback_setting({"shell_loop_feedback": "yes"})
++        with self.assertRaises(SystemExit):
++            opencode_idle_guard_setting({"opencode_idle_guard": 1})
++        with patch.dict(os.environ, {"STRATA_SHELL_LOOP_FEEDBACK": "maybe"}):
++            with self.assertRaises(SystemExit):
++                shell_loop_feedback_setting({})
++
++
++class LoopGuardTests(unittest.TestCase):
++    def alerts(self, cmds):
++        g = LoopGuard()
++        return [(i, n) for i, c in enumerate(cmds, 1) if (n := g.observe(c))]
++
++    def test_identical(self):
++        self.assertEqual([i for i, _ in self.alerts(["x"] * 12)], [3, 4, 6, 10])
++
++    def test_alternation(self):
++        a = self.alerts(["edit", "test"] * 4)
++        self.assertEqual([(i, n.period) for i, n in a], [(6, 2), (8, 2)])
++
++    def test_long_cycle(self):
++        self.assertEqual(self.alerts([str(i) for i in range(14)] * 3)[0][1].period, 14)
++
++    def test_temp_filename_normalization(self):
++        seq = [f"echo 42 > /tmp/probe{i}.py && cat /tmp/probe{i}.py" for i in (1, 3, 42)]
++        self.assertTrue(self.alerts(seq)[0][1].normalized)
++        self.assertNotEqual(command_key("cp /tmp/a1.py /tmp/a1.py"), command_key("cp /tmp/a1.py /tmp/a2.py"))
++
++    def test_progress_no_alert(self):
++        self.assertFalse(self.alerts([f"echo {i} > /tmp/probe{i}.py" for i in range(10)]))
++        self.assertFalse(self.alerts([f"cat src/a{i}.py" for i in range(10)]))
++        self.assertFalse(self.alerts(["edit", "test", "edit", "test", "fix", "test"]))
++
++    def test_reset(self):
++        self.assertFalse(self.alerts(["c", "c", None, "c", "c"]))
++        self.assertEqual([n.level for _, n in self.alerts(["x"] * 3 + ["y"] * 3)], [1, 1])
++
++    def test_prompt_text(self):
++        n = self.alerts(["x"] * 3)[0][1]
++        self.assertNotIn("/app", n.message(False))
++        self.assertIn("/app", n.message(True))
++
++
++class ShellFeedbackAdapterTests(unittest.TestCase):
++    def test_threshold(self):
++        for n in (0, 1, 2):
++            m = shell_turn() * n
++            self.assertIs(with_shell_loop_feedback(m)[0], m)
++        for tool in ("shell", "bash", "Bash", "powershell", "exec_command", "shell_command"):
++            m = shell_turn(tool=tool, field="cmd" if tool == "exec_command" else "command") * 3
++            old = deepcopy(m)
++            r, e = with_shell_loop_feedback(m)
++            self.assertEqual(m, old)
++            self.assertEqual(e.period, 1)
++            self.assertEqual(r[-1]["role"], "user")
++            self.assertNotIn("/app", r[-1]["content"])
++            self.assertEqual(with_shell_loop_feedback(r)[0], r)
++
++    def test_backoff(self):
++        m = shell_turn() * 12
++        r, event = with_shell_loop_feedback(m)
++        self.assertIsNone(event)
++        self.assertEqual(len(feedback_notices(r)), 4)
++        self.assertIn("returned to the loop", feedback_notices(r)[-1])
++        self.assertEqual(r[:7], with_shell_loop_feedback(m[:6])[0])
++
++    def test_cycle(self):
++        r, event = with_shell_loop_feedback((shell_turn("a") + shell_turn("b")) * 3)
++        self.assertEqual(event.period, 2)
++        self.assertEqual(len(feedback_notices(r)), 1)
++
++    def test_boundaries(self):
++        for mid in (
++            [{"role": "user", "content": "repeat"}],
++            shell_turn(tool="read"),
++            shell_turn(cwd="other"),
++            shell_turn(tool="powershell"),
++            shell_turn(cmd="echo 4"),
++            shell_turn(cmd=[]),
++        ):
++            self.assertFalse(feedback_notices(with_shell_loop_feedback(shell_turn() * 2 + mid + shell_turn() * 2)[0]))
++        self.assertFalse(feedback_notices(with_shell_loop_feedback(shell_turn(tool="search") * 5)[0]))
++
++    def test_group(self):
++        a, t = shell_turn()
++        group = [{"role": "assistant", "tool_calls": a["tool_calls"] * 3}, t, t, t]
++        self.assertIsNone(with_shell_loop_feedback(group[:-1])[1])
++        self.assertEqual(with_shell_loop_feedback(group)[0][:-1], group)
++
++    def test_isolation(self):
++        with ThreadPoolExecutor(4) as pool:
++            a = list(pool.map(lambda n: bool(with_shell_loop_feedback(shell_turn() * n)[1]), [2, 3] * 20))
++        self.assertEqual(a, [False, True] * 20)
++
++
++class OpenCodeIdleGuardTests(unittest.TestCase):
++    def test_threshold_and_cutoff(self):
++        for n in range(6):
++            m = background() + echoes(n)
++            old = deepcopy(m)
++            req = {"messages": wire(m)}
++            converted = m, TOOLS, {}
++            out, tools, kw = guard_opencode_chat(req, converted, "auto")
++            self.assertEqual(m, old)
++            self.assertIs(tools, TOOLS if n <= 3 else None)
++            self.assertEqual(len(out), len(m) + (n >= 3))
++            if n >= 3:
++                self.assertIn("plain-text", out[-1]["content"])
++            self.assertIs(kw, converted[2])
++
++    def test_lifecycle(self):
++        for prefix in ([], background() + bg_done(), background() + background("sh_456") + bg_done("sh_456") + bg_done()):
++            self.assertEqual(check_idle(prefix + echoes(4)), 0)
++        self.assertEqual(check_idle(background() + background("sh_456") + bg_done("sh_456") + echoes(4)), 4)
++        self.assertEqual(check_idle(background() + echoes(4) + bg_done()), 0)
++        for mid in (
++            bg_done(),
++            [{"role": "user", "content": "new task"}],
++            [{"role": "assistant", "content": "Status"}],
++            step("c6", "read", {}, "ok"),
++            step("c7", "execute", {"code": "return await work()"}, "ok"),
++        ):
++            self.assertEqual(check_idle(background() + echoes(2) + mid + echoes(4)[4:]), 0)
++        self.assertEqual(check_idle(background() + [{"role": "user", "content": "status"}] + echoes(3)), 3)
++
++    def test_after_result(self):
++        for prefix in ([], bg_done(), background() + bg_done(), background() + echoes(4) + bg_done()):
++            for n in range(6):
++                m = prefix + endings(n)
++                req = {"messages": wire(m)}
++                before = deepcopy(req)
++                out, tools, _ = guard_opencode_chat(req, (m, TOOLS, {}), "auto")
++                self.assertEqual(before, req)
++                self.assertEqual(detect_idle_loop(req["messages"], m), (n, "ending") if n >= 3 else (0, None))
++                self.assertIs(tools, TOOLS if n <= 3 else None)
++                self.assertEqual(len(out) - len(m), int(n >= 3))
++                if n >= 3:
++                    self.assertIn("final answer", out[-1]["content"])
++                    self.assertNotIn("report its result automatically", out[-1]["content"])
++        m = background() + endings(3)
++        self.assertEqual(detect_idle_loop(wire(m), m), (3, "waiting"))
++
++    def test_completion_boundaries(self):
++        for mid in (bg_done(), [{"role": "user", "content": "Continue"}], step("r", "read", {}, "end")):
++            self.assertEqual(check_idle(endings(2) + mid + endings(4)[4:]), 0)
++            self.assertEqual(check_idle(endings(4) + mid), 0)
++        for value in ("complete the function", "end-to-end", "done.json", "the end", "done with one step"):
++            m = endings(2) + step("x", "execute", {"code": "return " + json.dumps(value)}, value)
++            self.assertEqual(check_idle(m), 0)
++        self.assertEqual(check_idle(echoes(1) + endings(2)), 0)
++        self.assertEqual(check_idle(echoes(2) + endings(3)), 4)
++        self.assertEqual(check_idle(endings(2) + step("x", "execute", {"code": 'return "END OF TURN."'}, "END OF TURN.")), 3)
++        self.assertEqual(check_idle(endings(2) + step("x", "execute", {"code": 'return "done"'}, "error")), 0)
++
++    def test_strict(self):
++        m = background() + echoes(3)
++        self.assertEqual(check_idle(m[:-1]), 0)
++        self.assertEqual(check_idle(m[2:]), 0)
++        for code in [
++            'work(); return "awaiting";',
++            'return "awaiting"; work()',
++            "return foo",
++            'return "awaiting"+""',
++            'return \n"awaiting"',
++            r'return "bad\q"',
++            123,
++        ]:
++            x = deepcopy(m)
++            x[-2]["tool_calls"][0]["function"]["arguments"]["code"] = code
++            self.assertEqual(check_idle(x), 0)
++        for index, key, value in [
++            (1, "content", "running"),
++            (1, "tool_call_id", "x"),
++            (-1, "content", "error"),
++            (-1, "content", None),
++            (-1, "tool_call_id", "mismatch"),
++            (-2, "tool_calls", []),
++        ]:
++            x = deepcopy(m)
++            x[index][key] = value
++            self.assertEqual(check_idle(x), 0)
++        x = deepcopy(m)
++        x[-2]["tool_calls"] *= 2
++        self.assertEqual(check_idle(x), 0)
++        self.assertEqual(check_idle(m[:4] + m[2:4] * 3), 0)
++        x = deepcopy(m)
++        x[0]["tool_calls"][0]["function"]["arguments"]["background"] = False
++        self.assertEqual(check_idle(x), 0)
++
++    def test_exempt(self):
++        m = background() + echoes(4)
++        for choice, extra in [
++            ("auto", {"strata_mcp": True}),
++            ("auto", {"response_format": {"type": "json_object"}}),
++            ("required", {}),
++            ("named", {}),
++            ("none", {}),
++        ]:
++            orig = m, TOOLS, {}
++            self.assertIs(guard_opencode_chat({"messages": wire(m), **extra}, orig, choice), orig)
++        for tools in (None, [{"name": "shell"}]):
++            orig = m, tools, {}
++            self.assertIs(guard_opencode_chat({"messages": wire(m)}, orig, "auto"), orig)
++
++    def test_isolation(self):
++        with ThreadPoolExecutor(4) as pool:
++            self.assertEqual(list(pool.map(check_idle, [background() + echoes(4), echoes(4)] * 15)), [4, 0] * 15)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/terminal/serve/tool_loop_guards.py b/terminal/serve/tool_loop_guards.py
+new file mode 100644
+index 000000000..a8e0b394f
+--- /dev/null
++++ b/terminal/serve/tool_loop_guards.py
+@@ -0,0 +1,335 @@
++"""Opt-in request-local agent loop guards for Strata serve.
++
++Both guards are off by default so the default serving path stays byte-identical:
++- ``shell_loop_feedback`` (config bool or ``STRATA_SHELL_LOOP_FEEDBACK=1``):
++  detects three consecutive copies of the same shell command or sequence of up
++  to 16 shell commands in the supplied conversation history and appends an
++  advisory user-role reminder to the prompt without mutating persistent history.
++- ``opencode_idle_guard`` (config bool or ``STRATA_OPENCODE_IDLE_GUARD=1``):
++  detects repeated OpenCode ``execute`` tool calls that only return a literal
++  JSON string (while a background shell job is pending, or repeating completion
++  markers such as ``done`` / ``complete`` / ``end-of-turn``). On the 3rd
++  consecutive call it appends a plain-text stop reminder; on the 4th+ call it
++  also withholds tools for that reply only.
++"""
++from collections import deque
++from dataclasses import dataclass
++import hashlib
++import json
++import os
++import re
++
++# ---------------------------------------------------------------------------
++# Opt-in config / environment parsing
++# ---------------------------------------------------------------------------
++
++_TRUTHY = frozenset(("1", "true", "yes", "on"))
++_FALSY = frozenset(("", "0", "false", "no", "off"))
++
++
++def _bool_setting(cfg: dict, key: str, env_name: str) -> bool:
++    val = cfg.get(key)
++    if val is None:
++        raw = os.environ.get(env_name)
++        if raw is None:
++            return False
++        low = raw.strip().lower()
++        if low in _TRUTHY:
++            return True
++        if low in _FALSY:
++            return False
++        raise SystemExit(f'[strata] env {env_name} must be 0/1 or true/false, not {raw!r}')
++    if not isinstance(val, bool):
++        raise SystemExit(f'[strata] config "{key}" must be true or false, not {val!r}')
++    return val
++
++
++def shell_loop_feedback_setting(cfg: dict) -> bool:
++    return _bool_setting(cfg, "shell_loop_feedback", "STRATA_SHELL_LOOP_FEEDBACK")
++
++
++def opencode_idle_guard_setting(cfg: dict) -> bool:
++    return _bool_setting(cfg, "opencode_idle_guard", "STRATA_OPENCODE_IDLE_GUARD")
++
++
++# ---------------------------------------------------------------------------
++# Shell command-cycle detector (advisory only, request-local)
++# ---------------------------------------------------------------------------
++
++# Numbered temporary files can vary between identical probes. Keep distinct
++# filenames distinct within one command, including repeated references.
++_TEMP = re.compile(r"(/tmp/[A-Za-z_-]+)([0-9]+)(?=\.[A-Za-z][A-Za-z0-9_]*\b)")
++
++SHELLS = frozenset((
++    "bash", "powershell", "pwsh", "shell", "shell_command",
++    "exec_command", "run_command", "terminal", "run_terminal_cmd",
++))
++
++
++def command_key(command: str) -> str:
++    names = {}
++
++    def rename(m):
++        return m[1] + "#" + str(names.setdefault(m[0], len(names)))
++
++    normalized = _TEMP.sub(rename, command.strip())
++    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
++
++
++@dataclass(frozen=True)
++class LoopNotice:
++    period: int
++    copies: int
++    level: int
++    normalized: bool
++
++    def message(self, commit_hint: bool = False) -> str:
++        pattern = (
++            "the same shell command"
++            if self.period == 1
++            else f"the same sequence of {self.period} shell commands"
++        )
++        variant = " (ignoring temporary file numbering)" if self.normalized else ""
++        action = (
++            "Stop repeating this sequence. Identify the last concrete failure, "
++            "then use a different diagnostic or make a different change. "
++            "Do not keep toggling between two edits or rerunning a hanging test. "
++            "If your changes already meet the requirements, finish."
++        )
++        if self.level > 1:
++            action = (
++                "You returned to the loop after a warning. Stop the failing experiment. "
++                "Review your current changes against the original requirements. "
++                "Use a new approach or finish with an honest account of unresolved issues."
++            )
++        suffix = " Commit your changes in /app before finishing." if commit_hint else ""
++        return (
++            f"Agent feedback: you issued {pattern} {self.copies} times in a row"
++            f"{variant}. {action}{suffix}"
++        )
++
++
++class LoopGuard:
++    """One instance per request replay. Advisory only. Observe calls in execution order."""
++
++    def __init__(self):
++        self.history = deque(maxlen=48)
++        self.previous = None
++        self.level = 0
++        self.since = 0
++
++    def observe(self, command):
++        if not command:
++            self.history.clear()
++            self.previous = None
++            return None
++        self.history.append((command_key(command), hashlib.sha256(command.encode()).digest()))
++        self.since += 1
++        keys = [k for k, _ in self.history]
++        for k in range(1, len(keys) // 3 + 1):
++            block = keys[-k:]
++            if keys[-3 * k:] != block * 3:
++                continue
++            # Same pattern can match at every offset. Warn at most once per
++            # cycle, then back off. A new command breaks the active warning.
++            if k > 1 and len(set(block)) == 1:
++                continue
++            signature = min(tuple(block[i:] + block[:i]) for i in range(k))
++            again = self.previous == signature
++            if again and self.since < max(k, min(8, 2 ** (self.level - 1))):
++                return None
++            self.level = min(4, self.level + 1) if again else 1
++            self.since = 0
++            self.previous = signature
++            copies = 3
++            while (copies + 1) * k <= len(keys) and keys[-(copies + 1) * k:] == block * (copies + 1):
++                copies += 1
++            raw = [x for _, x in self.history][-copies * k:]
++            return LoopNotice(k, copies, self.level, raw != raw[-k:] * copies)
++        self.previous = None
++        return None
++
++
++def shell_key(call):
++    fn = call.get("function") if isinstance(call, dict) else None
++    if not isinstance(fn, dict):
++        return None
++    name = fn.get("name")
++    args = fn.get("arguments")
++    if not isinstance(name, str) or not isinstance(args, dict):
++        return None
++    name = name.lower()
++    if name not in SHELLS:
++        return None
++    cmd = args.get("command") or args.get("cmd")
++    if not isinstance(cmd, str) or not cmd.strip():
++        return None
++    directory = args.get("workdir") or args.get("cwd") or args.get("working_directory") or ""
++    if not isinstance(directory, str):
++        return None
++    return name + "\0" + directory + "\0" + cmd.strip()
++
++
++def with_shell_loop_feedback(messages):
++    """Replay only supplied history. No shared session state or client mutations."""
++    guard = LoopGuard()
++    out = []
++    i = 0
++    latest = None
++    while i < len(messages):
++        m = messages[i]
++        out.append(m)
++        i += 1
++        calls = m.get("tool_calls") if m.get("role") == "assistant" else None
++        if not calls:
++            guard = LoopGuard()
++            continue
++        start = i
++        while i < len(messages) and messages[i].get("role") == "tool":
++            out.append(messages[i])
++            i += 1
++        if i - start != len(calls):
++            guard = LoopGuard()
++            continue
++        notice = None
++        for call in calls:
++            cmd = shell_key(call)
++            if not cmd:
++                guard = LoopGuard()
++                notice = None
++                continue
++            notice = guard.observe(cmd) or notice
++        if notice is not None:
++            # Existing benchmark/client feedback or a real user turn takes priority.
++            if i < len(messages) and messages[i].get("role") in ("user", "system", "developer"):
++                continue
++            out.append({"role": "user", "content": notice.message(False)})
++            if i == len(messages):
++                latest = notice
++    return (out if len(out) != len(messages) else messages), latest
++
++
++# ---------------------------------------------------------------------------
++# OpenCode background-shell & completion-echo idle guard (request-local)
++# ---------------------------------------------------------------------------
++
++_BG_START = re.compile(r"Command moved to the background \(shell ID: (sh_[A-Za-z0-9_-]+)\)\.\r?\nPID: \d+")
++_BG_DONE = re.compile(r'<background-result kind="shell" id="(sh_[A-Za-z0-9_-]+)"')
++_LITERAL_RETURN = re.compile(r'\s*return[ \t]*("(?:[^"\\\r\n]|\\.)*")[ \t]*;?\s*')
++IDLE_WARN_AT = 3
++
++# Explicit attempts to finish a turn are meaningful even if the job already
++# reported completion or the start of the job was compacted out of history.
++_END_MARKER = re.compile(
++    r"(?:done|complete[d]?|finished|stop|halt|end|end[ _-]+(?:of[ _-]+)?(?:turn|round|response|task|session))"
++    r"[.!]?",
++    re.IGNORECASE,
++)
++
++_END_ADVICE = (
++    "Agent feedback: Repeating completion messages and calling execute to return a string "
++    "keeps this turn running. End the turn now with a single short plain-text final answer "
++    "based on the results already available. Do not call any tool or emit a tool call. "
++    "Do not invent a pending job or claim unverified results."
++)
++
++_WAIT_ADVICE = (
++    "Agent feedback: Repeated execute calls that only return strings do not end your turn. "
++    "A background shell job will report its result automatically. "
++    "End this turn now with one brief plain-text status update. Do not call any tools, "
++    "poll, or claim the job succeeded before its result arrives."
++)
++
++
++def _is_literal_echo(args, result) -> bool:
++    if set(args) != {"code"}:
++        return False
++    code = args["code"]
++    if not isinstance(code, str) or len(code) > 1024:
++        return False
++    match = _LITERAL_RETURN.fullmatch(code)
++    if not match:
++        return False
++    try:
++        return json.loads(match[1]) == result
++    except ValueError:
++        return False
++
++
++def _matched_pair(raw, messages, i):
++    """Accept just one completed call per step, matched by its wire ID."""
++    if i < 1:
++        return None
++    prev, msg = messages[i - 1:i + 1]
++    calls = prev.get("tool_calls") or []
++    result = msg.get("content")
++    if (msg.get("role") != "tool" or prev.get("role") != "assistant"
++            or len(calls) != 1 or not isinstance(result, str)):
++        return None
++    cid = raw[i].get("tool_call_id")
++    raw_calls = raw[i - 1].get("tool_calls") or []
++    fn = calls[0]["function"]
++    args = fn.get("arguments")
++    if (not isinstance(cid, str) or not cid or len(raw_calls) != 1
++            or raw_calls[0].get("id") != cid or not isinstance(args, dict)):
++        return None
++    return fn["name"], args, result, cid
++
++
++def detect_idle_loop(raw, messages):
++    """Inspect the tail first. Only look for a pending shell after repeated echoes."""
++    if len(raw) != len(messages):
++        return 0, None
++    i = len(messages) - 1
++    ids = set()
++    ending = 0
++    while (pair := _matched_pair(raw, messages, i)):
++        name, args, result, cid = pair
++        if name != "execute" or not _is_literal_echo(args, result):
++            break
++        if cid in ids:
++            return 0, None
++        if ending == len(ids) and _END_MARKER.fullmatch(result.strip()):
++            ending += 1
++        ids.add(cid)
++        i -= 2
++    if len(ids) < IDLE_WARN_AT:
++        return 0, None
++    done = set()
++    for j in range(i, 0, -1):
++        msg = messages[j]
++        text = msg.get("content")
++        if not isinstance(text, str):
++            continue
++        if msg.get("role") == "user":
++            done.update(_BG_DONE.findall(text))
++        elif msg.get("role") == "tool" and text.startswith("Command moved to the background"):
++            pair = _matched_pair(raw, messages, j)
++            if pair and pair[0] == "shell" and pair[1].get("background") is True:
++                started = _BG_START.match(text)
++                if (started and started[1] not in done
++                        and "You will be notified automatically" in text):
++                    return len(ids), "waiting"
++    if ending >= IDLE_WARN_AT:
++        return ending, "ending"
++    return 0, None
++
++
++def idle_streak(raw, messages) -> int:
++    return detect_idle_loop(raw, messages)[0]
++
++
++def guard_opencode_chat(req, converted, choice):
++    """Only affect auto-choice Chat Completions. No changes to persistent history."""
++    messages, tools, kwargs = converted
++    if (choice != "auto" or req.get("strata_mcp") or req.get("response_format")
++            or not any(t.get("name") == "execute" for t in tools or [])):
++        return converted
++    streak, mode = detect_idle_loop(req["messages"], messages)
++    if streak < IDLE_WARN_AT:
++        return converted
++    cutoff = streak > IDLE_WARN_AT
++    advice = _END_ADVICE if mode == "ending" else _WAIT_ADVICE
++    advice += " Tools are disabled for this reply only." if cutoff else ""
++    print(f"[strata] opencode_idle_guard streak={streak} cutoff={cutoff} mode={mode}", flush=True)
++    return [*messages, {"role": "user", "content": advice}], None if cutoff else tools, kwargs
+-- 
+2.53.0
+

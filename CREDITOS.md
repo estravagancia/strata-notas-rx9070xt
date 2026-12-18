@@ -25,6 +25,12 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+  La era siguió rebaseando hasta **v0.2.33** (actualizado 18-12): el motor de producción
+  **`0.1.83.1`** es el tag v0.2.33 + nuestra serie publicada en
+  [patches/era-actual/series-engine-v0.2.33.patch](patches/era-actual/) (escritor asíncrono con
+  ajuste ADR-U10, IL-mmvq variante mmB, guards q4lite y stamp local). El **journal KV** de la
+  rama `local/journal-kv-0233` es trabajo nuestro de principio a fin (diseño, código y gates),
+  sin procedencia externa: sus parches van en `patches/era-actual/journal-kv/`.
 - **IL-mmvq en la ruta HIP** (los motores `0.1.57.91`, `0.1.62.90` y `0.1.62.91`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Nosotros portamos esas mejoras a nuestra base, abrimos las
@@ -35,6 +41,11 @@
   Nosotros solo lo aplicamos sobre una etiqueta concreta y lo medimos; el diff que publicamos
   en `patches/` lleva el autor original (kinoyu-ai) en el commit. No está enviado a Strata:
   quien puede enviarlo arriba es su autor, no nosotros.
+- **Guardas anti-bucle de agente (opt-in, en la rama desde el 15-12)**: la idea y el código
+  original son del fork público de **AlligatorDan** ([github.com/AlligatorDan/Strata-7900XTX](https://github.com/AlligatorDan/Strata-7900XTX),
+  rama `q4-turbo-gfx1100`); nosotros lo portamos a nuestra base y lo activamos por config.
+  Parche suelto: `patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`.
+  No está enviado a Strata.
 - **Wheels GPU (ROCm/TheRock)**: la release empaqueta `7.10.0a20251120` (`gfx120X-all`);
   producción corre sobre un **runtime ROCm propio 10.3.0a20261030 con hipBLASLt 1.5.0**
   (wheels `nightly.repo.amd.com`, instalados aparte y apuntados con `lib_dirs`, sin

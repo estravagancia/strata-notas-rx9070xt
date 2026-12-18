@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.31)
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.33)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -68,6 +68,12 @@ sondas propias apuntaban a velocidades inhábiles. Y su cuantización más peque
 agente). Producción otra vez en IQ3_S el 9-12. El motivo del cambio de vuelta no quedó
 escrito en el cuaderno, así que no lo atribuimos.
 
+Posdata (17-12), para que el descarte no se lea como veredicto eterno: Qwen4 volvió como
+**familia alternativa** por otra vía —motor principal con geometría q4_lite y cuantización
+UD-Q8_K_XL, contexto >64k verificado en vivo—, conviviendo con IQ3_S sin sustituirlo. Lo que
+sigue sin entrar es la vía que probamos en diciembre. Ver A12 en
+[LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
+
 ## `STRATA_DISK_CACHE_ASYNC` → sin beneficio medible (aun así se queda)
 
 El A/B del 14-12 sobre el mismo motor (única variable: el flag) no mostró ganancia en el turno
@@ -76,14 +82,30 @@ conversación ante cortes —que esa misma noche demostró su valor en un incide
 honesto con esto importa: no todos los knobs que se quedan han ganado una medida de
 velocidad. [Serie](benches/0.1.65-0.1.80/2026-12-14-diskcache-async-iq3-s/).
 
+Segunda vuelta el 16-12 con la suite larga y brazo de visión: otra vez plano, y la métrica
+objetiva —generaciones lentas— dio **cero en ambas caras**. El cierre definitivo llegó con uso
+real: 1244 generaciones en un brazo sin el flag y cero lentas bajo presión de RAM. La
+hipótesis «el flag async causa el escalón de velocidad» quedó descartada; la investigación
+empezó por una sospecha y terminó con datos. [Serie](benches/0.1.81-0.1.83/2026-12-16-diskasync-long-vision-iq3-s/).
+
+## Perfil de expertos «aprendido» vs uniforme — Qwen4 XLQ8 (17-12) → sin ganancia neta
+
+El motor puede aprender un perfil de enrutado de expertos durante el uso real y cargarlo en el
+arranque siguiente. Medido con A/B: gana +8,0 % en decodificación de 4K (coherente entre runs)
+pero pierde −3,8 % en 16K; chat plano y agente contradictorio entre runs. No se adopta: los
+configs siguen con el perfil uniforme estático. [Serie](benches/0.1.81-0.1.83/2026-12-17-profile-learned-qwen4/).
+
 ## El fallo #879 (valores «no número» en contextos largos) → sigue sin arreglo de fuera
 
 Seis episodios bajo `0.1.69` fueron el disparador que reabrió la fase de rebases; tras la
-búsqueda en el código de las versiones siguientes, **no hay fix del NaN** en el tren v0.2.32
-(al menos no lo encontramos buscando `879` y `non-finite` en sus commits). Lo que sí funciona
+búsqueda en el código de las versiones siguientes, **no hay fix del NaN** hasta v0.2.34
+incluida (buscado `879`, `non-finite` y `NaN` en los commits de cada rango). Lo que sí funciona
 es el diseño alrededor: el motor tira el estado, se reinicia, y la conversación vuelve desde
-disco en segundos. Todos los episodios conocidos están por encima de 52.000 tokens de
-contexto: el factor de riesgo observado sigue siendo el contexto largo.
+disco en segundos —el incidente del 14-12 a 71.577 tokens bajo `0.1.80.1` se recuperó así, con
+un solo reintento visible para el usuario—. Todos los episodios conocidos están por encima de
+52.000 tokens de contexto: el factor de riesgo observado sigue siendo el contexto largo. Y la
+comunidad reportó el 15-12 episodios intermitentes del mismo tipo en otra tarjeta gfx12 con
+prefills frescos de 32K — refuerza el monitor pasivo, no hay acción posible nuestra.
 
 ---
 

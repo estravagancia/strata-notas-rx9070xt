@@ -1,0 +1,29 @@
+# Evidencia en producción pasiva — brazo journal (18-12), extraída del log del brazo con greps
+# Mandos de re-auditoría: los greps que se citan sobre el log indicado al final.
+
+## Restauración de la conversación tras reinicio (por segmentos, sin re-prefill)
+conversation cache: restored 79827 tokens (live) in 79.8 ms; parked=2 bytes=2644570320
+disk cache: restored 114693 tokens in 775.4 ms
+conversation cache: restored 114693 tokens (live) in 775.5 ms; parked=0 bytes=0
+
+## Estado del índice tras el write completo (entrada única de ~2,1 GB)
+persistent disk cache: indexed 1 entries, 2105563380 bytes; payloads validated on reuse
+
+## Deltas journal representativos (append sobre base de ~2 GB; la jornada acumuló 167)
+async disk cache: queued delta of 998 tokens past 96132 in 22.3 ms
+async disk cache: queued delta of 1560 tokens past 96132 in 23.2 ms
+async disk cache: queued delta of 2550 tokens past 96132 in 23.0 ms
+async disk cache: queued delta of 3324 tokens past 96132 in 24.0 ms
+async disk cache: queued delta of 4452 tokens past 96132 in 26.1 ms
+async disk cache: queued delta of 5921 tokens past 96132 in 27.5 ms
+
+## Rechazo fail-closed -> write completo (la cadena se compacta)
+async disk cache: failed 99456 tokens; journal base entry cannot be extended
+async disk cache: failed 100584 tokens; journal base entry cannot be extended
+
+## Turnos con sesión viva >105k tokens (prefijo KV intacto: 13-56 tokens releídos por turno)
+prompt 105280 tokens = 105224 reused + 56 read in 515 ms (108.7 tok/s), 244 generated in 3839 ms (63.6 tok/s), drafts accepted 123 of 216, 6 checkpoints
+prompt 105536 tokens = 105523 reused + 13 read in 337 ms (38.6 tok/s), 171 generated in 2717 ms (62.9 tok/s), drafts accepted 74 of 115, 6 checkpoints
+prompt 105729 tokens = 105706 reused + 23 read in 399 ms (57.6 tok/s), 195 generated in 2455 ms (79.4 tok/s), drafts accepted 140 of 172, 6 checkpoints
+
+# Log de origen: strata-iq3_s-journal-test.log (brazo journal en el puerto de producción, 18-12)

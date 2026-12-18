@@ -1,0 +1,308 @@
+From 389f62dda12ffa699c72235788306b465347b757 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 00:32:47 +0000
+Subject: [PATCH 3/6] [Engine] journal-kv F1: session file v2 con row_base por
+ capa KV
+
+- v2 escribe un i64 row_base extra por cabecera KV solo si alguna capa arranca
+  despues de la fila 0; una imagen completa sigue siendo byte a byte v1 (el
+  golden v1 del test queda intacto) y legible por motores viejos
+- el reader acepta v1 y v2, rechaza lo demas con el gate de version (no solo
+  el de checksum), valida row_base >= 0 y sin overflow
+- ConversationKv y SessionKvSource ganan row_base = 0 por defecto
+- tests: round-trip v2 (imagen y fuentes en streaming), v1 lee con row_base 0,
+  versiones 0/3/99 rechazadas, row_base negativo rechazado al escribir; el test
+  upstream de version desconocida pasa de 2 a 99 porque 2 es ahora formato vivo
+
+Gates: ctest cpu-check completo 230/230 (3 skipped ambientales); golden v1 sin
+cambios de bytes
+---
+ .../strata/core/conversation_cache.hpp        |  3 +
+ .../include/strata/core/conversation_file.hpp |  5 +-
+ engine/src/core/conversation_file.cpp         | 55 +++++++++++++-----
+ engine/src/core/conversation_file_test.cpp    | 56 ++++++++++++++++++-
+ 4 files changed, 102 insertions(+), 17 deletions(-)
+
+diff --git a/engine/include/strata/core/conversation_cache.hpp b/engine/include/strata/core/conversation_cache.hpp
+index 7b448c8ba..2a25fc2ce 100644
+--- a/engine/include/strata/core/conversation_cache.hpp
++++ b/engine/include/strata/core/conversation_cache.hpp
+@@ -84,6 +84,9 @@ struct ConversationCheckpoint {
+ struct ConversationKv {
+     int format = 0;
+     int64_t cells = 0, heads = 0, head_dim = 0, page_size = 0, pooled_rows = 0, idx_dim = 0;
++    // journal-kv (session file v2): logical rows this layer's payload starts at.  0 for a complete image (v1 files
++    // carry no row_base and read as 0); a delta segment carries only [row_base, row_base + cells).
++    int64_t row_base = 0;
+     ConversationBuffer k, v, k_scale, v_scale, pooled;
+     // STRATA_PARK_VRAM_MIB: the tag this layer's parts were recorded under in the park's VRAM slot (0: none).  Set by
+     // conversation_kv_save; a restore that finds the slot copies from it instead of from the buffers above.
+diff --git a/engine/include/strata/core/conversation_file.hpp b/engine/include/strata/core/conversation_file.hpp
+index ba2d96afc..97c7c2027 100644
+--- a/engine/include/strata/core/conversation_file.hpp
++++ b/engine/include/strata/core/conversation_file.hpp
+@@ -1,7 +1,8 @@
+ // On-disk persistence of a conversation's state (SavedConversation): one file holding the running state, the
+ // checkpoints the caller passes (the engine passes only the deepest one), every QSA layer's authoritative K/V and
+ // the draft layer's K/V.  Pure host code: no CUDA.  Format v1 and the fail-closed read order are in
+-// docs/DETAILS.md (Session files).
++// docs/DETAILS.md (Session files).  journal-kv adds format v2: one extra i64 `row_base` per K/V layer header,
++// written only when some layer starts past row 0 (a complete image stays byte-identical to v1); reads accept both.
+ //
+ // Format v1 is little-endian, with fixed-width integers and IEEE-754 floats; a big-endian build is refused at
+ // compile time.  The hashes detect accidental corruption; they do not authenticate a file: restore trusted files only.
+@@ -180,6 +181,8 @@ bool session_file_write(const std::string& path, const SavedConversation& image,
+ struct SessionKvSource {
+     int format = 0;
+     int64_t cells = 0, heads = 0, head_dim = 0, page_size = 0, pooled_rows = 0, idx_dim = 0;
++    // journal-kv: rows before this source's payload (session file v2 only, written when any layer has row_base != 0)
++    int64_t row_base = 0;
+     std::array<size_t, 5> sizes{};
+     std::function<bool(size_t part, size_t offset, void* dst, size_t n)> read;
+     std::function<std::string()> error;
+diff --git a/engine/src/core/conversation_file.cpp b/engine/src/core/conversation_file.cpp
+index 52b4a886d..9837c8b49 100644
+--- a/engine/src/core/conversation_file.cpp
++++ b/engine/src/core/conversation_file.cpp
+@@ -46,6 +46,9 @@ namespace {
+ constexpr char kMagic[8] = {'S', 'T', 'R', 'S', 'E', 'S', 'S', '\x01'};
+ constexpr char kEnd[8] = {'S', 'T', 'R', 'S', 'E', 'N', 'D', '\x01'};
+ constexpr uint32_t kVersion = 1;
++// journal-kv: v2 adds one i64 `row_base` to every K/V layer header, and a file carries it only when some layer has
++// row_base != 0 (a complete image stays byte-identical to v1).  Reads accept both versions.
++constexpr uint32_t kVersionJournal = 2;
+ constexpr size_t kHeader = 64, kTrailer = 16;
+ 
+ // Progress for a transfer: one report after every block that was handed to (or read from) the OS, whatever its size
+@@ -674,9 +677,10 @@ struct Out {
+     std::string read_error;
+ };
+ 
+-void put_kv_header(Out& o, int format, int64_t cells, int64_t heads, int64_t head_dim, int64_t page_size,
+-                   int64_t pooled_rows, int64_t idx_dim) {
++void put_kv_header(Out& o, uint32_t version, int format, int64_t cells, int64_t heads, int64_t head_dim,
++                   int64_t page_size, int64_t pooled_rows, int64_t idx_dim, int64_t row_base) {
+     for (int64_t v : {int64_t(format), cells, heads, head_dim, page_size, pooled_rows, idx_dim}) o.i64(v);
++    if (version >= kVersionJournal) o.i64(row_base);   // v1 files carry no row_base: readers take 0
+ }
+ 
+ void put_checkpoint(Out& o, const ConversationCheckpoint& c) {
+@@ -687,7 +691,8 @@ void put_checkpoint(Out& o, const ConversationCheckpoint& c) {
+     o.u64(c.used);
+ }
+ 
+-void put_payload(Out& o, const SavedConversation& s, const std::vector<SessionKvSource>* sources = nullptr) {
++void put_payload(Out& o, const SavedConversation& s, const std::vector<SessionKvSource>* sources = nullptr,
++                 uint32_t version = kVersion) {
+     for (int64_t g : s.geometry) o.i64(g);
+     o.i64(s.layer_lo); o.i64(s.layer_hi); o.u64(s.cvec ? 1 : 0);
+     put_checkpoint(o, s.live);
+@@ -699,7 +704,8 @@ void put_payload(Out& o, const SavedConversation& s, const std::vector<SessionKv
+     if (sources) {
+         o.u64(sources->size());
+         for (const auto& k : *sources) {
+-            put_kv_header(o, k.format, k.cells, k.heads, k.head_dim, k.page_size, k.pooled_rows, k.idx_dim);
++            put_kv_header(o, version, k.format, k.cells, k.heads, k.head_dim, k.page_size, k.pooled_rows, k.idx_dim,
++                          k.row_base);
+             for (size_t part = 0; part < 5; ++part) o.source(k, part);
+         }
+ #ifdef STRATA_WITH_LOOP
+@@ -709,7 +715,8 @@ void put_payload(Out& o, const SavedConversation& s, const std::vector<SessionKv
+     }
+     o.u64(s.kv.size());
+     for (const auto& k : s.kv) {
+-        put_kv_header(o, k.format, k.cells, k.heads, k.head_dim, k.page_size, k.pooled_rows, k.idx_dim);
++        put_kv_header(o, version, k.format, k.cells, k.heads, k.head_dim, k.page_size, k.pooled_rows, k.idx_dim,
++                      k.row_base);
+         o.buffer(k.k); o.buffer(k.v); o.buffer(k.k_scale); o.buffer(k.v_scale); o.buffer(k.pooled);
+     }
+ #ifdef STRATA_WITH_LOOP
+@@ -725,6 +732,7 @@ struct In {
+     std::string& error;
+     const SessionReadLimits& limits;
+     SessionError kind = SessionError::invalid;
++    uint32_t version = kVersion;   // the file's header version, set by the reader before parsing
+     size_t kv_layer = 0;
+     std::shared_ptr<RawFile> backing;
+     uint64_t payload_size = 0;
+@@ -815,7 +823,8 @@ bool get_payload(In& in, SavedConversation& s) {
+     if (!in.count(n, 72, in.limits.max_checkpoints)) return false;
+     s.checkpoints.resize((size_t) n);
+     for (auto& c : s.checkpoints) if (!get_checkpoint(in, c)) return false;
+-    if (!in.count(n, 96, in.limits.max_kv_layers)) return false;
++    // a K/V layer is at least 7 + 5 = 96 bytes (v1), 8 + 5 = 104 in v2
++    if (!in.count(n, in.version >= kVersionJournal ? 104 : 96, in.limits.max_kv_layers)) return false;
+     s.kv.resize((size_t) n);
+     for (auto& k : s.kv) {
+         in.kv_layer = (size_t) (&k - s.kv.data());
+@@ -824,6 +833,11 @@ bool get_payload(In& in, SavedConversation& s) {
+             !in.i64(k.page_size) || !in.i64(k.pooled_rows) || !in.i64(k.idx_dim)) return false;
+         if (format < INT32_MIN || format > INT32_MAX) return in.fail("invalid K/V format");
+         k.format = (int) format;
++        if (in.version >= kVersionJournal) {   // v1 files carry no row_base: it stays 0
++            if (!in.i64(k.row_base)) return false;
++            if (k.row_base < 0) return in.fail("negative K/V row_base");
++            if (k.cells > 0 && k.row_base > INT64_MAX - k.cells) return in.fail("K/V row_base + cells overflows");
++        }
+         if (!in.buffer(k.k, 0) || !in.buffer(k.v, 1) || !in.buffer(k.k_scale, 2) || !in.buffer(k.v_scale, 3) ||
+             !in.buffer(k.pooled, 4)) return false;
+     }
+@@ -845,12 +859,12 @@ bool has_stage_parts(const SavedConversation& s) {
+     return false;
+ }
+ 
+-// header v1, little-endian: magic[8] version:u32 header_size:u32 model:u64 config:u64 payload:u64 reserved:u64[2]
++// header v1/v2, little-endian: magic[8] version:u32 header_size:u32 model:u64 config:u64 payload:u64 reserved:u64[2]
+ // header_hash:u64 (session_hash64 of bytes 0..55, seed 0)
+-void header_bytes(uint8_t* h, const SessionFileIdentity& id, uint64_t payload) {
++void header_bytes(uint8_t* h, const SessionFileIdentity& id, uint64_t payload, uint32_t file_version) {
+     std::memset(h, 0, kHeader);
+     std::memcpy(h, kMagic, 8);
+-    const uint32_t version = kVersion, size = kHeader;
++    const uint32_t version = file_version, size = kHeader;
+     std::memcpy(h + 8, &version, 4);
+     std::memcpy(h + 12, &size, 4);
+     std::memcpy(h + 16, &id.model, 8);
+@@ -1132,8 +1146,19 @@ bool write_impl(const std::string& path, const SavedConversation& image, const s
+     st.error = SessionError::invalid;   // refusals before any disk access
+     if (has_stage_parts(image)) { error = "session file: layer-split state cannot be saved"; return false; }
+     if (sources && !image.kv.empty()) { error = "session file: K/V given both in the image and as sources"; return false; }
++    // journal-kv: a file is v2 only when some layer starts past row 0; a complete image stays byte-identical to v1
++    uint32_t version = kVersion;
++    for (const auto& k : image.kv)
++        if (k.row_base < 0) { error = "session file: negative K/V row_base"; return false; }
++    if (sources)
++        for (const auto& k : *sources)
++            if (k.row_base < 0) { error = "session file: negative K/V row_base"; return false; }
++    for (const auto& k : image.kv) if (k.row_base != 0) version = kVersionJournal;
++    if (version == kVersion && sources)
++        for (const auto& k : *sources)
++            if (k.row_base != 0) version = kVersionJournal;
+     Out sizing;
+-    put_payload(sizing, image, sources);
++    put_payload(sizing, image, sources, version);
+     if (sizing.overflow || sizing.n > UINT64_MAX - kHeader - kTrailer ||
+         sizing.n + kHeader + kTrailer > (uint64_t) std::numeric_limits<size_t>::max()) {
+         error = "session file: the state is too large for this build";
+@@ -1170,13 +1195,13 @@ bool write_impl(const std::string& path, const SavedConversation& image, const s
+     f.write_fault = injected(fault, "write");
+     f.flush_fault = injected(fault, "file_flush");
+     uint8_t h[kHeader];
+-    header_bytes(h, id, payload);
++    header_bytes(h, id, payload, version);
+     bool ok = f.write(h, kHeader);
+     SessionHasher hash(0);
+     Out out;
+     out.f = &f;
+     out.hash = &hash;
+-    if (ok) put_payload(out, image, sources);
++    if (ok) put_payload(out, image, sources, version);
+     ok = ok && out.ok && out.n == payload;
+     if (ok) {
+         const uint64_t ph = hash.digest();
+@@ -1306,7 +1331,9 @@ bool read_impl(const std::string& path, const SessionFileIdentity& id, SavedConv
+     std::memcpy(&r0, h + 40, 8); std::memcpy(&r1, h + 48, 8); std::memcpy(&hh, h + 56, 8);
+     if (std::memcmp(h, kMagic, 8) != 0) { error = "session file: not a Strata session file (magic)"; return false; }
+     if (hh != session_hash64(h, 56, 0)) { error = "session file: header checksum mismatch"; return false; }
+-    if (version != kVersion) { error = "session file: unsupported version " + std::to_string(version); return false; }
++    if (version < kVersion || version > kVersionJournal) {
++        error = "session file: unsupported version " + std::to_string(version); return false;
++    }
+     if (hsize != kHeader || r0 || r1) { error = "session file: invalid header fields"; return false; }
+     if (model != id.model) { error = "session file: saved with another model (model fingerprint differs)"; return false; }
+     if (config != id.config) { error = "session file: saved with another engine configuration (config fingerprint differs)"; return false; }
+@@ -1325,7 +1352,7 @@ bool read_impl(const std::string& path, const SessionFileIdentity& id, SavedConv
+     }
+     SavedConversation parsed;
+     In in{&f, SessionHasher(0), payload, error, limits};
+-    in.backing = backing; in.payload_size = payload;
++    in.backing = backing; in.payload_size = payload; in.version = version;
+     if (!get_payload(in, parsed)) { st.error = in.kind; return false; }
+     if (in.left) { error = "session file: payload has " + std::to_string(in.left) + " unparsed bytes"; return false; }
+     uint8_t t[kTrailer];
+diff --git a/engine/src/core/conversation_file_test.cpp b/engine/src/core/conversation_file_test.cpp
+index dee713dc2..111721b2e 100644
+--- a/engine/src/core/conversation_file_test.cpp
++++ b/engine/src/core/conversation_file_test.cpp
+@@ -112,6 +112,7 @@ bool same(const SavedConversation& a, const SavedConversation& b) {
+         const auto& x = a.kv[i]; const auto& y = b.kv[i];
+         if (x.format != y.format || x.cells != y.cells || x.heads != y.heads || x.head_dim != y.head_dim ||
+             x.page_size != y.page_size || x.pooled_rows != y.pooled_rows || x.idx_dim != y.idx_dim ||
++            x.row_base != y.row_base ||
+             !(x.k == y.k) || !(x.v == y.v) || !(x.k_scale == y.k_scale) || !(x.v_scale == y.v_scale) ||
+             !(x.pooled == y.pooled)) return false;
+     }
+@@ -225,6 +226,56 @@ int main() {
+         if (golden) std::printf("golden size %zu hash %016llx\n", g.size(), (unsigned long long)h);
+         check(g.size() == kGoldenSize && h == kGoldenHash, "golden: the fixed sample's file bytes are unchanged");
+     }
++    // journal-kv: format v2 adds one row_base per K/V layer; a file is v2 only when some layer has one, so the
++    // golden v1 bytes above stay frozen.  Reads accept both versions and refuse anything else.
++    {
++        auto delta = original;
++        delta.kv[1].row_base = 64;
++        const fs::path p = dir / "journal.bin";
++        size_t wn = 0, r = 0;
++        check(session_file_write(p.string(), delta, id, wn, error) && wn == written + 3 * 8,
++              "v2 write: one extra i64 per K/V layer");
++        const std::vector<char> d = slurp(p);
++        auto u32 = [&](size_t o) { uint32_t v = 0; for (int i = 3; i >= 0; --i) v = v << 8 | uint8_t(d[o + i]); return v; };
++        check(u32(8) == 2, "v2: the header version is 2 when a layer carries row_base");
++        SavedConversation back;
++        check(session_file_read(p.string(), id, back, r, error) && same(delta, back), "v2 round trip keeps row_base");
++        check(back.kv[1].row_base == 64 && back.kv[0].row_base == 0, "v2: per-layer row_base survives the round trip");
++        // a v1 file still reads, with row_base 0 everywhere
++        check(session_file_read(good.string(), id, back, r, error) && same(original, back),
++              "v1 still reads after the v2 reader");
++        for (const auto& k : back.kv) check(k.row_base == 0, "v1 read: row_base is 0");
++        // versions outside {1, 2} are refused with the header hash recomputed (the payload untouched): the version
++        // gate itself answers, not the checksum gate
++        for (uint32_t v : {uint32_t(0), uint32_t(3)}) {
++            auto e = d;
++            for (int i = 0; i < 4; ++i) e[8 + i] = char((v >> (8 * i)) & 0xff);
++            const uint64_t hh = session_hash64(e.data(), 56, 0);
++            for (int i = 0; i < 8; ++i) e[56 + i] = char((hh >> (8 * i)) & 0xff);
++            const fs::path q = dir / "version.bin"; spit(q, e);
++            check(rejects(q, id, "unsupported version"), "header version outside v1/v2 refused");
++        }
++        // negative row_base: the writer refuses before any disk access
++        auto bad = original;
++        bad.kv[0].row_base = -1;
++        size_t nb = 0;
++        check(!session_file_write((dir / "neg.bin").string(), bad, id, nb, error) &&
++              error.find("row_base") != std::string::npos, "negative row_base refused at write");
++        // streamed sources carry row_base too
++        auto meta = original; meta.kv.clear();
++        SessionKvSource src;
++        src.format = 3; src.cells = 8; src.heads = 1; src.head_dim = 64; src.page_size = 4; src.row_base = 100;
++        src.sizes[0] = 4096;
++        src.read = [](size_t, size_t, void* dst, size_t n) { std::memset(dst, 0x3c, n); return true; };
++        const fs::path sp = dir / "journal-src.bin";
++        check(session_file_write(sp.string(), meta, std::vector<SessionKvSource>{src}, id, wn, error),
++              "v2 streamed source write");
++        SavedConversation sb;
++        check(session_file_read(sp.string(), id, sb, r, error) && sb.kv.size() == 1 && sb.kv[0].row_base == 100,
++              "v2 streamed read keeps row_base");
++        fs::remove(p); fs::remove(sp);
++        check(no_temp(dir), "no temporary left behind by the v2 tests");
++    }
+     check(written == fs::file_size(good), "write reports the file size");
+     check(no_temp(dir), "no temporary left behind");
+     {
+@@ -285,10 +336,11 @@ int main() {
+     // other model or other configuration
+     check(rejects(good, {id.model ^ 1, id.config}, "model"), "different model fingerprint rejected");
+     check(rejects(good, {id.model, id.config ^ 1}, "config"), "different configuration rejected");
+-    // wrong version: header field patched and header hash recomputed so only the version differs
++    // wrong version: header field patched and header hash recomputed so only the version differs.  It uses 99, not
++    // 2: journal-kv made 2 the supported v2 format (its own rejections are tested above).
+     {
+         auto d = image;
+-        uint32_t v = 2; std::memcpy(d.data() + 8, &v, 4);
++        uint32_t v = 99; std::memcpy(d.data() + 8, &v, 4);
+         const uint64_t h = session_hash64(d.data(), 56, 0); std::memcpy(d.data() + 56, &h, 8);
+         const fs::path p = dir / "ver.bin"; spit(p, d);
+         check(rejects(p, id, "version"), "unknown version rejected");
+-- 
+2.53.0
+

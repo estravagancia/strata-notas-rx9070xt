@@ -1,0 +1,62 @@
+Using the Strata server already running at http://127.0.0.1:8099.
+Running the suite (about 3-10 minutes) ...
+warming up (not measured) ...
+  calibrated: about 1.08 tokens per word
+chat: 3 short questions x 3 runs, up to 100 new tokens
+  run 1 q1: decode 125.4 tok/s, first token 0.873 s, 100 tokens
+  run 1 q2: decode 87.4 tok/s, first token 0.784 s, 100 tokens
+  run 1 q3: decode 88.7 tok/s, first token 1.034 s, 100 tokens
+  run 2 q1: decode 111.3 tok/s, first token 1.056 s, 100 tokens
+  run 2 q2: decode 87.1 tok/s, first token 0.848 s, 100 tokens
+  run 2 q3: decode 88.7 tok/s, first token 0.895 s, 100 tokens
+  run 3 q1: decode 121.7 tok/s, first token 0.887 s, 100 tokens
+  run 3 q2: decode 88.7 tok/s, first token 0.787 s, 100 tokens
+  run 3 q3: decode 89.4 tok/s, first token 0.788 s, 100 tokens
+4K prompt: 3 fresh prompts of about 4096 tokens, 24 new tokens
+  run 1: 4020 tokens, prompt 3427.7 tok/s (0 reused), first token 1.195 s
+  run 2: 4020 tokens, prompt 3155.9 tok/s (0 reused), first token 1.294 s
+  run 3: 4020 tokens, prompt 3209.3 tok/s (0 reused), first token 1.271 s
+16K prompt: 3 fresh prompts of about 16384 tokens, 24 new tokens
+  run 1: 16058 tokens, prompt 4552.5 tok/s (0 reused), first token 3.551 s
+  run 2: 16058 tokens, prompt 4992.8 tok/s (0 reused), first token 3.239 s
+  run 3: 16058 tokens, prompt 4963.4 tok/s (0 reused), first token 3.259 s
+agent: a session of 6 turns with four tools, x 3 runs
+  run 1 turn 0: prompt 546, reused 0, read 546, first token 0.838 s
+  run 1 turn 1: prompt 5686, reused 557, read 5129, first token 1.437 s
+  run 1 turn 2: prompt 7211, reused 5741, read 1470, first token 0.738 s
+  run 1 turn 3: prompt 10504, reused 7273, read 3231, first token 0.79 s
+  run 1 turn 4: prompt 12630, reused 10562, read 2068, first token 0.773 s
+  run 1 turn 5: prompt 15598, reused 12672, read 2926, first token 0.787 s
+  run 2 turn 0: prompt 546, reused 0, read 546, first token 1.431 s
+  run 2 turn 1: prompt 5686, reused 557, read 5129, first token 1.428 s
+  run 2 turn 2: prompt 7209, reused 5739, read 1470, first token 0.735 s
+  run 2 turn 3: prompt 10499, reused 7268, read 3231, first token 0.789 s
+  run 2 turn 4: prompt 12621, reused 10553, read 2068, first token 0.764 s
+  run 2 turn 5: prompt 15592, reused 12666, read 2926, first token 0.783 s
+  run 3 turn 0: prompt 546, reused 0, read 546, first token 1.026 s
+  run 3 turn 1: prompt 5688, reused 559, read 5129, first token 1.428 s
+  run 3 turn 2: prompt 7211, reused 5741, read 1470, first token 0.737 s
+  run 3 turn 3: prompt 10500, reused 7269, read 3231, first token 0.79 s
+  run 3 turn 4: prompt 12619, reused 10551, read 2068, first token 0.82 s
+  run 3 turn 5: prompt 15588, reused 12662, read 2926, first token 0.8 s
+32K prompt: 3 fresh prompts of about 32768 tokens, 24 new tokens
+  run 1: 32049 tokens, prompt 4369.5 tok/s (0 reused), first token 7.366 s
+  run 2: 32049 tokens, prompt 4010.1 tok/s (0 reused), first token 8.022 s
+  run 3: 32049 tokens, prompt 4461.1 tok/s (0 reused), first token 7.214 s
+
+Results (median, range over the runs):
+  chat decode tok/s                     88.70   (87.10 - 125.40, n=9)
+  chat first token (s)                   0.87   (0.78 - 1.06, n=9)
+  4K prompt tok/s                     3209.30   (3155.90 - 3427.70, n=3)
+  4K first token (s)                     1.27   (1.20 - 1.29, n=3)
+  16K prompt tok/s                    4963.40   (4552.50 - 4992.80, n=3)
+  16K first token (s)                    3.26   (3.24 - 3.55, n=3)
+  32K prompt tok/s                    4369.50   (4010.10 - 4461.10, n=3)
+  32K first token (s)                    7.37   (7.21 - 8.02, n=3)
+  agent cache hit %                     71.28   (71.28 - 71.29, n=3)
+  agent re-read tokens/session           5.00   (5.00 - 5.00, n=3)
+  agent turn first token (s)             0.79   (0.73 - 1.44, n=15)
+  agent decode tok/s                   101.00   (88.90 - 116.10, n=15)
+
+Report: bench/runs/2026-12-17-2233-draft-df2/run2/2026-12-17-community-unknown-qwen4-35b-a3b-ud-q8-k-xl/README.md
+Share it: open a pull request that adds the folder bench/runs/2026-12-17-2233-draft-df2/run2/2026-12-17-community-unknown-qwen4-35b-a3b-ud-q8-k-xl (see docs/COMMUNITY_BENCHMARKS.md), or paste README.md into a GitHub issue. Home folders, user and host names and IP addresses are already replaced; read it once before you share it.

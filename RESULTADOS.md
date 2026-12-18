@@ -50,7 +50,7 @@ solo comparables las ejecuciones de la misma suite y el mismo chunk de prompt.
   Dentro de una misma serie el flag es idéntico en todos los brazos y los A/B valen;
   entre series es un factor más de diferencia junto a la cuantización.
 
-# ERA ACTUAL — motores 0.1.62.9x … 0.1.80.1 (bases v0.2.16 → v0.2.31)
+# ERA ACTUAL — motores 0.1.62.9x … 0.1.83.1 (bases v0.2.16 → v0.2.33)
 
 ## Serie 19-11 (IQ3_S e IQ3_XXS, contexto 94.000, sin visión): control de la era y comparación de compiladores
 
@@ -193,6 +193,50 @@ trajo es mantenimiento: fixes de upstream que nos ahorraron parches (la caché d
 nativa de v0.2.27 sustituyó a nuestro porte CacheKV), y controles duros (paridad, suites de
 pruebas, A/B sin regresión) en cada salto. La tabla de qué se promocionó y por qué está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
+## Series 15-12 → 18-12 (bases v0.2.32/v0.2.33, motores `0.1.81.1` y `0.1.83.1`)
+
+Cuatro ejecuciones nuevas; todas comparables solo entre sí (otra base y otro protocolo de
+brazo que la serie anterior). Mismo método: run1 warm-up, run2 válida, auditor publicado.
+
+### A/B largo del escritor asíncrono con visión (`0.1.81.1`, 16-12): sin poder discriminatorio
+
+Suite larga `--long` y brazo de visión (más superficie que el A/B del 14-12): chat run2
+82,37 tok/s off / 81,32 on; las Δ de decodificación van en sentido contrario entre runs
+(4K +5,0 % en run2, −1,5 % en run1). La métrica objetivo —generaciones lentas (decodificación
+≥50 tokens y <55 tok/s)—: **cero en ambas caras** (mínimos 62,7 y 61,7 tok/s). Cerró la
+investigación del «escalón»: el flag no era el factor. [Serie](benches/0.1.81-0.1.83/2026-12-16-diskasync-long-vision-iq3-s/).
+
+### Perfil de expertos aprendido vs uniforme — Qwen4 XLQ8 (17-12): sin ganancia neta
+
+El perfil que el motor aprende durante el uso real gana un +8,0 % en decodificación de 4K
+(coherente entre runs) pero pierde −3,8 % en 16K; chat plano y agente contradictorio. No se
+adopta: los configs siguen con el perfil uniforme. [Serie](benches/0.1.81-0.1.83/2026-12-17-profile-learned-qwen4/).
+
+### Drafter DFlash2 vs MTP — Qwen4 XLQ8 (17-12): adoptado w4
+
+Tres caras con la suite larga: MTP `--spec 3` frente a DFlash2 ventana 6 y ventana 4. La w6
+es la más rápida escribiendo (chat run2 98,71 vs 90,79 = +8,7 %) pero pierde en agente
+(−2,4 %) y en 32K (−5,7 %). **La w4 gana o empata casi todo**: chat **+3,8 %**, agente
+**+2,0 %**, 32K **+3,3 %**, primer token de 4K 1,70→1,44 s. Adoptada como combo de los tres
+brazos Qwen4. Efecto colateral: +129 slots del expert cache (la VRAM del cabezal viejo pasa
+al cache). [Serie](benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/).
+
+### Journal KV propio off/on — IQ3_S (18-12): cero regresión en suite corta; la ganancia está en el >100k
+
+El journal convierte las reescrituras de ~1,9 GB por turno de la caché de conversación en
+añadidos de ~10–35 ms. En la suite corta no puede ganar (sus instantáneas son pequeñas): su
+A/B demuestra **no-regresión** (chat +1,3 % / −1,1 % entre runs, acierto de caché idéntico).
+La ganancia real es la evidencia pasiva con sesión viva de >105.000 tokens: restauración tras
+reinicio de 114.693 tokens en 775 ms por segmentos, 167 añadidos en la jornada a 10–35 ms, y
+decodificación sin cambio (63–79 tok/s). [Serie](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) con el fichero de evidencia y los greps de re-auditoría.
+
+### Balance del tramo nuevo
+
+Dos promociones (`0.1.81.1`, `0.1.83.1`) otra vez planas en velocidad, una decisión de diseño
+contra upstream (mmB, con paridad verificada), un drafter adoptado para el brazo grande
+(+3,8 % chat) y un subsistema propio que cambia un coste estructural (gigabytes por turno →
+milisegundos) sin tocar la velocidad. v0.2.34 queda en evaluación con la sonda hecha.
 
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)
 

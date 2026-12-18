@@ -1,0 +1,20 @@
+== runs/2026-12-16-0810-diskasync-long-off
+  engine=0.1.81.1-linux-x86_64-hip-local cfg=247bf8775731 base=/home/estravagancia/Strata-upstream/bench/bench-iq3_s-vision-ab232-off.json suite=long forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4349 dlopen=0 FATAL=0 +kv-disk park_ram=25
+  disco: 12288 MiB umbral=60001 park_disk=50 discards_init=26
+  run1: chat media-9 80.34 drafts 77.0% | 4K dec 54.3 TTFTmax 1.667 prompt 2519 | 16K dec 60.7 TTFTmax 4.587 prompt 3553 | 32K dec 55.5 TTFTmax 9.056 prompt 3571
+       agent n=18 media 72.50 mediana-turnos 76.30 turnmed 77.1 hit 71.50
+  run2: chat media-9 82.37 drafts 78.3% | 4K dec 55.2 TTFTmax 1.610 prompt 2550 | 16K dec 65.6 TTFTmax 4.519 prompt 3585 | 32K dec 57.5 TTFTmax 9.087 prompt 3566
+       agent n=18 media 76.93 mediana-turnos 76.10 turnmed 81.8 hit 71.48
+
+== runs/2026-12-16-0805-diskasync-long-on
+  engine=0.1.81.1-linux-x86_64-hip-local cfg=f21a51be9b43 base=/home/estravagancia/Strata-upstream/bench/bench-iq3_s-vision-ab232-on.json suite=long forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4349 dlopen=0 FATAL=0 +kv-disk park_ram=25
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=0
+  run1: chat media-9 79.44 drafts 78.4% | 4K dec 53.4 TTFTmax 2.720 prompt 2083 | 16K dec 62.9 TTFTmax 6.083 prompt 2906 | 32K dec 59.3 TTFTmax 10.913 prompt 3213
+       agent n=18 media 70.67 mediana-turnos 70.80 turnmed 71.3 hit 71.47
+  run2: chat media-9 81.32 drafts 77.4% | 4K dec 58.0 TTFTmax 2.368 prompt 2006 | 16K dec 60.8 TTFTmax 5.143 prompt 3282 | 32K dec 61.0 TTFTmax 10.529 prompt 3196
+       agent n=18 media 77.84 mediana-turnos 79.45 turnmed 80.7 hit 71.49
+
+Δ run1: chat_media9 -1.12% | 4K_dec -1.54% | 16K_dec +3.68% | 32K_dec +6.78% | 4K_prompt -17.29% | 16K_prompt -18.22% | agent_media -2.53% | agent_mediana -7.21%
+Δ run2: chat_media9 -1.27% | 4K_dec +4.95% | 16K_dec -7.32% | 32K_dec +6.08% | 4K_prompt -21.34% | 16K_prompt -8.47% | agent_media +1.19% | agent_mediana +4.40%

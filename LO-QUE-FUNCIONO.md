@@ -91,9 +91,49 @@ era contra la visión: era contra ir sin medir. Con el motor `0.1.74.2` montamos
 visión (`strata-vision` + mmproj Q8_0) y lo pasamos al verificador en runtime antes de
 promoverlo. Producción con visión desde el 05-12, conviviendo con el brazo de texto puro.
 
-**Verificación:** verificado en runtime el 04-12 (lectura de imágenes) y en producción desde el
-05-12. Coste de velocidad en nuestro uso: no lo medimos aparte; lo que sí medimos es que el
-bench sin visión no cambió respecto a sus controles (RESULTADOS.md, series del tramo).
+## A10. Decirle «no» a upstream con datos delante (variante mmB, 15-12)
+
+**Qué:** v0.2.32 trajo su propio knob de instrucción extendida para el camino de expertos
+cuantizados en AMD (`STRATA_HIP_MMVQ_IL`), una estructura que chocaba con nuestra portación
+gfx12 de IL-mmvq (verificada bit a bit desde la era anterior). En vez de plegarnos, montamos
+**las dos variantes en paralelo** —adoptar el knob oficial vs mantener el nuestro («mmB»)— y
+verificamos la paridad del mmvq en ambas con un test dedicado. Elegimos mmB y declaramos la
+diferencia: si upstream demuestra ser mejor ahí, se reabre.
+
+**Verificación:** el test de paridad pasó en las dos variantes (ejecutando los binarios, no
+solo compilando); gates completos de mmB verdes —ctest con solo los 5 fallos conocidos del
+baseline y suite del servidor 2868 OK—; el motor `0.1.81.1` entró en producción el 15-12 y su
+serie re-plantada sigue en `0.1.83.1` ([patches/era-actual/series-engine-v0.2.33.patch](patches/era-actual/)).
+
+## A11. El journal KV: un subsistema completamente nuestro (16–18/12)
+
+**Qué:** con sesiones de >100.000 tokens, la caché de conversación en disco reescribía
+~1,9 GB **por turno**. El journal convierte eso en append del trozo nuevo: fichero de sesión
+v2 con base de filas por capa, entradas segmentadas con índice propio, commit atómico y
+recuperación; diseño **fail-closed** (un delta que no encaja se rechaza y cae el write
+completo — nunca se guarda nada sospechoso). Cuatro fases en rama aparte, opt-in por env
+`STRATA_JOURNAL_KV=1`, camino por defecto byte-idéntico.
+
+**Verificación:** gates por fase (suitas de engine y del servidor verdes); A/B sin regresión
+en suite corta; y la prueba dura, uso real con sesión viva de >105.000 tokens: 167 añadidos
+de 10–35 ms en la jornada, restauración tras reinicio de 114.693 tokens en 775 ms por
+segmentos, y los rechazos del log funcionando como diseño. Evidencia cruda y greps de
+re-auditoría: [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).
+Aún no es motor instalado: es rama con brazo de prueba, y así lo decimos.
+
+## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
+
+**Qué:** el descarte de diciembre («Qwen4 35B no entra») sigue siendo cierto para la vía que
+probamos entonces, pero el modelo grande revivió por otra ruta: servido por el **motor
+principal con geometría q4_lite** (no el host separado), en su cuantización máxima
+UD-Q8_K_XL, como brazo alternativo del usuario. El 17-12 se le cambió el drafter tras un A/B
+de tres caras: DFlash2 ventana 4 sustituyó al cabezal MTP.
+
+**Verificación:** sesiones vivas >64.000 tokens sin errores y aguja enterrada a 26.000
+tokens encontrada 3 de 3; el A/B del drafter (suite larga, dos runs por cara): w4 chat
+**+3,8 %**, agente **+2,0 %**, relectura 32K **+3,3 %** sobre MTP — y la ventana 6, más rápida
+en chat (+8,7 %) pero peor en agente y 32K, descartada. Tablas completas en
+[benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/](benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/).
 
 ---
 

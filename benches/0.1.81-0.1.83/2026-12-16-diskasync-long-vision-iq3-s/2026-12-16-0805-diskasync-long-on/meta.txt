@@ -1,0 +1,83 @@
+cold bench 2026-12-16-0805-diskasync-long-on  2026-12-16 08:05:41
+clone HEAD: 211c5be16
+engine: /home/estravagancia/.local/share/strata/components/engine/0.1.81.1-linux-x86_64-hip-local/strata
+BUILD.json: {
+ "version": "0.1.81.1",
+ "source": "local/up10-rebase-0232-mmB 1db2bd12a (base v0.2.32 + serie local mmB), build-rocm103d-0232-mmb, -DSTRATA_WINDOW_MAX_T=16 (decisión 15-12)",
+ "backend": "hip",
+ "variant": "rx9070",
+ "archs": ["gfx1200", "gfx1201"],
+ "toolkit": "rocm",
+ "portable": false,
+ "vision": "cpu",
+ "dsv41": false,
+ "hipblaslt_version": 100500,
+ "vision_reader": {
+  "file": "strata-vision",
+  "source": "copiado del componente 0.1.80.1-linux-x86_64-hip-local (terminal/tools/vision sin cambios v0.2.31..v0.2.32)"
+ }
+}
+puerto bench: 8096 (produccion 8081 intacto)
+config base: /home/estravagancia/Strata-upstream/bench/bench-iq3_s-vision-ab232-on.json  sha256:d2935f33cd9fee29
+config bench: sha256:f21a51be9b43cf05
+args en el bench:
+  --pack
+  /home/estravagancia/Strata-data/packs/iq3_s
+  --native
+  /home/estravagancia/Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf
+  --ple-gguf
+  /home/estravagancia/Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
+  --expert-profile
+  /home/estravagancia/Strata-upstream/terminal/data/expert-profile.bin
+  --expert-cache
+  auto
+  --prefill
+  auto
+  --spec
+  6
+  --spec-min-p
+  0.50
+  --max-context
+  94000
+  --kv
+  int8
+  --kv-resident
+  16384
+  --vram-reserve-mib
+  1280
+  --adapt-async
+  1
+  --kv-grow
+  --aux-cpus
+  auto
+  --control-vector-scaled
+  /home/estravagancia/Strata-upstream/terminal/data/experimental-speed-projection/Qwen3.8-Flash-Next-experimental-speed-projection.gguf:1.0
+  --control-vector-layer-range
+  4
+  44
+  --cvec-mode
+  project
+  --cvec-dir
+  per-layer
+  --vision
+  --conversation-cache-mib
+  5376
+  --conversation-cache-slots
+  4
+  --short-read
+  0
+  --draft
+  dflash2
+  --draft-model
+  /home/estravagancia/Strata-data/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack
+  --draft-fallback
+  none
+  --draft-conf
+  0.7
+  --mtp-draft-vocab
+  /home/estravagancia/Strata-data/mtp/rt/draft_vocab.bin
+  --conversation-cache-dir
+  /home/estravagancia/Strata-data/kv-disk/bench-vision-ab-232
+  --conversation-cache-persist
+env: {"STRATA_HIP_WMMA": "1", "STRATA_HC_Q8": "0", "STRATA_HIP_VMM": "0", "STRATA_SELECT_WMMA": "1", "STRATA_HIPBLASLT_TUNING": "/home/estravagancia/Strata-upstream/terminal/data/gfx1200-hipblaslt-100500.txt", "MALLOC_MMAP_THRESHOLD_": "16777216", "STRATA_PLE_AUTO_RAM": "0", "STRATA_EXPDEC": "0", "STRATA_GDN_CHUNKED": "1", "STRATA_PREFILL_CPU_SHARE": "0", "STRATA_ROUTE_WIN": "1", "STRATA_GFX12_CHUNK": "16", "STRATA_DISK_CACHE_ASYNC": "1"}
+tabla tuning: 170 lineas  /home/estravagancia/Strata-upstream/terminal/data/gfx1200-hipblaslt-100500.txt

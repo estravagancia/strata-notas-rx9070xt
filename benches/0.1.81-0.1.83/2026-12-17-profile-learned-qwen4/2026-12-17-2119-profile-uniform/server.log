@@ -1,0 +1,1167 @@
+[strata] 2026-12-17 21:19:19 engine started: /home/estravagancia/Strata-upstream/build-rocm103d-0233-mmb-q4lite/strata --serve --pack /home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl --native /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf --native-dense-gguf /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf --ple-gguf /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/Qwen4-35B-A3B-PLE-Q8_0.gguf --expert-profile /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/expert-profile-40x256.bin --expert-cache auto --conversation-cache-dir /home/estravagancia/Strata-data/kv-disk/bench-qwen4-profile-233 --conversation-cache-persist --prefill 4096 --kv int8 --max-context 131072 --kv-resident 32768 --ple-io direct --vram-reserve-mib 1280 --mtp /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/mtp-rt --spec 3 --spec-min-p 0.5
+strata generate: opened 2 GPU queues in a fixed order (STRATA_HIP_QUEUE_PRIME=0 turns it off)
+strata: gfx12 (RDNA4): exact extra switches on by default (STRATA_GFX12_DEFAULTS=0 turns them off; a switch you set is kept): HEAD_MIX_MULTI
+strata: gfx12 (RDNA4): a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels; the 'prompt kernels' line below gives the counts
+strata: gfx12 (RDNA4): the matrix-core QSA block scorer is on once a prompt is past 28,672 tokens (+5.7% prompt speed at 98K on an R9700, shorter prompts unchanged; the first-token KL against the warp kernel is 0.002 on average above 30K; STRATA_SELECT_WMMA=0 or STRATA_GFX12_DEFAULTS=0 turns it off)
+strata: gfx12 (RDNA4): 11 exact speed switches on by default (STRATA_GFX12_DEFAULTS=0 turns them off; a switch you set is kept): GDN_HEAD GDN_PP GDN_CONVL2 GDN_NOY CVEC_FUSE ATTN_MERGE_V2 TSUM EXPDEC SMALL_UNR GR_Q32_G GR_Q8_PFS
+strata generate: memory guard: limit 62.4 GiB (source: meminfo), current 4.1 GiB, reclaimable cache credited 0.0 GiB; available 58.4 GiB (MemAvailable 58.4 GiB), floor 2560 MiB
+strata generate: PCIe probe: 55.6 GB/s host->device (best of 49.0 51.0 53.3 55.6) -> pcie_frac 0.15 (default 0.15)
+strata generate: native pack: /home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl experts (largest blob 3.34 MB), token embedding Q8_0 in mapped host memory (515 MiB, 0.2 s)
+strata: gfx12 (RDNA4): the hyper-connection projections are read as Q8_0 (quantized at load, decode faster, answers differ slightly); STRATA_HC_Q8=0 keeps the bf16 read
+strata generate: 2812 MiB of weights loaded from /home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl in 0.5 s (162 canonical tensors skipped: served natively)
+native dense: blk.0.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.0.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.0.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.ffn_down_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.ffn_gate_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.ffn_up_shexp.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.0.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.0.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.attn_qkv.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.attn_gate.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.0.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.1.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.10.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.12.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.13.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.14.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.16.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.17.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.18.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.2.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.20.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.21.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.22.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.24.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.25.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.26.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.28.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.29.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.30.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.32.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.33.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.34.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.36.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.37.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.38.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.4.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.5.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.6.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.8.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.9.ssm_out.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_output.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_q.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+strata: STRATA_HC_Q8=1: 0.34 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 492 native projection matrices, 1770.66 MiB of weights, in 1.5 s
+strata generate: PLE direct read probe: 152069 rows/s (fine)
+strata generate: the SSD is kept awake while rows are read: one page of the table after 100 ms without a read, until 60 s after the last request (STRATA_SSD_KEEPALIVE=0 turns it off)
+strata generate: profile /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/expert-profile-40x256.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: KV streaming: 32768 of 131072 cells per QSA layer in VRAM, the K/V in 1.29 GiB of pinned RAM
+strata generate: PLE on, table 160003086 rows of /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/Qwen4-35B-A3B-PLE-Q8_0.gguf
+strata mtp: draft layer loaded (native Q8_0/Q8_0), 925 MiB of VRAM (experts 816, dense 61), files read in 0.19 s (4633 MiB/s)
+strata generate: experimental native Q8_0 head, 540344320 bytes, in 0.1 s
+strata generate: GPU 0: AMD Radeon RX 9070 XT (gfx1200)
+prefill gemm: hipBLASLt tuning enabled (168 rows, gfx1200, version 100500)
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 2537 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 16322 2 MiB pages, vm.nr_hugepages=0); transparent huge pages requested (MADV_HUGEPAGE)
+strata generate: loaded 31.88 GiB at 4.56 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 24 (automatic), participating threads: 8
+strata generate: CPU pool: 7 workers by default (8 physical cores, 16 logical processors; bounded by every physical core but the host's)
+strata generate: 7 pool workers on logical processors 1,2,3,4,5,6,7, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 1-7 (7 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 8 (off at start; a request's aux_cpus=1 turns it on)
+strata: the prompt attention on matrix cores on (gfx1200) by default; STRATA_HIP_WMMA=0 turns it off
+strata generate: expert cache auto: 7.99 GiB free, 1280 MiB reserved (+4 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2084 slots
+strata generate: expert cache 2083 slots, 6.48 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 2083 of 2083 slots from the profile in 0.7 s (9854 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 7 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.83.1)
+strata generate: token graph hit path: 2083 resident experts, decided on the device
+strata: prompt kernels: chunks of 1024 tokens or more run 40 of 40 layers on the fused kernels; shorter chunks run 40 on the staged fused entry.
+strata serve: the prompt path borrows 615 CUDA0 cache slots (1.91 GiB)
+prefill gemm: hipBLASLt tuning enabled (168 rows, gfx1200, version 100500)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 5 tokens, 72.3 MiB of device buffers
+strata serve: conversation cache sized from the free RAM: 8192 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: SSD tier in /home/estravagancia/Strata-data/conversation-spill/37300-28432d8863794c64, up to 32768 MiB
+strata serve: persistent disk cache: indexed 0 entries, 0 bytes; payloads validated on reuse
+strata serve: disk cache: /home/estravagancia/Strata-data/kv-disk/bench-qwen4-profile-233, 12288 MiB, minimum 60001 tokens; persistent; mirrors RAM-eligible conversations at reply boundaries
+strata serve: conversation tiers: ram-first, RAM=8192 MiB/4 slots, disk free floor=512 MiB
+strata serve: adaptive overlap: off (STRATA_ADAPT_OVERLAP=1 turns it on)
+strata serve: 1388 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 1542 MiB were free; 154 MiB were taken since (priced: 4 MiB of draft head and buffers + 256 MiB for the rest), 150 MiB of it for the rest
+strata verify: capturing the 1-token window (1388 MiB of VRAM free)
+strata expdec: CUDA0 gate/up type 8 (n_embd 2048, n_ff 512) not covered: the default kernel runs
+strata expdec: CUDA0 down type 8 (n_embd 2048, n_ff 512) not covered: the default kernel runs
+strata verify: captured the 1-token window (upload no error, sync no error) in 231.9 ms
+strata verify: capturing the 2-token window (1326 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 4.5 ms
+strata verify: capturing the 3-token window (1322 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 4.5 ms
+strata verify: capturing the 4-token window (1318 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 4.4 ms
+strata verify: capturing the 5-token window (1314 MiB of VRAM free)
+strata verify: captured the 5-token window (upload no error, sync no error) in 4.5 ms
+strata serve: window warm-up: ms per width 1:25 2:28 3:33 4:36 5:38, total 410 ms
+strata serve: async disk cache: generation started; write_in_flight=0
+strata serve: async disk cache: queued 68 tokens; capture_ms=38.2 transfer_bytes=133246664
+strata serve: prompt 45 tokens = 0 reused + 45 read in 440 ms (102.3 tok/s), 24 generated in 334 ms (72.0 tok/s), drafts accepted 15 of 16, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 25.8% (1947 hits / 7535 lookups); 465 more read by the GPU over PCIe or from another GPU (5.8% of all 8000 routed)
+strata serve: KV streaming: 97.30% of 6290 block reads hit VRAM, 0.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 68 tokens
+strata serve: async disk cache: committed 68 tokens
+strata serve: async disk cache: waited 36 ms for the writer before snapshot 68 tokens
+strata serve: async disk cache: queued 68 tokens; capture_ms=36.0 transfer_bytes=133246664
+strata serve: conversation cache: parked 68 tokens in 12.3 ms; parked=1 bytes=133246664 evictions=0 snapshot_bytes=133246664 reused_kv_bytes=0
+strata serve: async disk cache: files ready 68 tokens
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue on
+strata serve: async disk cache: committed 68 tokens
+strata serve: async disk cache: queued 271 tokens; capture_ms=34.3 transfer_bytes=135874044
+strata serve: prompt 271 tokens = 0 reused + 271 read in 526 ms (515.5 tok/s), 1 generated in 20 ms (51.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 39.1% (124 hits / 317 lookups); 3 more read by the GPU over PCIe or from another GPU (0.9% of all 320 routed)
+strata serve: KV streaming: 79.88% of 3380 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 271 tokens
+strata serve: async disk cache: committed 271 tokens
+strata serve: async disk cache: waited 35 ms for the writer before snapshot 271 tokens
+strata serve: async disk cache: queued 271 tokens; capture_ms=33.8 transfer_bytes=135874044
+strata serve: conversation cache: parked 271 tokens in 14.1 ms; parked=2 bytes=269120708 evictions=0 snapshot_bytes=135874044 reused_kv_bytes=0
+strata serve: async disk cache: files ready 271 tokens
+strata serve: async disk cache: committed 271 tokens
+strata serve: async disk cache: queued 917 tokens; capture_ms=35.0 transfer_bytes=144235820
+strata serve: prompt 917 tokens = 0 reused + 917 read in 617 ms (1486.0 tok/s), 1 generated in 19 ms (51.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 40.6% (129 hits / 318 lookups); 2 more read by the GPU over PCIe or from another GPU (0.6% of all 320 routed)
+strata serve: KV streaming: 79.93% of 11460 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 917 tokens
+strata serve: async disk cache: committed 917 tokens
+strata serve: async disk cache: waited 39 ms for the writer before snapshot 917 tokens
+strata serve: async disk cache: queued 917 tokens; capture_ms=33.2 transfer_bytes=144235820
+strata serve: conversation cache: parked 917 tokens in 18.6 ms; parked=3 bytes=413356528 evictions=0 snapshot_bytes=144235820 reused_kv_bytes=0
+strata serve: async disk cache: files ready 917 tokens
+strata serve: PCIe share: the CPU pool takes 55 us per missed expert (60.4 GB/s of expert bytes), the link 55.6 GB/s -> pcie_frac 0.35 (was 0.15; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: async disk cache: committed 917 tokens
+strata serve: async disk cache: queued 1035 tokens; capture_ms=36.2 transfer_bytes=145732672
+strata serve: prompt 1028 tokens = 0 reused + 1028 read in 613 ms (1675.9 tok/s), 8 generated in 144 ms (55.4 tok/s), drafts accepted 3 of 6, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 38.1% (1150 hits / 3015 lookups); 505 more read by the GPU over PCIe or from another GPU (14.3% of all 3520 routed)
+strata serve: KV streaming: 93.28% of 38710 block reads hit VRAM, 10.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 1035 tokens
+strata serve: async disk cache: committed 1035 tokens
+strata serve: async disk cache: waited 35 ms for the writer before snapshot 1035 tokens
+strata serve: async disk cache: queued 1035 tokens; capture_ms=32.5 transfer_bytes=145732672
+strata serve: conversation cache: parked 1035 tokens in 21.5 ms; parked=4 bytes=559089200 evictions=0 snapshot_bytes=145732672 reused_kv_bytes=0
+strata serve: async disk cache: files ready 1035 tokens
+strata serve: async disk cache: committed 1035 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=33.3 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 541 ms (114.6 tok/s), 100 generated in 996 ms (100.4 tok/s), drafts accepted 64 of 68, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 63.4% (18875 hits / 29758 lookups); 3522 more read by the GPU over PCIe or from another GPU (10.6% of all 33280 routed)
+strata serve: KV streaming: 98.81% of 34480 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 3 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 29 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=32.6 transfer_bytes=134480000
+strata serve: async disk cache: files ready 161 tokens
+strata serve: conversation cache: parked 161 tokens in 23.2 ms; parked=4 bytes=560322536 evictions=1 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=33.3 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 471 ms (114.6 tok/s), 100 generated in 1136 ms (88.0 tok/s), drafts accepted 52 of 79, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 74.4% (28093 hits / 37755 lookups); 2885 more read by the GPU over PCIe or from another GPU (7.1% of all 40640 routed)
+strata serve: KV streaming: 98.96% of 37470 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 29 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=32.1 transfer_bytes=134376768
+strata serve: async disk cache: files ready 153 tokens
+strata serve: conversation cache: parked 153 tokens in 27.5 ms; parked=4 bytes=558825260 evictions=2 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=30.3 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 524 ms (108.8 tok/s), 100 generated in 1219 ms (82.0 tok/s), drafts accepted 46 of 82, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 76.2% (31142 hits / 40845 lookups); 2675 more read by the GPU over PCIe or from another GPU (6.1% of all 43520 routed)
+strata serve: KV streaming: 99.03% of 41250 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 28 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=32.0 transfer_bytes=134381912
+strata serve: async disk cache: files ready 156 tokens
+strata serve: conversation cache: parked 156 tokens in 24.1 ms; parked=4 bytes=548971352 evictions=3 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=29.8 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 578 ms (107.3 tok/s), 100 generated in 1026 ms (97.5 tok/s), drafts accepted 64 of 74, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 61.6% (19334 hits / 31364 lookups); 3836 more read by the GPU over PCIe or from another GPU (10.9% of all 35200 routed)
+strata serve: KV streaming: 98.86% of 36000 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 5 of 8 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 32 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=31.7 transfer_bytes=134480000
+strata serve: conversation cache: parked 161 tokens in 14.9 ms; parked=4 bytes=537718680 evictions=4 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=32.0 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 471 ms (114.6 tok/s), 100 generated in 1147 ms (87.2 tok/s), drafts accepted 48 of 81, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 79.0% (31771 hits / 40234 lookups); 2326 more read by the GPU over PCIe or from another GPU (5.5% of all 42560 routed)
+strata serve: KV streaming: 99.00% of 39030 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 30 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=33.2 transfer_bytes=134376768
+strata serve: async disk cache: files ready 153 tokens
+strata serve: conversation cache: parked 153 tokens in 21.5 ms; parked=4 bytes=537615448 evictions=5 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=35.9 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 548 ms (104.1 tok/s), 100 generated in 1160 ms (86.2 tok/s), drafts accepted 49 of 84, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 76.8% (31156 hits / 40578 lookups); 2622 more read by the GPU over PCIe or from another GPU (6.1% of all 43200 routed)
+strata serve: KV streaming: 99.02% of 40880 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 29 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=31.3 transfer_bytes=134381912
+strata serve: async disk cache: files ready 156 tokens
+strata serve: conversation cache: parked 156 tokens in 17.7 ms; parked=4 bytes=537620592 evictions=6 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=35.4 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 577 ms (107.4 tok/s), 100 generated in 1043 ms (95.9 tok/s), drafts accepted 62 of 72, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 62.7% (19730 hits / 31489 lookups); 3711 more read by the GPU over PCIe or from another GPU (10.5% of all 35200 routed)
+strata serve: KV streaming: 98.88% of 36470 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 51 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=30.9 transfer_bytes=134480000
+strata serve: conversation cache: parked 161 tokens in 13.8 ms; parked=4 bytes=537718680 evictions=7 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=35.9 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 487 ms (110.9 tok/s), 100 generated in 1121 ms (89.2 tok/s), drafts accepted 50 of 84, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 79.8% (32337 hits / 40540 lookups); 2340 more read by the GPU over PCIe or from another GPU (5.5% of all 42880 routed)
+strata serve: KV streaming: 99.01% of 39210 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 218 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=46.9 transfer_bytes=134376768
+strata serve: conversation cache: parked 153 tokens in 29.1 ms; parked=4 bytes=537615448 evictions=8 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=36.2 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 782 ms (72.9 tok/s), 100 generated in 1181 ms (84.6 tok/s), drafts accepted 46 of 76, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 77.0% (30146 hits / 39148 lookups); 2452 more read by the GPU over PCIe or from another GPU (5.9% of all 41600 routed)
+strata serve: KV streaming: 99.00% of 39830 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 212 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=40.6 transfer_bytes=134381912
+strata serve: conversation cache: parked 156 tokens in 15.4 ms; parked=4 bytes=537620592 evictions=9 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: the lent prompt buffers are sized for the request's own short last chunk (tail 0 tokens, not the stream floor's 1023); STRATA_PREFILL_TAIL_LOAN=0 keeps the floor's
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=39.2 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1797 ms (2237.3 tok/s), 24 generated in 297 ms (80.9 tok/s), drafts accepted 11 of 17, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 72.5% (6438 hits / 8880 lookups); 720 more read by the GPU over PCIe or from another GPU (7.5% of all 9600 routed)
+strata serve: KV streaming: 94.53% of 174590 block reads hit VRAM, 38.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 228 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=33.7 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 17.9 ms; parked=4 bytes=587786520 evictions=10 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=36.9 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1172 ms (3429.0 tok/s), 24 generated in 292 ms (82.2 tok/s), drafts accepted 9 of 17, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 86.2% (8567 hits / 9933 lookups); 307 more read by the GPU over PCIe or from another GPU (3.0% of all 10240 routed)
+strata serve: KV streaming: 94.90% of 184840 block reads hit VRAM, 37.9 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 229 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=38.8 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 24.1 ms; parked=4 bytes=637854360 evictions=11 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=38.1 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1176 ms (3419.0 tok/s), 24 generated in 249 ms (96.6 tok/s), drafts accepted 12 of 21, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 89.2% (9169 hits / 10281 lookups); 279 more read by the GPU over PCIe or from another GPU (2.6% of all 10560 routed)
+strata serve: KV streaming: 94.97% of 189980 block reads hit VRAM, 38.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 195 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=37.8 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 17.5 ms; parked=4 bytes=688025432 evictions=12 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=44.2 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 3324 ms (4831.6 tok/s), 24 generated in 234 ms (102.6 tok/s), drafts accepted 12 of 18, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 92.4% (8734 hits / 9450 lookups); 150 more read by the GPU over PCIe or from another GPU (1.6% of all 9600 routed)
+strata serve: KV streaming: 88.10% of 174600 block reads hit VRAM, 83.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 280 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=44.7 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 25.5 ms; parked=4 bytes=893555504 evictions=13 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=43.5 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 3454 ms (4649.2 tok/s), 24 generated in 225 ms (106.9 tok/s), drafts accepted 12 of 13, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 91.2% (7173 hits / 7865 lookups); 135 more read by the GPU over PCIe or from another GPU (1.7% of all 8000 routed)
+strata serve: KV streaming: 87.61% of 148920 block reads hit VRAM, 74.3 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 267 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=44.5 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 24.9 ms; parked=4 bytes=1048919648 evictions=14 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=42.9 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 3428 ms (4683.8 tok/s), 24 generated in 272 ms (88.2 tok/s), drafts accepted 10 of 18, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 90.3% (9059 hits / 10036 lookups); 204 more read by the GPU over PCIe or from another GPU (2.0% of all 10240 routed)
+strata serve: KV streaming: 89.81% of 184890 block reads hit VRAM, 75.9 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 319 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=41.0 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 24.8 ms; parked=4 bytes=1204283792 evictions=15 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 559 tokens; capture_ms=33.3 transfer_bytes=139590344
+strata serve: prompt 546 tokens = 0 reused + 546 read in 1063 ms (513.5 tok/s), 14 generated in 146 ms (96.1 tok/s), drafts accepted 8 of 10, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 64.5% (3006 hits / 4660 lookups); 460 more read by the GPU over PCIe or from another GPU (9.0% of all 5120 routed)
+strata serve: KV streaming: 94.90% of 27650 block reads hit VRAM, 5.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 559 tokens
+strata serve: async disk cache: committed 559 tokens
+strata serve: async disk cache: queued 5744 tokens; capture_ms=35.8 transfer_bytes=206489636
+strata serve: prompt 5688 tokens = 559 reused + 5129 read in 2524 ms (2032.2 tok/s), 57 generated in 537 ms (106.1 tok/s), drafts accepted 34 of 38, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 74.9% (13606 hits / 18164 lookups); 1356 more read by the GPU over PCIe or from another GPU (6.9% of all 19520 routed)
+strata serve: KV streaming: 96.61% of 361410 block reads hit VRAM, 49.4 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5744 tokens
+strata serve: disk cache: removed 559 tokens, 139590336 bytes (superseded)
+strata serve: async disk cache: committed 5744 tokens
+strata serve: async disk cache: queued 7268 tokens; capture_ms=38.0 transfer_bytes=226155340
+strata serve: prompt 7214 tokens = 5744 reused + 1470 read in 1392 ms (1055.7 tok/s), 55 generated in 635 ms (86.7 tok/s), drafts accepted 26 of 48, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.5% (19651 hits / 23545 lookups); 1095 more read by the GPU over PCIe or from another GPU (4.4% of all 24640 routed)
+strata serve: KV streaming: 97.89% of 777360 block reads hit VRAM, 66.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7268 tokens
+strata serve: disk cache: removed 5744 tokens, 206530936 bytes (superseded)
+strata serve: async disk cache: committed 7268 tokens
+strata serve: async disk cache: queued 10552 tokens; capture_ms=38.4 transfer_bytes=268532080
+strata serve: prompt 10499 tokens = 7268 reused + 3231 read in 1691 ms (1910.5 tok/s), 54 generated in 487 ms (110.8 tok/s), drafts accepted 31 of 38, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 87.3% (16494 hits / 18886 lookups); 634 more read by the GPU over PCIe or from another GPU (3.2% of all 19520 routed)
+strata serve: KV streaming: 97.93% of 1111130 block reads hit VRAM, 92.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10552 tokens
+strata serve: disk cache: removed 7268 tokens, 226208840 bytes (superseded)
+strata serve: async disk cache: committed 10552 tokens
+strata serve: async disk cache: queued 12666 tokens; capture_ms=42.7 transfer_bytes=295831836
+strata serve: prompt 12620 tokens = 10552 reused + 2068 read in 1562 ms (1324.2 tok/s), 47 generated in 402 ms (117.0 tok/s), drafts accepted 28 of 32, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 87.7% (13877 hits / 15827 lookups); 493 more read by the GPU over PCIe or from another GPU (3.0% of all 16320 routed)
+strata serve: KV streaming: 97.98% of 1393550 block reads hit VRAM, 113.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12666 tokens
+strata serve: disk cache: removed 10552 tokens, 268611856 bytes (superseded)
+strata serve: async disk cache: committed 12666 tokens
+strata serve: async disk cache: queued 15651 tokens; capture_ms=40.6 transfer_bytes=334337328
+strata serve: prompt 15592 tokens = 12666 reused + 2926 read in 1542 ms (1897.1 tok/s), 60 generated in 653 ms (91.8 tok/s), drafts accepted 29 of 44, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.4% (19429 hits / 23021 lookups); 979 more read by the GPU over PCIe or from another GPU (4.1% of all 24000 routed)
+strata serve: KV streaming: 98.03% of 1799220 block reads hit VRAM, 143.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 15651 tokens
+strata serve: disk cache: removed 12666 tokens, 295928552 bytes (superseded)
+strata serve: async disk cache: committed 15651 tokens
+strata serve: async disk cache: waited 183 ms for the writer before snapshot 15651 tokens
+strata serve: async disk cache: queued 15651 tokens; capture_ms=39.2 transfer_bytes=334337328
+strata serve: conversation cache: parked 15651 tokens in 68.9 ms; parked=4 bytes=1685116328 evictions=16 snapshot_bytes=665380376 reused_kv_bytes=0
+strata serve: async disk cache: files ready 15651 tokens
+strata serve: async disk cache: committed 15651 tokens
+strata serve: async disk cache: queued 557 tokens; capture_ms=32.9 transfer_bytes=139590336
+strata serve: prompt 546 tokens = 0 reused + 546 read in 865 ms (631.2 tok/s), 12 generated in 120 ms (99.8 tok/s), drafts accepted 7 of 8, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 65.2% (2486 hits / 3812 lookups); 348 more read by the GPU over PCIe or from another GPU (8.4% of all 4160 routed)
+strata serve: KV streaming: 94.02% of 23420 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 557 tokens
+strata serve: async disk cache: committed 557 tokens
+strata serve: async disk cache: queued 5744 tokens; capture_ms=35.1 transfer_bytes=206489628
+strata serve: prompt 5686 tokens = 557 reused + 5129 read in 1422 ms (3606.3 tok/s), 59 generated in 500 ms (117.9 tok/s), drafts accepted 35 of 37, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.7% (15942 hits / 18811 lookups); 709 more read by the GPU over PCIe or from another GPU (3.6% of all 19520 routed)
+strata serve: KV streaming: 96.60% of 357200 block reads hit VRAM, 49.0 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5744 tokens
+strata serve: disk cache: removed 557 tokens, 139590320 bytes (superseded)
+strata serve: async disk cache: committed 5744 tokens
+strata serve: async disk cache: queued 7273 tokens; capture_ms=36.4 transfer_bytes=226253408
+strata serve: prompt 7214 tokens = 5744 reused + 1470 read in 720 ms (2040.4 tok/s), 60 generated in 644 ms (93.1 tok/s), drafts accepted 29 of 44, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 85.8% (19826 hits / 23120 lookups); 880 more read by the GPU over PCIe or from another GPU (3.7% of all 24000 routed)
+strata serve: KV streaming: 97.85% of 762880 block reads hit VRAM, 66.0 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7273 tokens
+strata serve: disk cache: removed 5744 tokens, 206530920 bytes (superseded)
+strata serve: async disk cache: committed 7273 tokens
+strata serve: async disk cache: queued 10564 tokens; capture_ms=37.6 transfer_bytes=268686900
+strata serve: prompt 10504 tokens = 7273 reused + 3231 read in 822 ms (3932.0 tok/s), 61 generated in 559 ms (109.1 tok/s), drafts accepted 35 of 47, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 86.5% (19509 hits / 22565 lookups); 795 more read by the GPU over PCIe or from another GPU (3.4% of all 23360 routed)
+strata serve: KV streaming: 98.01% of 1158280 block reads hit VRAM, 92.8 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10564 tokens
+strata serve: disk cache: removed 7273 tokens, 226306928 bytes (superseded)
+strata serve: async disk cache: committed 10564 tokens
+strata serve: async disk cache: queued 12676 tokens; capture_ms=37.8 transfer_bytes=295940212
+strata serve: prompt 12632 tokens = 10564 reused + 2068 read in 741 ms (2790.4 tok/s), 45 generated in 426 ms (105.7 tok/s), drafts accepted 24 of 34, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.9% (15249 hits / 17150 lookups); 450 more read by the GPU over PCIe or from another GPU (2.6% of all 17600 routed)
+strata serve: KV streaming: 98.07% of 1461230 block reads hit VRAM, 113.4 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12676 tokens
+strata serve: disk cache: removed 10564 tokens, 268766744 bytes (superseded)
+strata serve: async disk cache: committed 12676 tokens
+strata serve: async disk cache: queued 15665 tokens; capture_ms=42.2 transfer_bytes=334543760
+strata serve: prompt 15602 tokens = 12676 reused + 2926 read in 761 ms (3843.9 tok/s), 64 generated in 645 ms (99.2 tok/s), drafts accepted 33 of 45, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 86.6% (20356 hits / 23495 lookups); 825 more read by the GPU over PCIe or from another GPU (3.4% of all 24320 routed)
+strata serve: KV streaming: 98.11% of 1872030 block reads hit VRAM, 142.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 15665 tokens
+strata serve: disk cache: removed 12676 tokens, 296037016 bytes (superseded)
+strata serve: async disk cache: committed 15665 tokens
+strata serve: async disk cache: waited 157 ms for the writer before snapshot 15665 tokens
+strata serve: async disk cache: queued 15665 tokens; capture_ms=39.7 transfer_bytes=334543760
+strata serve: async disk cache: files ready 15665 tokens
+strata serve: conversation cache: parked 15665 tokens in 64.7 ms; parked=4 bytes=2010792764 evictions=17 snapshot_bytes=665588420 reused_kv_bytes=0
+strata serve: async disk cache: committed 15665 tokens
+strata serve: async disk cache: queued 559 tokens; capture_ms=36.8 transfer_bytes=139590344
+strata serve: prompt 546 tokens = 0 reused + 546 read in 815 ms (669.6 tok/s), 14 generated in 140 ms (100.2 tok/s), drafts accepted 8 of 9, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 68.1% (2997 hits / 4404 lookups); 396 more read by the GPU over PCIe or from another GPU (8.2% of all 4800 routed)
+strata serve: KV streaming: 94.66% of 26230 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 559 tokens
+strata serve: async disk cache: committed 559 tokens
+strata serve: async disk cache: queued 5742 tokens; capture_ms=34.8 transfer_bytes=206484508
+strata serve: prompt 5688 tokens = 559 reused + 5129 read in 1427 ms (3595.0 tok/s), 55 generated in 504 ms (109.1 tok/s), drafts accepted 31 of 37, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.5% (15833 hits / 18742 lookups); 778 more read by the GPU over PCIe or from another GPU (4.0% of all 19520 routed)
+strata serve: KV streaming: 96.59% of 360000 block reads hit VRAM, 49.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5742 tokens
+strata serve: disk cache: removed 559 tokens, 139590336 bytes (superseded)
+strata serve: async disk cache: committed 5742 tokens
+strata serve: async disk cache: queued 7266 tokens; capture_ms=34.9 transfer_bytes=226150204
+strata serve: prompt 7212 tokens = 5742 reused + 1470 read in 720 ms (2042.8 tok/s), 55 generated in 540 ms (101.8 tok/s), drafts accepted 29 of 36, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.8% (16191 hits / 19082 lookups); 758 more read by the GPU over PCIe or from another GPU (3.8% of all 19840 routed)
+strata serve: KV streaming: 97.66% of 698910 block reads hit VRAM, 65.9 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7266 tokens
+strata serve: disk cache: removed 5742 tokens, 206525800 bytes (superseded)
+strata serve: async disk cache: committed 7266 tokens
+strata serve: async disk cache: queued 10545 tokens; capture_ms=38.9 transfer_bytes=268475340
+strata serve: prompt 10497 tokens = 7266 reused + 3231 read in 762 ms (4239.9 tok/s), 49 generated in 510 ms (96.0 tok/s), drafts accepted 25 of 36, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.3% (16478 hits / 18667 lookups); 533 more read by the GPU over PCIe or from another GPU (2.8% of all 19200 routed)
+strata serve: KV streaming: 97.73% of 1027580 block reads hit VRAM, 94.0 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10545 tokens
+strata serve: disk cache: removed 7266 tokens, 226203688 bytes (superseded)
+strata serve: async disk cache: committed 10545 tokens
+strata serve: async disk cache: queued 12659 tokens; capture_ms=38.5 transfer_bytes=295728612
+strata serve: prompt 12613 tokens = 10545 reused + 2068 read in 1163 ms (1777.8 tok/s), 47 generated in 436 ms (107.8 tok/s), drafts accepted 26 of 37, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.7% (16020 hits / 18054 lookups); 506 more read by the GPU over PCIe or from another GPU (2.7% of all 18560 routed)
+strata serve: KV streaming: 97.88% of 1345940 block reads hit VRAM, 114.8 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12659 tokens
+strata serve: disk cache: removed 10545 tokens, 268555080 bytes (superseded)
+strata serve: async disk cache: committed 12659 tokens
+strata serve: async disk cache: queued 15648 tokens; capture_ms=41.1 transfer_bytes=334290824
+strata serve: prompt 15585 tokens = 12659 reused + 2926 read in 752 ms (3890.8 tok/s), 64 generated in 670 ms (95.6 tok/s), drafts accepted 37 of 47, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.0% (19005 hits / 22624 lookups); 1056 more read by the GPU over PCIe or from another GPU (4.5% of all 23680 routed)
+strata serve: KV streaming: 97.95% of 1746480 block reads hit VRAM, 144.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: disk cache: read 40 reusable tokens in 204.4 ms
+strata serve: async disk cache: files ready 15648 tokens
+strata serve: disk cache: removed 12659 tokens, 295825272 bytes (superseded)
+strata serve: async disk cache: committed 15648 tokens
+strata serve: async disk cache: waited 611 ms for the writer before snapshot 15648 tokens
+strata serve: async disk cache: queued 15648 tokens; capture_ms=52.7 transfer_bytes=334290824
+strata serve: conversation cache: parked 15648 tokens in 64.8 ms; parked=4 bytes=2336247384 evictions=18 snapshot_bytes=665366604 reused_kv_bytes=0
+strata serve: disk cache: restored 40 tokens in 73.8 ms
+strata serve: conversation cache: restored 40 tokens (checkpoint) in 73.9 ms; parked=4 bytes=2336247384
+strata serve: prompt 45 tokens = 40 reused + 5 read in 1072 ms (4.7 tok/s), 24 generated in 276 ms (86.9 tok/s), drafts accepted 15 of 16, 1 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 45.7% (3145 hits / 6875 lookups); 1125 more read by the GPU over PCIe or from another GPU (14.1% of all 8000 routed)
+strata serve: KV streaming: 95.84% of 4090 block reads hit VRAM, 0.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: conversation cache: parked 68 tokens in 18.0 ms; parked=4 bytes=2129582064 evictions=19 snapshot_bytes=133246664 reused_kv_bytes=0
+strata serve: async disk cache: files ready 15648 tokens
+strata serve: async disk cache: committed 15648 tokens
+strata serve: async disk cache: queued 271 tokens; capture_ms=35.6 transfer_bytes=135874044
+strata serve: prompt 271 tokens = 0 reused + 271 read in 575 ms (471.4 tok/s), 1 generated in 16 ms (61.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 72.2% (218 hits / 302 lookups); 18 more read by the GPU over PCIe or from another GPU (5.6% of all 320 routed)
+strata serve: KV streaming: 79.88% of 3380 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 271 tokens
+strata serve: async disk cache: committed 271 tokens
+strata serve: async disk cache: waited 293 ms for the writer before snapshot 271 tokens
+strata serve: async disk cache: queued 271 tokens; capture_ms=34.4 transfer_bytes=135874044
+strata serve: conversation cache: parked 271 tokens in 15.6 ms; parked=4 bytes=1600075732 evictions=20 snapshot_bytes=135874044 reused_kv_bytes=0
+strata serve: async disk cache: files ready 271 tokens
+strata serve: async disk cache: committed 271 tokens
+strata serve: async disk cache: queued 917 tokens; capture_ms=29.9 transfer_bytes=144235820
+strata serve: prompt 917 tokens = 0 reused + 917 read in 996 ms (920.3 tok/s), 1 generated in 16 ms (63.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 75.0% (225 hits / 300 lookups); 20 more read by the GPU over PCIe or from another GPU (6.2% of all 320 routed)
+strata serve: KV streaming: 79.93% of 11460 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 917 tokens
+strata serve: async disk cache: committed 917 tokens
+strata serve: async disk cache: waited 265 ms for the writer before snapshot 917 tokens
+strata serve: async disk cache: queued 917 tokens; capture_ms=34.9 transfer_bytes=144235820
+strata serve: conversation cache: parked 917 tokens in 15.4 ms; parked=4 bytes=1078723132 evictions=21 snapshot_bytes=144235820 reused_kv_bytes=0
+strata serve: async disk cache: files ready 917 tokens
+strata serve: async disk cache: committed 917 tokens
+strata serve: async disk cache: queued 1035 tokens; capture_ms=31.1 transfer_bytes=145732672
+strata serve: prompt 1028 tokens = 0 reused + 1028 read in 907 ms (1133.0 tok/s), 8 generated in 115 ms (69.3 tok/s), drafts accepted 3 of 6, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 68.6% (2218 hits / 3231 lookups); 289 more read by the GPU over PCIe or from another GPU (8.2% of all 3520 routed)
+strata serve: KV streaming: 93.28% of 38710 block reads hit VRAM, 10.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 1035 tokens
+strata serve: async disk cache: committed 1035 tokens
+strata serve: async disk cache: waited 270 ms for the writer before snapshot 1035 tokens
+strata serve: async disk cache: queued 1035 tokens; capture_ms=33.4 transfer_bytes=145732672
+strata serve: conversation cache: parked 1035 tokens in 23.6 ms; parked=4 bytes=559089200 evictions=22 snapshot_bytes=145732672 reused_kv_bytes=0
+strata serve: async disk cache: files ready 1035 tokens
+strata serve: async disk cache: committed 1035 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=33.9 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 834 ms (74.4 tok/s), 100 generated in 921 ms (108.6 tok/s), drafts accepted 64 of 69, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 72.3% (22309 hits / 30874 lookups); 2726 more read by the GPU over PCIe or from another GPU (8.1% of all 33600 routed)
+strata serve: KV streaming: 98.82% of 34800 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 3 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 230 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=49.9 transfer_bytes=134480000
+strata serve: conversation cache: parked 161 tokens in 16.3 ms; parked=4 bytes=560322536 evictions=23 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=37.9 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 718 ms (75.2 tok/s), 100 generated in 1113 ms (89.9 tok/s), drafts accepted 51 of 78, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 77.4% (29529 hits / 38159 lookups); 2481 more read by the GPU over PCIe or from another GPU (6.1% of all 40640 routed)
+strata serve: KV streaming: 98.96% of 37500 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 223 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=50.3 transfer_bytes=134376768
+strata serve: conversation cache: parked 153 tokens in 18.1 ms; parked=4 bytes=558825260 evictions=24 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=36.9 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 771 ms (73.9 tok/s), 100 generated in 1192 ms (83.9 tok/s), drafts accepted 47 of 78, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 76.8% (30196 hits / 39340 lookups); 2580 more read by the GPU over PCIe or from another GPU (6.2% of all 41920 routed)
+strata serve: KV streaming: 98.99% of 39440 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 226 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=44.2 transfer_bytes=134381912
+strata serve: conversation cache: parked 156 tokens in 29.6 ms; parked=4 bytes=548971352 evictions=25 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=36.4 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 850 ms (72.9 tok/s), 100 generated in 1050 ms (95.3 tok/s), drafts accepted 63 of 72, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 60.1% (18618 hits / 30979 lookups); 3901 more read by the GPU over PCIe or from another GPU (11.2% of all 34880 routed)
+strata serve: KV streaming: 98.85% of 35800 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 4 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 256 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=45.5 transfer_bytes=134480000
+strata serve: conversation cache: parked 161 tokens in 26.3 ms; parked=4 bytes=537718680 evictions=26 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=36.7 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 729 ms (74.1 tok/s), 100 generated in 1070 ms (93.5 tok/s), drafts accepted 52 of 79, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 79.1% (30372 hits / 38416 lookups); 2224 more read by the GPU over PCIe or from another GPU (5.5% of all 40640 routed)
+strata serve: KV streaming: 98.96% of 37360 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 866 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=47.5 transfer_bytes=134376768
+strata serve: conversation cache: parked 153 tokens in 29.1 ms; parked=4 bytes=537615448 evictions=27 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=36.4 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 1523 ms (37.4 tok/s), 100 generated in 1207 ms (82.9 tok/s), drafts accepted 46 of 81, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 77.3% (31445 hits / 40678 lookups); 2522 more read by the GPU over PCIe or from another GPU (5.8% of all 43200 routed)
+strata serve: KV streaming: 99.04% of 40750 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 643 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=46.3 transfer_bytes=134381912
+strata serve: conversation cache: parked 156 tokens in 28.3 ms; parked=4 bytes=537620592 evictions=28 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=35.8 transfer_bytes=134480000
+strata serve: prompt 62 tokens = 0 reused + 62 read in 1319 ms (47.0 tok/s), 100 generated in 999 ms (100.1 tok/s), drafts accepted 64 of 71, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 62.7% (19202 hits / 30627 lookups); 3613 more read by the GPU over PCIe or from another GPU (10.6% of all 34240 routed)
+strata serve: KV streaming: 98.85% of 35580 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 4 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: waited 471 ms for the writer before snapshot 161 tokens
+strata serve: async disk cache: queued 161 tokens; capture_ms=45.7 transfer_bytes=134480000
+strata serve: conversation cache: parked 161 tokens in 27.5 ms; parked=4 bytes=537718680 evictions=29 snapshot_bytes=134480000 reused_kv_bytes=0
+strata serve: async disk cache: files ready 161 tokens
+strata serve: async disk cache: committed 161 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=35.1 transfer_bytes=134376768
+strata serve: prompt 54 tokens = 0 reused + 54 read in 980 ms (55.1 tok/s), 100 generated in 1108 ms (90.2 tok/s), drafts accepted 50 of 79, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 79.8% (31153 hits / 39054 lookups); 2226 more read by the GPU over PCIe or from another GPU (5.4% of all 41280 routed)
+strata serve: KV streaming: 98.97% of 37970 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: waited 434 ms for the writer before snapshot 153 tokens
+strata serve: async disk cache: queued 153 tokens; capture_ms=47.3 transfer_bytes=134376768
+strata serve: conversation cache: parked 153 tokens in 27.3 ms; parked=4 bytes=537615448 evictions=30 snapshot_bytes=134376768 reused_kv_bytes=0
+strata serve: async disk cache: files ready 153 tokens
+strata serve: async disk cache: committed 153 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=34.5 transfer_bytes=134381912
+strata serve: prompt 57 tokens = 0 reused + 57 read in 1033 ms (55.2 tok/s), 100 generated in 1200 ms (83.3 tok/s), drafts accepted 45 of 82, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 77.8% (32195 hits / 41387 lookups); 2453 more read by the GPU over PCIe or from another GPU (5.6% of all 43840 routed)
+strata serve: KV streaming: 99.03% of 41370 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: waited 404 ms for the writer before snapshot 156 tokens
+strata serve: async disk cache: queued 156 tokens; capture_ms=45.3 transfer_bytes=134381912
+strata serve: conversation cache: parked 156 tokens in 17.7 ms; parked=4 bytes=537620592 evictions=31 snapshot_bytes=134381912 reused_kv_bytes=0
+strata serve: async disk cache: files ready 156 tokens
+strata serve: async disk cache: committed 156 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=37.0 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1464 ms (2746.3 tok/s), 24 generated in 268 ms (89.7 tok/s), drafts accepted 13 of 17, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 68.8% (5647 hits / 8208 lookups); 752 more read by the GPU over PCIe or from another GPU (8.4% of all 8960 routed)
+strata serve: KV streaming: 94.16% of 164320 block reads hit VRAM, 38.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 517 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=38.1 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 15.9 ms; parked=4 bytes=587786520 evictions=32 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=36.0 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1616 ms (2487.9 tok/s), 24 generated in 309 ms (77.7 tok/s), drafts accepted 9 of 16, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 82.4% (7812 hits / 9483 lookups); 437 more read by the GPU over PCIe or from another GPU (4.4% of all 9920 routed)
+strata serve: KV streaming: 94.58% of 179730 block reads hit VRAM, 39.3 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 495 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=37.8 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 23.5 ms; parked=4 bytes=637854360 evictions=33 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=37.9 transfer_bytes=184547840
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 1583 ms (2539.5 tok/s), 24 generated in 299 ms (80.3 tok/s), drafts accepted 9 of 19, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 87.8% (9285 hits / 10570 lookups); 310 more read by the GPU over PCIe or from another GPU (2.8% of all 10880 routed)
+strata serve: KV streaming: 95.18% of 195130 block reads hit VRAM, 37.9 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: waited 487 ms for the writer before snapshot 4043 tokens
+strata serve: async disk cache: queued 4043 tokens; capture_ms=37.4 transfer_bytes=184547840
+strata serve: conversation cache: parked 4043 tokens in 15.8 ms; parked=4 bytes=688025432 evictions=34 snapshot_bytes=184547840 reused_kv_bytes=0
+strata serve: async disk cache: files ready 4043 tokens
+strata serve: async disk cache: committed 4043 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=43.9 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 3766 ms (4263.6 tok/s), 24 generated in 275 ms (87.3 tok/s), drafts accepted 9 of 13, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 91.0% (8030 hits / 8823 lookups); 137 more read by the GPU over PCIe or from another GPU (1.5% of all 8960 routed)
+strata serve: KV streaming: 88.51% of 164330 block reads hit VRAM, 76.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 1078 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=59.6 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 29.8 ms; parked=4 bytes=893555504 evictions=35 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=43.8 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 4574 ms (3510.6 tok/s), 24 generated in 223 ms (107.4 tok/s), drafts accepted 12 of 14, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 92.4% (7588 hits / 8211 lookups); 109 more read by the GPU over PCIe or from another GPU (1.3% of all 8320 routed)
+strata serve: KV streaming: 87.96% of 154050 block reads hit VRAM, 74.7 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 732 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=49.9 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 25.6 ms; parked=4 bytes=1048919648 evictions=36 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=46.4 transfer_bytes=339911984
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 4106 ms (3910.7 tok/s), 24 generated in 228 ms (105.3 tok/s), drafts accepted 12 of 17, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 92.2% (8419 hits / 9130 lookups); 150 more read by the GPU over PCIe or from another GPU (1.6% of all 9280 routed)
+strata serve: KV streaming: 89.19% of 169470 block reads hit VRAM, 73.8 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: waited 601 ms for the writer before snapshot 16081 tokens
+strata serve: async disk cache: queued 16081 tokens; capture_ms=47.3 transfer_bytes=339911984
+strata serve: conversation cache: parked 16081 tokens in 24.1 ms; parked=4 bytes=1204283792 evictions=37 snapshot_bytes=339911984 reused_kv_bytes=0
+strata serve: async disk cache: files ready 16081 tokens
+strata serve: async disk cache: committed 16081 tokens
+strata serve: async disk cache: queued 559 tokens; capture_ms=34.8 transfer_bytes=139590344
+strata serve: prompt 546 tokens = 0 reused + 546 read in 1373 ms (397.7 tok/s), 14 generated in 140 ms (99.7 tok/s), drafts accepted 8 of 8, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 62.9% (2550 hits / 4053 lookups); 427 more read by the GPU over PCIe or from another GPU (9.5% of all 4480 routed)
+strata serve: KV streaming: 94.36% of 24840 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 559 tokens
+strata serve: async disk cache: committed 559 tokens
+strata serve: async disk cache: queued 5741 tokens; capture_ms=39.3 transfer_bytes=206484504
+strata serve: prompt 5688 tokens = 559 reused + 5129 read in 1431 ms (3584.8 tok/s), 54 generated in 576 ms (93.8 tok/s), drafts accepted 28 of 34, 2 checkpoints
+strata serve: checkpoint pool: this request took 0 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 74.6% (13396 hits / 17965 lookups); 1235 more read by the GPU over PCIe or from another GPU (6.4% of all 19200 routed)
+strata serve: KV streaming: 96.56% of 353470 block reads hit VRAM, 49.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5741 tokens
+strata serve: disk cache: removed 559 tokens, 139590336 bytes (superseded)
+strata serve: async disk cache: committed 5741 tokens
+strata serve: async disk cache: queued 7268 tokens; capture_ms=37.7 transfer_bytes=226155328
+strata serve: prompt 7211 tokens = 5741 reused + 1470 read in 848 ms (1732.6 tok/s), 58 generated in 596 ms (97.3 tok/s), drafts accepted 29 of 35, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.6% (16405 hits / 19629 lookups); 851 more read by the GPU over PCIe or from another GPU (4.2% of all 20480 routed)
+strata serve: KV streaming: 97.68% of 702630 block reads hit VRAM, 65.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7268 tokens
+strata serve: disk cache: removed 5741 tokens, 206525792 bytes (superseded)
+strata serve: async disk cache: committed 7268 tokens
+strata serve: async disk cache: queued 10553 tokens; capture_ms=41.0 transfer_bytes=268578548
+strata serve: prompt 10499 tokens = 7268 reused + 3231 read in 924 ms (3497.8 tok/s), 55 generated in 497 ms (110.7 tok/s), drafts accepted 30 of 33, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.1% (15910 hits / 18069 lookups); 491 more read by the GPU over PCIe or from another GPU (2.6% of all 18560 routed)
+strata serve: KV streaming: 97.76% of 1021000 block reads hit VRAM, 92.2 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10553 tokens
+strata serve: disk cache: removed 7268 tokens, 226208816 bytes (superseded)
+strata serve: async disk cache: committed 10553 tokens
+strata serve: async disk cache: queued 12663 tokens; capture_ms=38.9 transfer_bytes=295780244
+strata serve: prompt 12621 tokens = 10553 reused + 2068 read in 928 ms (2228.8 tok/s), 43 generated in 386 ms (111.5 tok/s), drafts accepted 24 of 31, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 89.8% (14041 hits / 15639 lookups); 361 more read by the GPU over PCIe or from another GPU (2.3% of all 16000 routed)
+strata serve: KV streaming: 97.84% of 1298300 block reads hit VRAM, 112.8 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12663 tokens
+strata serve: disk cache: removed 10553 tokens, 268658328 bytes (superseded)
+strata serve: async disk cache: committed 12663 tokens
+strata serve: async disk cache: queued 15650 tokens; capture_ms=40.6 transfer_bytes=334337312
+strata serve: prompt 15589 tokens = 12663 reused + 2926 read in 1280 ms (2285.7 tok/s), 62 generated in 637 ms (97.3 tok/s), drafts accepted 32 of 46, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.8% (19810 hits / 23355 lookups); 965 more read by the GPU over PCIe or from another GPU (4.0% of all 24320 routed)
+strata serve: KV streaming: 97.93% of 1709100 block reads hit VRAM, 142.4 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 2 drafts accepted
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 15650 tokens
+strata serve: disk cache: removed 12663 tokens, 295876952 bytes (superseded)
+strata serve: async disk cache: committed 15650 tokens
+strata serve: async disk cache: waited 1389 ms for the writer before snapshot 15650 tokens
+strata serve: async disk cache: queued 15650 tokens; capture_ms=54.3 transfer_bytes=334337312
+strata serve: conversation cache: parked 15650 tokens in 97.4 ms; parked=4 bytes=1685116304 evictions=38 snapshot_bytes=665380352 reused_kv_bytes=0
+strata serve: async disk cache: files ready 15650 tokens
+strata serve: async disk cache: committed 15650 tokens
+strata serve: async disk cache: waited 35 ms for the writer before snapshot 559 tokens
+strata serve: async disk cache: queued 559 tokens; capture_ms=32.6 transfer_bytes=139590344
+strata serve: prompt 546 tokens = 0 reused + 546 read in 2308 ms (236.5 tok/s), 14 generated in 144 ms (97.1 tok/s), drafts accepted 8 of 9, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 68.5% (3027 hits / 4416 lookups); 384 more read by the GPU over PCIe or from another GPU (8.0% of all 4800 routed)
+strata serve: KV streaming: 94.66% of 26230 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 559 tokens
+strata serve: async disk cache: committed 559 tokens
+strata serve: async disk cache: queued 5741 tokens; capture_ms=36.0 transfer_bytes=206484504
+strata serve: prompt 5688 tokens = 559 reused + 5129 read in 2366 ms (2167.9 tok/s), 54 generated in 511 ms (105.7 tok/s), drafts accepted 30 of 37, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.2% (15541 hits / 18668 lookups); 852 more read by the GPU over PCIe or from another GPU (4.4% of all 19520 routed)
+strata serve: KV streaming: 96.59% of 360000 block reads hit VRAM, 49.4 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5741 tokens
+strata serve: disk cache: removed 559 tokens, 139590336 bytes (superseded)
+strata serve: async disk cache: committed 5741 tokens
+strata serve: async disk cache: queued 7266 tokens; capture_ms=37.3 transfer_bytes=226150200
+strata serve: prompt 7211 tokens = 5741 reused + 1470 read in 719 ms (2043.9 tok/s), 56 generated in 581 ms (96.3 tok/s), drafts accepted 29 of 42, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.5% (17613 hits / 21102 lookups); 978 more read by the GPU over PCIe or from another GPU (4.4% of all 22080 routed)
+strata serve: KV streaming: 97.78% of 734830 block reads hit VRAM, 65.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7266 tokens
+strata serve: disk cache: removed 5741 tokens, 206525792 bytes (superseded)
+strata serve: async disk cache: committed 7266 tokens
+strata serve: async disk cache: queued 10556 tokens; capture_ms=39.1 transfer_bytes=268583672
+strata serve: prompt 10497 tokens = 7266 reused + 3231 read in 768 ms (4206.6 tok/s), 60 generated in 578 ms (103.8 tok/s), drafts accepted 31 of 37, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 86.8% (17750 hits / 20460 lookups); 660 more read by the GPU over PCIe or from another GPU (3.1% of all 21120 routed)
+strata serve: KV streaming: 97.86% of 1094280 block reads hit VRAM, 94.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10556 tokens
+strata serve: disk cache: removed 7266 tokens, 226203680 bytes (superseded)
+strata serve: async disk cache: committed 10556 tokens
+strata serve: async disk cache: queued 12673 tokens; capture_ms=41.3 transfer_bytes=295935048
+strata serve: prompt 12624 tokens = 10556 reused + 2068 read in 742 ms (2786.9 tok/s), 50 generated in 449 ms (111.3 tok/s), drafts accepted 28 of 37, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 89.1% (16397 hits / 18393 lookups); 487 more read by the GPU over PCIe or from another GPU (2.6% of all 18880 routed)
+strata serve: KV streaming: 97.98% of 1417800 block reads hit VRAM, 115.2 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12673 tokens
+strata serve: disk cache: removed 10556 tokens, 268663456 bytes (superseded)
+strata serve: async disk cache: committed 12673 tokens
+strata serve: async disk cache: queued 15656 tokens; capture_ms=40.9 transfer_bytes=334394080
+strata serve: prompt 15599 tokens = 12673 reused + 2926 read in 1030 ms (2841.2 tok/s), 58 generated in 610 ms (95.1 tok/s), drafts accepted 28 of 42, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 87.8% (19647 hits / 22374 lookups); 666 more read by the GPU over PCIe or from another GPU (2.9% of all 23040 routed)
+strata serve: KV streaming: 98.03% of 1808060 block reads hit VRAM, 143.8 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 15656 tokens
+strata serve: disk cache: removed 12673 tokens, 296031808 bytes (superseded)
+strata serve: async disk cache: committed 15656 tokens
+strata serve: async disk cache: waited 700 ms for the writer before snapshot 15656 tokens
+strata serve: async disk cache: queued 15656 tokens; capture_ms=53.5 transfer_bytes=334394080
+strata serve: conversation cache: parked 15656 tokens in 86.8 ms; parked=4 bytes=2010641444 evictions=39 snapshot_bytes=665437124 reused_kv_bytes=0
+strata serve: async disk cache: files ready 15656 tokens
+strata serve: async disk cache: committed 15656 tokens
+strata serve: async disk cache: queued 555 tokens; capture_ms=33.2 transfer_bytes=139538744
+strata serve: prompt 546 tokens = 0 reused + 546 read in 1404 ms (388.9 tok/s), 10 generated in 148 ms (67.4 tok/s), drafts accepted 5 of 8, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 65.1% (2457 hits / 3774 lookups); 386 more read by the GPU over PCIe or from another GPU (9.3% of all 4160 routed)
+strata serve: KV streaming: 94.06% of 23390 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 555 tokens
+strata serve: async disk cache: committed 555 tokens
+strata serve: async disk cache: queued 5740 tokens; capture_ms=33.7 transfer_bytes=206438020
+strata serve: prompt 5684 tokens = 555 reused + 5129 read in 1557 ms (3294.1 tok/s), 57 generated in 488 ms (116.8 tok/s), drafts accepted 34 of 38, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 85.5% (16084 hits / 18805 lookups); 715 more read by the GPU over PCIe or from another GPU (3.7% of all 19520 routed)
+strata serve: KV streaming: 96.56% of 357150 block reads hit VRAM, 49.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 5740 tokens
+strata serve: disk cache: removed 555 tokens, 139538720 bytes (superseded)
+strata serve: async disk cache: committed 5740 tokens
+strata serve: async disk cache: queued 7264 tokens; capture_ms=35.4 transfer_bytes=226103724
+strata serve: prompt 7210 tokens = 5740 reused + 1470 read in 717 ms (2050.8 tok/s), 55 generated in 577 ms (95.4 tok/s), drafts accepted 28 of 43, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.7% (17971 hits / 21482 lookups); 918 more read by the GPU over PCIe or from another GPU (4.1% of all 22400 routed)
+strata serve: KV streaming: 97.77% of 737180 block reads hit VRAM, 66.1 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 7264 tokens
+strata serve: disk cache: removed 5740 tokens, 206479288 bytes (superseded)
+strata serve: async disk cache: committed 7264 tokens
+strata serve: async disk cache: queued 10541 tokens; capture_ms=37.2 transfer_bytes=268423732
+strata serve: prompt 10495 tokens = 7264 reused + 3231 read in 1005 ms (3215.5 tok/s), 47 generated in 479 ms (98.1 tok/s), drafts accepted 23 of 34, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.3% (15958 hits / 18065 lookups); 495 more read by the GPU over PCIe or from another GPU (2.7% of all 18560 routed)
+strata serve: KV streaming: 97.82% of 1055530 block reads hit VRAM, 92.9 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 10541 tokens
+strata serve: disk cache: removed 7264 tokens, 226157192 bytes (superseded)
+strata serve: async disk cache: committed 10541 tokens
+strata serve: async disk cache: queued 12652 tokens; capture_ms=37.7 transfer_bytes=295630520
+strata serve: prompt 12609 tokens = 10541 reused + 2068 read in 973 ms (2126.2 tok/s), 44 generated in 397 ms (110.8 tok/s), drafts accepted 25 of 34, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.1% (14492 hits / 16451 lookups); 509 more read by the GPU over PCIe or from another GPU (3.0% of all 16960 routed)
+strata serve: KV streaming: 97.91% of 1348210 block reads hit VRAM, 113.5 MiB read from RAM
+strata serve: async disk cache: generation started; write_in_flight=1
+strata serve: async disk cache: files ready 12652 tokens
+strata serve: disk cache: removed 10541 tokens, 268503448 bytes (superseded)
+strata serve: async disk cache: committed 12652 tokens
+strata serve: async disk cache: queued 15636 tokens; capture_ms=43.3 transfer_bytes=334135996
+strata serve: prompt 15578 tokens = 12652 reused + 2926 read in 760 ms (3849.5 tok/s), 59 generated in 609 ms (96.9 tok/s), drafts accepted 31 of 43, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.2% (18340 hits / 21771 lookups); 949 more read by the GPU over PCIe or from another GPU (4.2% of all 22720 routed)
+strata serve: KV streaming: 97.96% of 1733320 block reads hit VRAM, 142.7 MiB read from RAM
+strata serve: async disk cache: files ready 15636 tokens
+strata serve: disk cache: removed 12652 tokens, 295727136 bytes (superseded)
+strata serve: async disk cache: committed 15636 tokens

@@ -284,6 +284,50 @@ el relevo a partir del segundo request. Ese mismo día se promovía el motor `0.
 escritor de disco asíncrono encima, tras un rebase de 103 commits sin un solo conflicto y un
 A/B sin regresión.
 
+### 15–18 de diciembre · Dos motores más, una decisión contra upstream y un subsistema propio
+
+El tramo final de estas notas añade dos promociones rápidas (`0.1.81.1` el 15-12 y
+`0.1.83.1` el 16-12, ambas con la rutina ya rodadita: sonda en seco, gate completo, A/B sin
+regresión) y tres historias que importan más que las versiones.
+
+**Decirle «no» a upstream con datos delante.** El 15-12 la base nueva trajo su propia palanca
+para el camino de expertos cuantizados (un knob de instrucción extendida para AMD). Chocaba
+con nuestra portación de ese camino, que viene de la era anterior y está verificada bit a bit.
+En vez de plegarnos automáticamente, montamos **las dos variantes en paralelo** —la de adoptar
+el knob oficial y la de mantener el nuestro— y medimos paridad en ambas. Elegimos mantener el
+nuestro (variante «mmB»), con la diferencia declarada: si algún día upstream demuestra ser
+mejor ahí, esto se reabre. Es la primera vez en estas notas que una decisión va explicitamente
+*a contracorriente* de la versión oficial, y por eso queda escrita.
+
+**Qwen4 volvió por su fuero propio — con un drafter nuevo.** El modelo grande que se había
+descartado en diciembre asoma ahora como familia alternativa servida por el motor principal
+(geometría q4_lite) a su máxima calidad (UD-Q8_K_XL): sesiones vivas por encima de 64.000
+tokens y una aguja enterrada a 26.000 tokens encontrada 3 de 3. El 17-12 se le cambió el
+drafter: DFlash2 (ventana 4) sustituyó al cabezal MTP tras un A/B de tres caras — chat
+**+3,8 %**, agente **+2,0 %**, relectura de 32K **+3,3 %**, con la ventana más rápida (6)
+descartada porque ganaba en chat y perdía en agente y 32K. Las tablas completas, en
+[benches/0.1.81-0.1.83/](benches/0.1.81-0.1.83/).
+
+**Y la idea loca medida: el journal KV.** El problema apareció solo, por usar la caja en serio:
+con una conversación de más de 100.000 tokens, la caché que guarda la conversación en disco
+para sobrevivir a los reinicios reescribía **~1,9 GB en cada turno**. La idea era obvia y nadie
+la traía: no reescribir el fichero entero, solo añadir el trozo nuevo. Cuatro fases de código
+en una rama aparte, con diseño fail-closed (si un delta no encaja, se rechaza y se vuelve al
+write completo; nunca se guarda nada sospechoso), gates completos y un A/B sin regresión. La
+prueba final fuimos nosotros: un día entero de trabajo real sobre una sesión viva que llegó a
+**más de 105.000 tokens**, con los añadidos costando **10–35 ms** en lugar de gigabytes, la
+restauración tras reinicio leyendo **114.693 tokens en 775 ms**, y la velocidad de escritura
+del modelo sin tocar (63–79 tokens/s a 105k de contexto, la banda normal). Los dos rechazos
+que el log mostró son el diseño funcionando: un salto grande de un turno superó el tope de
+seguridad y cayó un write completo. El veredicto del usuario esa tarde: «ha superado la
+prueba». Todavía no es un motor instalado: es una rama con su brazo de prueba, y ese es el
+siguiente paso pendiente.
+
+El 18-12 salió v0.2.34 (motor `0.1.84`): la sonda en seco ya está hecha —cero parches propios
+absorbidos, cuatro conflictos todos nuestros, el fallo de los «no número» sigue sin arreglo— y
+la decisión de subir o no queda para la siguiente fase. Con esto se cierra la crónica
+publicada; lo que venga después irá en una edición futura.
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números publicados por esta misma caja, actualizados con la ejecución de
@@ -361,7 +405,7 @@ esconde nada.
 ---
 
 *Crónica escrita el 5 de noviembre de 2026 y ampliada el 12, el 13, del 14 al 16 y el 19-20 de noviembre
-con las últimas entradas,
+y los días 15 y 18 de diciembre con las últimas entradas,
 a partir del cuaderno de sesiones del proyecto (append-only,
 desde el 20 de octubre). Todas las cifras son mediciones de esta caja con RX 9070 XT y el motor que
 se indica en cada fecha; donde algo no está medido, se dice. Todo esto se sostiene sobre hombros

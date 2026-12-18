@@ -1,0 +1,20 @@
+== runs/2026-12-17-2119-profile-uniform
+  engine=? cfg=6f03ab278c7d base=/home/estravagancia/Strata-upstream/bench/bench-qwen4-xl-profile-uniform.json suite=corta forced_chunk=None
+  chunk=None ring=None tabla=100500 slots=2084 dlopen=0 FATAL=0 +kv-disk park_ram=43
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=0
+  run1: chat media-9 90.11 drafts 68.7% | 4K dec 86.5 TTFTmax 1.819 prompt 3028 | 16K dec 99.2 TTFTmax 3.477 prompt 4722
+       agent n=18 media 102.44 mediana-turnos 101.00 turnmed 105.7 hit 71.28
+  run2: chat media-9 91.96 drafts 70.0% | 4K dec 82.6 TTFTmax 1.637 prompt 2591 | 16K dec 100.0 TTFTmax 4.597 prompt 3895
+       agent n=18 media 100.27 mediana-turnos 97.70 turnmed 98.1 hit 71.28
+
+== runs/2026-12-17-2122-profile-learned
+  engine=? cfg=1597e83825c1 base=/home/estravagancia/Strata-upstream/bench/bench-qwen4-xl-profile-learned.json suite=corta forced_chunk=None
+  chunk=None ring=None tabla=100500 slots=2084 dlopen=0 FATAL=0 +kv-disk park_ram=43
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=43
+  run1: chat media-9 90.66 drafts 69.7% | 4K dec 92.5 TTFTmax 1.863 prompt 2854 | 16K dec 95.8 TTFTmax 3.981 prompt 4295
+       agent n=18 media 102.71 mediana-turnos 100.75 turnmed 101.6 hit 71.28
+  run2: chat media-9 91.77 drafts 70.1% | 4K dec 89.2 TTFTmax 1.522 prompt 2801 | 16K dec 96.2 TTFTmax 3.996 prompt 4179
+       agent n=18 media 101.98 mediana-turnos 102.20 turnmed 105.5 hit 71.29
+
+Δ run1: chat_media9 +0.60% | 4K_dec +6.86% | 16K_dec -3.43% | 4K_prompt -5.77% | 16K_prompt -9.03% | agent_media +0.26% | agent_mediana -0.25%
+Δ run2: chat_media9 -0.21% | 4K_dec +7.99% | 16K_dec -3.80% | 4K_prompt +8.10% | 16K_prompt +7.29% | agent_media +1.71% | agent_mediana +4.61%

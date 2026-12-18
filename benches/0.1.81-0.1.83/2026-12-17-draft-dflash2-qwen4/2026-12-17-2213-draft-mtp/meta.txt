@@ -1,0 +1,43 @@
+cold bench 2026-12-17-2213-draft-mtp  2026-12-17 22:13:12
+clone HEAD: 7a67bb1bc
+engine: /home/estravagancia/Strata-upstream/build-rocm103d-0233-mmb-q4lite/strata
+BUILD.json: (sin BUILD.json)
+puerto bench: 8098 (produccion 8081 intacto)
+config base: /home/estravagancia/Strata-upstream/bench/bench-qwen4-xl-draft-mtp.json  sha256:ef6ffd40ae09cd56
+config bench: sha256:7f921f7014dc8a02
+args en el bench:
+  --pack
+  /home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl
+  --native
+  /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf
+  --native-dense-gguf
+  /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf
+  --ple-gguf
+  /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/Qwen4-35B-A3B-PLE-Q8_0.gguf
+  --expert-profile
+  /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/expert-profile-40x256.bin
+  --expert-cache
+  auto
+  --conversation-cache-dir
+  /home/estravagancia/Strata-data/kv-disk/bench-qwen4-draft233-mtp
+  --conversation-cache-persist
+  --prefill
+  4096
+  --kv
+  int8
+  --max-context
+  131072
+  --kv-resident
+  32768
+  --ple-io
+  direct
+  --vram-reserve-mib
+  1280
+  --mtp
+  /home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/mtp-rt
+  --spec
+  3
+  --spec-min-p
+  0.5
+env: {"STRATA_ATTN_LANECELL": "0", "STRATA_PREFILL_WARM": "1", "STRATA_PREFILL_CPU_SHARE": "0", "STRATA_HIPBLASLT_TUNING": "/home/estravagancia/Strata-upstream/terminal/data/gfx1200-hipblaslt-100500.txt", "STRATA_ROUTE_WIN": "1", "STRATA_DISK_CACHE_ASYNC": "1"}
+tabla tuning: 170 lineas  /home/estravagancia/Strata-upstream/terminal/data/gfx1200-hipblaslt-100500.txt

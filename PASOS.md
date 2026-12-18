@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16 → v0.2.31, motores 0.1.62.9x … 0.1.80.1 (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.33, motores 0.1.62.9x … 0.1.83.1 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -81,6 +81,47 @@ parche sobreviviente de la idea CacheKV): su A/B del 14-12 no muestra beneficio 
 regresión; se deja activo por la recuperación ante cortes (allí ADR-U10), que esa misma
 noche se probó sola: un incidente real a 71.577 tokens se recuperó desde disco en 21,6 s.
 Motor de producción: **`0.1.80.1`**, config en `configs/0.1.80.1/`.
+
+## 15-12 — v0.2.32 (motor `0.1.81.1`): la decisión contra upstream
+
+Sonda en seco: **0 parches propios absorbidos**. El día lo marcó un choque de diseño: la base
+nueva traía su propio knob de instrucción extendida para AMD, incompatible con nuestra
+portación IL-mmvq. Se montaron las dos variantes en paralelo y se verificó paridad bit a bit
+en ambas → elegimos la nuestra («mmB», A10 en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)). Gate
+completo sobre mmB: build rc=0, ctest con solo los 5 conocidos, suite del servidor 2868 OK →
+**`0.1.81.1` adoptado**. Ese día además: brazo Qwen4 XLQ8 recompilado bajo la nueva era, y el
+hallazgo de que el fork CacheKV original había sido borrado de GitHub — nuestro porte es la
+única copia viva del escritor asíncrono.
+
+## 16-12 — v0.2.33 (motor `0.1.83.1`) y nace el journal KV
+
+Sonda: 2 conflictos, ambos nuestros (ningún parche absorbido). Rebase real + gate completo:
+ctest con solo los 5 conocidos; la suite del servidor verde salvo **2 defectos nuevos de
+upstream**, reproducidos en el tag limpio → pasan a ser el conjunto conocido de la era.
+**`0.1.83.1` instalado y en producción a las 21:43**, con los 6 configs de brazo alineados a
+la era. Y arranca el proyecto **journal KV** (rama aparte `local/journal-kv-0233`): F1–F4
+commiteadas entre el 16 y el 18, cada una con su gate. El disparador, contado al revés de como
+suelen contarse las historias: no fue una idea nuestra brillante — fue un problema que apareció
+por usar la caja en serio (reescrituras de ~1,9 GB por turno en sesiones de >100k tokens).
+
+## 17-12 — Qwen4 XLQ8: drafter DFlash2 adoptado; perfil aprendido, descartado
+
+A/B de tres caras del drafter en el brazo Qwen4 (MTP vs DFlash2 w6 vs w4): adoptada la
+**ventana 4** (chat +3,8 %, agente +2,0 %, 32K +3,3 %); la w6 gana escribiendo y pierde en
+agente y contexto largo. El A/B del perfil de expertos aprendido no mostró ganancia neta (+8,0 %
+en 4K / −3,8 % en 16K) → se queda el uniforme. También: guardas anti-bucle de agente portadas
+de un fork ajeno (opt-in, activación pendiente), y la retirada del host `strata-q4-lite` en
+v0.2.34 nos pilla por delante: nuestros Qwen4 ya corrían por la vía del motor principal.
+
+## 18-12 — Journal KV validado en producción; v0.2.34 sondeado
+
+Día de uso real con el brazo journal en el puerto de producción: sesión viva que superó los
+**105.000 tokens**, 167 añadidos de 10–35 ms, restauración tras reinicio de **114.693 tokens en
+775 ms**, y dos rechazos fail-closed que cayeron a write completo (el diseño, funcionando).
+Veredicto del usuario: «ha superado la prueba». Pendiente: promoverlo a motor instalado.
+Sonda en seco de **v0.2.34** (motor `0.1.84`, 247 commits): 0 parches absorbidos, 4 conflictos
+todos nuestros, #879 sigue sin fix, y upstream retira el host q4-lite separado → decisión de
+subir o no, para la siguiente fase. Con esto se cierra la cronología publicada.
 
 ---
 

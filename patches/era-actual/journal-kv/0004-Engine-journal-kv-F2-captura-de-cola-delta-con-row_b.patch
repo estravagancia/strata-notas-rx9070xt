@@ -1,0 +1,385 @@
+From 887a3e1a8b62e6a5bd9ff18145f4d946611cc452 Mon Sep 17 00:00:00 2001
+From: estravagancia <estravagancia@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 00:59:53 +0000
+Subject: [PATCH 4/6] [Engine] journal-kv F2: captura de cola delta con
+ row_base
+
+conversation_kv_save_delta captura solo las filas posteriores a un base
+dado (paginas completas para K/V y escalas; filas completas del indexer,
+misma formula de keep que el reuse de conversation_kv_save), con
+row_base = celdas completas y pooled_rows = filas completas restantes.
+Se niega con error si el estado encogio bajo el base (edicion/rewind) o
+si la capa tiene K/V compartido (sin pools host). conversation_kv_delta_bytes
+da el estimate sin copiar (0 si se rechazaria), para el preflight del journal.
+
+Tests: conversation_kv_delta_test (nuevo, HIP): delta desde cero iguala
+la captura completa; cada parte del delta es exactamente la cola de la
+imagen completa; con base alineado a pagina, full == prefijo + delta
+byte a byte en las cuatro partes K/V y el pool coincide en las filas
+completas (la fila de reserva movil del indexer no concatena: cada
+imagen guardada lleva la suya, layout suma upto/idx_block+1); rechazo
+de base fuera de la extension; seam con session file v2 (row_base
+sobrevive el round-trip con geometria y bytes). 5205 checks verdes.
+
+Gate: ctest -R conversation; conversation_snapshot_test muestra la misma
+intermitencia ambiental conocida que el binario de la era 0231 con
+produccion residente (2026-12-18, etiqueta 'six more restores allocate
+nothing on the card' en ambos).
+---
+ engine/cmake/strata_gpu_engine.cmake          |   5 +
+ .../strata/core/conversation_snapshot.hpp     |  12 +
+ .../src/core/conversation_kv_delta_test.cpp   | 209 ++++++++++++++++++
+ engine/src/core/conversation_snapshot.cpp     |  82 +++++++
+ 4 files changed, 308 insertions(+)
+ create mode 100644 engine/src/core/conversation_kv_delta_test.cpp
+
+diff --git a/engine/cmake/strata_gpu_engine.cmake b/engine/cmake/strata_gpu_engine.cmake
+index d5fbf7a23..5ab5cce83 100644
+--- a/engine/cmake/strata_gpu_engine.cmake
++++ b/engine/cmake/strata_gpu_engine.cmake
+@@ -479,6 +479,11 @@ if(STRATA_ENABLE_CUDA OR STRATA_ENABLE_HIP)
+     set_tests_properties(expert_cache_slot_guard_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
+   endif()
+   if(STRATA_BUILD_CONVERSATION_TESTS)
++    # journal-kv F2: the delta tail capture — a full image equals a prefix save plus its delta, byte for byte
++    add_executable(conversation_kv_delta_test src/core/conversation_kv_delta_test.cpp)
++    target_link_libraries(conversation_kv_delta_test PRIVATE strata_engine)
++    add_test(NAME conversation_kv_delta_test COMMAND conversation_kv_delta_test)
++    set_tests_properties(conversation_kv_delta_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+     add_executable(conversation_snapshot_test src/core/conversation_snapshot_test.cpp)
+     target_link_libraries(conversation_snapshot_test PRIVATE strata_engine)
+     add_test(NAME conversation_snapshot_test COMMAND conversation_snapshot_test)
+diff --git a/engine/include/strata/core/conversation_snapshot.hpp b/engine/include/strata/core/conversation_snapshot.hpp
+index a95b6ac58..0b1140d0b 100644
+--- a/engine/include/strata/core/conversation_snapshot.hpp
++++ b/engine/include/strata/core/conversation_snapshot.hpp
+@@ -18,6 +18,18 @@ size_t conversation_kv_bytes(const QsaState& state, const ModelGeometry& g, int6
+ bool conversation_kv_save(ConversationKv& image, const QsaState& state, const ModelGeometry& g,
+                           int64_t upto, bool include_index, std::string& error,
+                           int64_t unchanged_tokens = 0, size_t* reused_bytes = nullptr);
++// journal-kv F2: capture only the rows past `base_tokens` — a delta for the K/V journal.  The kept prefix is
++// exactly what conversation_kv_save's reuse keeps (completed pages; indexer rows strictly before the first
++// rewritten token), so a full image and this delta over [base_bytes, full bytes) stay byte-identical.  `out`
++// carries row_base = those completed cells: its payload is logical rows [row_base, row_base + cells).  A state
++// that shrank under the base (an edit or rewind) is refused; shared K/V layers have no host pools to read a
++// tail from, so they are refused too.  Not mirrored in sycl/ (no SYCL caller).
++bool conversation_kv_save_delta(ConversationKv& out, const QsaState& state, const ModelGeometry& g,
++                                int64_t upto, bool include_index, int64_t base_tokens, std::string& error);
++// The delta's payload bytes without copying anything (0 when the capture would be refused): the journal's
++// disk-space and RAM preflight.
++size_t conversation_kv_delta_bytes(const QsaState& state, const ModelGeometry& g,
++                                   int64_t upto, bool include_index, int64_t base_tokens);
+ bool conversation_kv_capture_bytes(const ConversationKv& image, const QsaState& state, const ModelGeometry& g,
+                                    int64_t upto, bool include_index, size_t& bytes, std::string& error);
+ // No CUDA calls or destination writes. Used for whole-session prevalidation.
+diff --git a/engine/src/core/conversation_kv_delta_test.cpp b/engine/src/core/conversation_kv_delta_test.cpp
+new file mode 100644
+index 000000000..dcd7b9ad1
+--- /dev/null
++++ b/engine/src/core/conversation_kv_delta_test.cpp
+@@ -0,0 +1,209 @@
++// journal-kv F2: the K/V tail capture for the KV journal (conversation_kv_save_delta).  The property that
++// matters is byte identity: a full image and a prefix save plus its delta describe the same bytes, so the
++// journal can append segments instead of rewriting the whole snapshot.  Needs a GPU; skips without one (77).
++#include "strata/core/conversation_snapshot.hpp"
++#include "strata/core/conversation_file.hpp"
++#include "strata/kernels/kv_q4.hpp"
++#include "strata/kernels/kv_stream.hpp"
++#include "strata/kernels/qsa.hpp"
++#include <cuda_runtime.h>
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstdio>
++#include <filesystem>
++#include <limits>
++#include <string>
++#include <vector>
++
++using namespace strata::core;
++using namespace strata::kernels;
++
++static int checks = 0;
++void check(bool ok, const char* label) {
++    ++checks;
++    if (!ok) { std::fprintf(stderr, "FAIL: %s\n", label); std::exit(1); }
++}
++void cuda_check(cudaError_t e) {
++    if (e != cudaSuccess) { std::fprintf(stderr, "CUDA: %s\n", cudaGetErrorString(e)); std::exit(1); }
++}
++
++// the same shapes and allocation as conversation_snapshot_test.cpp's Fixture (page 4, indexer block 4)
++struct Fixture {
++    ModelGeometry g;
++    QsaState state;
++    std::vector<void*> device, host;
++    std::array<void*,5> sources{};
++    std::array<size_t,5> sizes{};
++
++    template<class T> void alloc(T*& p, size_t n) {
++        if (!n) return;
++        void* raw = nullptr;
++        cuda_check(cudaMalloc(&raw, n)); device.push_back(raw); p = static_cast<T*>(raw);
++    }
++    template<class T> void pin(T*& p, size_t n) {
++        if (!n) return;
++        void* raw = nullptr;
++        cuda_check(cudaHostAlloc(&raw, n, cudaHostAllocMapped)); host.push_back(raw);
++        void* mapped = nullptr;
++        cuda_check(cudaHostGetDevicePointer(&mapped, raw, 0));
++        p = static_cast<T*>(mapped);
++    }
++    Fixture(int fmt, int mode) {
++        auto& st = state;
++        st.kv_mode = mode; st.kv_int8 = fmt==kKvInt8; st.kv_q4 = fmt==kKvQ4;
++        st.n_pages = 24; st.n_slots = mode ? 4 : st.n_pages;
++        st.max_cells = st.n_pages * 4; st.idx_pooled_rows = mode==2 ? 2 : st.max_cells/4+2;
++        const size_t per = fmt==kKvQ4 ? kv_q4_bytes_per_head((int)g.head_dim) : g.head_dim*(st.kv_int8 ? 1:2);
++        const size_t rows = st.max_cells*g.n_head_kv, slot_rows = st.n_slots*4*g.n_head_kv;
++        sizes = {rows*per, rows*per, fmt==kKvInt8 ? rows*(g.head_dim/64)*2:0,
++                 fmt==kKvInt8 ? rows*(g.head_dim/64)*2:0, (size_t)st.idx_pooled_rows*g.idx_key_dim*4};
++        if (fmt==kKvQ4) {
++            alloc(st.k_q4,slot_rows*per); alloc(st.v_q4,slot_rows*per);
++            if (mode) {pin(st.host.k_q4,sizes[0]); pin(st.host.v_q4,sizes[1]);}
++            sources[0]=mode?st.host.k_q4:st.k_q4; sources[1]=mode?st.host.v_q4:st.v_q4;
++        } else if (fmt==kKvInt8) {
++            alloc(st.k_q,slot_rows*per); alloc(st.v_q,slot_rows*per);
++            alloc(st.k_scale,slot_rows*(g.head_dim/64)*2); alloc(st.v_scale,slot_rows*(g.head_dim/64)*2);
++            if (mode) {
++                pin(st.host.k_q,sizes[0]); pin(st.host.v_q,sizes[1]);
++                pin(st.host.k_scale,sizes[2]); pin(st.host.v_scale,sizes[3]);
++            }
++            sources[0]=mode?st.host.k_q:st.k_q; sources[1]=mode?st.host.v_q:st.v_q;
++            sources[2]=mode?st.host.k_scale:st.k_scale; sources[3]=mode?st.host.v_scale:st.v_scale;
++        } else {
++            alloc(st.k_pool,slot_rows*per); alloc(st.v_pool,slot_rows*per);
++            if (mode) {pin(st.host.k_pool,sizes[0]); pin(st.host.v_pool,sizes[1]);}
++            sources[0]=mode?st.host.k_pool:st.k_pool; sources[1]=mode?st.host.v_pool:st.v_pool;
++        }
++        alloc(st.idx_pooled,sizes[4]); sources[4]=st.idx_pooled;
++        st.idx_pooled_allocation=st.idx_pooled; st.idx_pooled_allocation_bytes=sizes[4];
++        alloc(st.page_table,st.n_pages*4);
++        if (mode==1) {
++            auto& m=st.map;
++            m.page_table=st.page_table; m.n_blocks=st.n_pages; m.n_slots=st.n_slots;
++            alloc(m.slot_block,st.n_slots*4); alloc(m.slot_stamp,st.n_slots*4); alloc(m.slot_ref,st.n_slots*4);
++            alloc(m.miss_block,st.n_slots*4); alloc(m.miss_slot,st.n_slots*4); alloc(m.ctl,kKvCtlInts*4);
++        } else if (mode==2) {
++            kv_ring_table(st.page_table,st.n_pages,st.n_slots,nullptr);
++        }
++    }
++    void fill(uint8_t salt) {
++        for (size_t i=0;i<sources.size();++i) {
++            std::vector<uint8_t> data(sizes[i]);
++            for (size_t j=0;j<data.size();++j) data[j]=(uint8_t)(salt+i*31+j*7+j/257);
++            if (!data.empty()) cuda_check(cudaMemcpy(sources[i],data.data(),data.size(),cudaMemcpyDefault));
++        }
++    }
++    ~Fixture() { for (void* p:device) cudaFree(p); for (void* p:host) cudaFreeHost(p); }
++};
++
++bool equal(const ConversationKv& a,const ConversationKv& b) {
++    return a.k==b.k && a.v==b.v && a.k_scale==b.k_scale && a.v_scale==b.v_scale && a.pooled==b.pooled;
++}
++
++std::vector<uint8_t> bytes_of(const ConversationBuffer& buf) {
++    std::vector<uint8_t> v(buf.size());
++    if (!v.empty()) check(buf.read(v.data(),0,v.size()),"buffer read");
++    return v;
++}
++
++// the exact payload bytes of an image (ConversationKv::bytes() counts segment capacity, not size)
++size_t size_sum(const ConversationKv& img) {
++    return img.k.size()+img.v.size()+img.k_scale.size()+img.v_scale.size()+img.pooled.size();
++}
++
++int main() {
++    int devices=0;
++    if (cudaGetDeviceCount(&devices)!=cudaSuccess || !devices) return 77;
++    const auto shapes=strata::kernels::qsa_real_shapes();
++    for (int fmt : std::array<int,3>{kKvF16,kKvInt8,kKvQ4}) for (int mode : {0,1,2}) {
++        Fixture f(fmt,mode);
++        const bool index=mode!=2;
++        for (const int64_t upto : {0LL,4LL,5LL,63LL,64LL,96LL}) {
++            std::string err;
++            f.fill(13);
++            cuda_check(cudaDeviceSynchronize());
++            ConversationKv full,whole;
++            check(conversation_kv_save(full,f.state,f.g,upto,index,err),"full save");
++            // a delta based at zero is the full capture itself
++            check(conversation_kv_save_delta(whole,f.state,f.g,upto,index,0,err),"delta from zero");
++            check(whole.row_base==0 && whole.cells==full.cells && whole.pooled_rows==full.pooled_rows &&
++                  equal(full,whole),"delta at zero equals the full capture");
++            check(conversation_kv_delta_bytes(f.state,f.g,upto,index,0)==size_sum(full),"estimate equals the delta from zero");
++            for (const int64_t base : {1LL,3LL,4LL,5LL,63LL}) if (base<=upto) {
++                ConversationKv tail;
++                check(conversation_kv_save_delta(tail,f.state,f.g,upto,index,base,err),"delta save");
++                const int64_t whole_cells=(base/shapes.page_size)*shapes.page_size;
++                check(tail.row_base==whole_cells,"row base is the completed cells");
++                check(tail.cells==full.cells-whole_cells &&
++                      tail.pooled_rows==full.pooled_rows-(index?base/shapes.idx_block:0),"delta rows complete the image");
++                // every delta part is exactly the tail of the full image's part, byte for byte
++                const std::array<const ConversationBuffer*,5> tl={&tail.k,&tail.v,&tail.k_scale,&tail.v_scale,&tail.pooled};
++                const std::array<const ConversationBuffer*,5> ful={&full.k,&full.v,&full.k_scale,&full.v_scale,&full.pooled};
++                size_t est=0;
++                for (size_t i=0;i<5;++i) {
++                    const auto b=bytes_of(*tl[i]),c=bytes_of(*ful[i]);
++                    check(b.size()<=c.size(),"delta fits the image");
++                    check(std::equal(b.begin(),b.end(),c.begin()+(c.size()-b.size())),"delta is the image tail");
++                    est+=b.size();
++                }
++                check(est==conversation_kv_delta_bytes(f.state,f.g,upto,index,base),"estimate equals the delta bytes");
++                // a page-aligned base is a journal boundary: full == prefix save ++ delta, byte for byte, in the
++                // four K/V parts.  The indexer part does not concatenate: every saved image carries its own
++                // moving spare row (layout adds upto/idx_block+1), so the prefix's pool only has to agree with
++                // the full image on the completed rows before the base
++                if (whole_cells==base) {
++                    ConversationKv prefix;
++                    check(conversation_kv_save(prefix,f.state,f.g,base,index,err),"prefix save");
++                    const std::array<const ConversationBuffer*,5> pre={&prefix.k,&prefix.v,&prefix.k_scale,&prefix.v_scale,&prefix.pooled};
++                    for (size_t i=0;i<4;++i) {
++                        const auto a=bytes_of(*pre[i]),b=bytes_of(*tl[i]),c=bytes_of(*ful[i]);
++                        check(a.size()+b.size()==c.size(),"aligned prefix plus delta byte count");
++                        check(std::equal(a.begin(),a.end(),c.begin()),"prefix is the image head");
++                    }
++                    if (index) {
++                        const auto a=bytes_of(*pre[4]),c=bytes_of(*ful[4]);
++                        const size_t head=size_t(base/shapes.idx_block)*f.g.idx_key_dim*4;
++                        check(head<=a.size() && head<=c.size(),"prefix pool covers the completed rows");
++                        check(std::equal(a.begin(),a.begin()+head,c.begin()),"prefix pool agrees on the completed rows");
++                    }
++                }
++            }
++        }
++        std::string err;
++        ConversationKv none;
++        for (const int64_t bad : {-1LL,97LL,(long long)std::numeric_limits<int64_t>::max()}) {
++            check(!conversation_kv_save_delta(none,f.state,f.g,96,index,bad,err),"delta refuses a base outside the extent");
++            check(conversation_kv_delta_bytes(f.state,f.g,96,index,bad)==0,"estimate refuses a base outside the extent");
++        }
++    }
++    // the F1 seam: a delta layer round-trips through a v2 session file with its row_base and bytes
++    {
++        Fixture f(kKvInt8,1);
++        std::string err;
++        f.fill(29);
++        cuda_check(cudaDeviceSynchronize());
++        ConversationKv tail;
++        check(conversation_kv_save_delta(tail,f.state,f.g,64,true,32,err),"delta for the file seam");
++        check(tail.row_base==32 && tail.cells==32,"the seam delta carries its rows");
++        SavedConversation meta,back;
++        meta.kv.push_back(std::move(tail));
++        const SessionFileIdentity id{0x1122334455667788ull,0x99aabbcc00112233ull};
++        const std::filesystem::path p=std::filesystem::temp_directory_path()/"journal_kv_delta_v2.bin";
++        size_t wn=0,rn=0;
++        check(session_file_write(p.string(),meta,id,wn,err),"write the delta layer file");
++        SavedConversation probe;
++        SessionReadLimits limits;
++        check(session_file_read(p.string(),id,back,rn,err,limits),"read the delta layer file");
++        check(back.kv.size()==1 && back.kv[0].row_base==32 && back.kv[0].cells==32,"the seam keeps row_base and cells");
++        const ConversationKv& want=meta.kv[0];
++        check(back.kv[0].format==want.format && back.kv[0].heads==want.heads && back.kv[0].head_dim==want.head_dim &&
++              back.kv[0].page_size==want.page_size && back.kv[0].pooled_rows==want.pooled_rows &&
++              back.kv[0].idx_dim==want.idx_dim && equal(back.kv[0],want),"the seam keeps the geometry and every byte");
++        std::filesystem::remove(p);
++    }
++    std::printf("conversation_kv_delta_test: %d checks passed\n",checks);
++    return 0;
++}
+diff --git a/engine/src/core/conversation_snapshot.cpp b/engine/src/core/conversation_snapshot.cpp
+index cb7988394..5c54d1585 100644
+--- a/engine/src/core/conversation_snapshot.cpp
++++ b/engine/src/core/conversation_snapshot.cpp
+@@ -561,6 +561,88 @@ bool conversation_kv_save(ConversationKv& image, const QsaState& st, const Model
+     return true;
+ }
+ 
++namespace {
++// journal-kv: the bytes a delta at `base_tokens` keeps from a full capture — the same prefix
++// conversation_kv_save's reuse keeps (completed pages for K/V and their scales, indexer rows strictly
++// before the first rewritten token), so base bytes plus delta bytes equal the full image byte for byte.
++std::array<size_t, 5> journal_keep(const Layout& l, const ModelGeometry& g, int64_t base_tokens, bool index) {
++    const auto s = strata::kernels::qsa_real_shapes();
++    const int64_t whole_cells = (base_tokens / l.page_size) * l.page_size;
++    const int64_t pooled_rows = index ? base_tokens / s.idx_block : 0;
++    std::array<size_t, 5> keep{};
++    for (size_t i = 0; i < 4; ++i) {
++        const size_t part = i == 1 ? l.value_data : i == 2 ? l.scales : i == 3 ? l.value_scales : l.data;
++        keep[i] = l.cells ? (part / size_t(l.cells)) * size_t(whole_cells) : 0;
++    }
++    keep[4] = size_t(pooled_rows) * g.idx_key_dim * 4;
++    return keep;
++}
++
++// false, with why, when a delta at `base_tokens` cannot be taken from this state.
++bool journal_base_ok(const QsaState& st, const Layout& l, const ModelGeometry& g, int64_t upto, bool index,
++                     int64_t base_tokens, std::string& error) {
++    if (st.shared_kv) { error = "conversation journal delta: shared K/V layers have no host pool tail"; return false; }
++    if (base_tokens < 0 || base_tokens > upto) { error = "conversation journal delta: row base outside the extent"; return false; }
++    const auto keep = journal_keep(l, g, base_tokens, index);
++    const auto s = strata::kernels::qsa_real_shapes();
++    if ((base_tokens / l.page_size) * l.page_size > l.cells ||
++        (index ? base_tokens / s.idx_block : 0) > l.pooled_rows) {
++        error = "conversation journal delta: state shrank under the row base"; return false;
++    }
++    for (size_t i = 0; i < keep.size(); ++i) {
++        const size_t part = i == 1 ? l.value_data : i == 2 ? l.scales : i == 3 ? l.value_scales : l.data;
++        if (keep[i] > part) { error = "conversation journal delta: row base beyond the payload"; return false; }
++    }
++    return true;
++}
++} // namespace
++
++// journal-kv F2: capture only the rows past `base_tokens` (see the header).  The copy is synchronous and
++// unparked: a delta is one tail per turn (~11 MB at the IQ3_S geometry), not the whole K/V.
++bool conversation_kv_save_delta(ConversationKv& out, const QsaState& st, const ModelGeometry& g,
++                                int64_t upto, bool index, int64_t base_tokens, std::string& error) {
++    Layout l{};
++    if (!layout(st, g, upto, index, l, error)) return false;
++    if (!valid(st, l, upto, error)) return false;
++    if (!journal_base_ok(st, l, g, upto, index, base_tokens, error)) return false;
++    const auto s = strata::kernels::qsa_real_shapes();
++    const int64_t whole_cells = (base_tokens / l.page_size) * l.page_size;
++    const int64_t pooled_base = index ? base_tokens / s.idx_block : 0;
++    out.format = l.format;
++    out.cells = l.cells - whole_cells;
++    out.heads = g.n_head_kv;
++    out.head_dim = g.head_dim;
++    out.page_size = l.page_size;
++    out.pooled_rows = l.pooled_rows - pooled_base;
++    out.idx_dim = g.idx_key_dim;
++    out.row_base = whole_cells;
++    out.dev_tag = 0;
++    const std::array<size_t, 5> sizes = {l.data, l.value_data, l.scales, l.value_scales, l.pooled};
++    const std::array<size_t, 5> keep = journal_keep(l, g, base_tokens, index);
++    const auto src = pools(st);
++    const std::array<ConversationBuffer*, 5> dst = {&out.k, &out.v, &out.k_scale, &out.v_scale, &out.pooled};
++    for (size_t i = 0; i < dst.size(); ++i) {
++        dst[i]->resize(sizes[i] - keep[i]);
++        if (!dst[i]->visit(0, sizes[i] - keep[i], [&](uint8_t* p, size_t n, size_t at) {
++                return transfer(p, src[i] ? static_cast<const uint8_t*>(src[i]) + keep[i] + at : nullptr, n, error);
++            })) return false;
++    }
++    return true;
++}
++
++size_t conversation_kv_delta_bytes(const QsaState& st, const ModelGeometry& g,
++                                   int64_t upto, bool index, int64_t base_tokens) {
++    Layout l{};
++    std::string error;
++    if (!layout(st, g, upto, index, l, error) || !valid(st, l, upto, error) ||
++        !journal_base_ok(st, l, g, upto, index, base_tokens, error)) return 0;
++    const std::array<size_t, 5> sizes = {l.data, l.value_data, l.scales, l.value_scales, l.pooled};
++    const std::array<size_t, 5> keep = journal_keep(l, g, base_tokens, index);
++    size_t bytes = 0;
++    for (size_t i = 0; i < sizes.size(); ++i) bytes += sizes[i] - keep[i];
++    return bytes;
++}
++
+ bool conversation_kv_validate(const ConversationKv& image, const QsaState& st, const ModelGeometry& g,
+                               int64_t upto, bool index, std::string& error) {
+     Layout l{};
+-- 
+2.53.0
+

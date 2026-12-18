@@ -20,10 +20,12 @@ de [HISTORIA.md](HISTORIA.md).
 ## Qué produce hoy esta caja (era actual)
 
 La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
-motor propio **`0.1.80.1`** —base tag v0.2.31 + nuestros 4 parches (ver
+motor propio **`0.1.83.1`** —base tag v0.2.33 + nuestra serie (ver
 [patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, contexto
 94.000, **con visión**, servido en la red local. La config real está en
-[configs/0.1.80.1/](configs/0.1.80.1/).
+[configs/0.1.83.1/](configs/0.1.83.1/). Como familia alternativa sirve también
+**Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal, geometría q4_lite, drafter
+DFlash2 w4); el usuario elige el brazo en cada arranque.
 
 Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La ejecución
 auditada **más cercana a la configuración actual** es la pareja del 14-12 (motor `0.1.80`
@@ -48,11 +50,27 @@ reportadas por `audit-bench.py` —:
 Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
 versión midieron **plano**: esta caja no ha vuelto a ganar velocidad, y las últimas
 promociones se justifican por mantenimiento. Es un resultado honesto y lo decimos tal cual.
+La única ganancia de velocidad del tramo final (15–18/12) es para el brazo alternativo Qwen4:
+el drafter DFlash2 w4 le dio **+3,8 % en chat**; IQ3_S sigue plano.
 
 Lo que hizo posible esta caja no desapareció con el corte: la ruta GDN chunked, el drafter
 DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheKV e IL-mmvq
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
 era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
+
+## Estado actual (18-12-2026)
+
+Motor **propio `0.1.83.1-linux-x86_64-hip-local`** = tag oficial v0.2.33 + nuestra serie
+(porte del escritor asíncrono con ajuste ADR-U10, IL-mmvq variante mmB, guards q4lite y stamp
+local; ver [patches/era-actual/series-engine-v0.2.33.patch](patches/era-actual/)), SDK ROCm
+10.3. Como vueltas atrás instaladas: `0.1.81.1` y `0.1.80.1`. En uso dos familias, a elección
+del usuario en cada arranque: **IQ3_S con visión** (contexto 94.000, caché de conversación en
+disco persistente con escritor asíncrono, vector de control) y **Qwen4-35B-A3B UD-Q8_K_XL con
+visión** (motor principal con geometría q4_lite, drafter DFlash2 w4 adoptado el 17-12,
+contexto >64k verificado en vivo). El trabajo vive en `~/Strata-upstream`, rama re-baseada
+`local/up11-rebase-0233` sobre el tag v0.2.33. En una rama aparte, el **journal KV propio**,
+validado en producción el 18-12 pero aún sin instalar como motor (pendiente del usuario). La
+siguiente base oficial, v0.2.34 (motor `0.1.84`), está sondeada en seco y en evaluación.
 
 ## Por dónde empezar
 
@@ -65,14 +83,15 @@ era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
    el resultado de cada experimento, positivos y negativos.
 6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
-   actual, con dos generaciones (las divergencias sobre v0.2.16 y las 4 sobre v0.2.31).
+   actual, con tres generaciones (las divergencias sobre v0.2.16, las 4 sobre v0.2.31, y la
+   serie sobre v0.2.33 con el journal KV propio).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
    subcarpetas por versión.
-8. [benches/](benches/) — 19 ejecuciones de la era anterior y 15 de la actual, para que
+8. [benches/](benches/) — 19 ejecuciones de la era anterior y 24 de la actual, para que
    audites las tablas.
 9. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza.
 
-## Estado actual (15-12-2026)
+### Estado a 15-12 (publicado el 15-12)
 
 Motor **propio `0.1.80.1-linux-x86_64-hip-local`** = tag oficial v0.2.31 + nuestros 4
 parches actuales (ver [patches/era-actual/](patches/era-actual/)), SDK ROCm 10.3. Como
