@@ -25,13 +25,19 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-  La era siguió rebaseando hasta **v0.2.33** (actualizado 18-12): el motor de producción
-  **`0.1.83.1`** es el tag v0.2.33 + nuestra serie publicada en
-  [patches/era-actual/series-engine-v0.2.33.patch](patches/era-actual/) (escritor asíncrono con
-  ajuste ADR-U10, IL-mmvq variante mmB, guards q4lite y stamp local). El **journal KV** de la
-  rama `local/journal-kv-0233` es trabajo nuestro de principio a fin (diseño, código y gates),
-  sin procedencia externa: sus parches van en `patches/era-actual/journal-kv/`.
-- **IL-mmvq en la ruta HIP** (los motores `0.1.57.91`, `0.1.62.90` y `0.1.62.91`): el trabajo
+  La era siguió rebaseando hasta **v0.2.34** (actualizado 18-12, noche): el motor de
+  producción **`0.1.84.1`** es el tag v0.2.34 + nuestra serie, que para esta era publicamos
+  como dos diffs acumulados —[series-engine-v0.2.34.patch](patches/era-actual/) y
+  [series-serve-v0.2.34.patch](patches/era-actual/); este último sustituye a los parches
+  sueltos 0006 y 0010 de la era anterior: mismo contenido— (escritor asíncrono con ajuste
+  ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite y stamp local).
+  El **journal KV** es trabajo nuestro de principio a fin (diseño, código y gates), sin
+  procedencia externa: sus fases completas, F1–F6, van como parches por fase en
+  `patches/era-actual/journal-kv-0234/` (la cadena sobre v0.2.33 queda en `journal-kv/`).
+  Desde el 18-12 (noche) el journal está activo en todos los brazos, promovido tras pasar
+  sus gates y el uso real.
+- **IL-mmvq en la ruta HIP** (desde los motores `0.1.57.91`/`0.1.62.9x` hasta la variante
+  «mmB» que viaja en la serie actual, `0.1.80.1` → `0.1.84.1`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Nosotros portamos esas mejoras a nuestra base, abrimos las
   familias de kernels a HIP y añadimos el control de paridad; el porteo lo verificamos aquí
@@ -41,11 +47,13 @@
   Nosotros solo lo aplicamos sobre una etiqueta concreta y lo medimos; el diff que publicamos
   en `patches/` lleva el autor original (kinoyu-ai) en el commit. No está enviado a Strata:
   quien puede enviarlo arriba es su autor, no nosotros.
-- **Guardas anti-bucle de agente (opt-in, en la rama desde el 15-12)**: la idea y el código
+- **Guardas anti-bucle de agente (opt-in por config, en uso desde el 15-12)**: la idea y el código
   original son del fork público de **AlligatorDan** ([github.com/AlligatorDan/Strata-7900XTX](https://github.com/AlligatorDan/Strata-7900XTX),
   rama `q4-turbo-gfx1100`); nosotros lo portamos a nuestra base y lo activamos por config.
-  Parche suelto: `patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`.
-  No está enviado a Strata.
+  Publicado primero como parche suelto (`patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`),
+  desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch`. No está enviado a Strata.
+  Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12): si upstream
+  los absorbe en v0.2.35+, vendrán del clon sin trabajo nuestro.
 - **Wheels GPU (ROCm/TheRock)**: la release empaqueta `7.10.0a20251120` (`gfx120X-all`);
   producción corre sobre un **runtime ROCm propio 10.3.0a20261030 con hipBLASLt 1.5.0**
   (wheels `nightly.repo.amd.com`, instalados aparte y apuntados con `lib_dirs`, sin
@@ -53,12 +61,18 @@
   con el afinador de Strata (168 filas). Ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
   Sin ROCm en el sistema.
 - **llama.cpp**: fijado en `3cf03257` (el pin del repositorio Strata de aquella rama).
-- **Modelo**: Qwen3.8-Flash-Next en cuantizaciones **IQ3_XXS** e **IQ3_S**, ambas en
+- **Modelos**: Qwen3.8-Flash-Next en cuantizaciones **IQ3_XXS** e **IQ3_S**, ambas en
   producción **IQ3_S** desde el 12-11 (IQ3_XXS fue el modelo de producción hasta esa
   fecha y queda como alternativa para contexto largo); packs `…-GSQ-RCO-…` descargados por el propio setup de Strata.
   Vector de control de negación: `Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf`, publicado en
   [alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF](https://huggingface.co/alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF)
   (la dirección de negativa procede de los pesos de huihui-ai; verificado el 17-11).
+  Como **familia alternativa** se sirve también **Qwen4-35B-A3B** en la cuantización
+  **UD-Q8_K_XL** de **Unsloth** (descarga con `hf download`; los ficheros derivados del brazo
+  —`trunk40.gguf`, el pack, la PLE-Q8_0 standalone y el `mmproj-BF16.gguf`— los preparamos
+  en esta caja con el molde de Strata, reutilizando por hardlink lo que ya estaba). Su
+  drafter, **DFlash2 (ventana 4)**, viene de la base oficial de Strata; el cambio de cabezal
+  MTP a DFlash2 fue una elección propia medida (A/B del 17-12, en [RESULTADOS.md](RESULTADOS.md)).
 - **Vocabularios de borradores** (`data/draft_vocab_es.bin` y
   `data/draft_vocab_es-modern.bin`): propios, generados en esta caja a partir de corpus de
   chats reales en español; cómo se generan, en [data/README.md](data/README.md).
