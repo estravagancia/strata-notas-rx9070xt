@@ -5,8 +5,8 @@
 # producción en marcha no cabe un segundo engine: ~55/61 GiB):
 #   bench/run-bench.sh LABEL [--det] [--extra "args engine..."] [--config archivo.json]
 #
-# Crea bench/runs/<YYYY-MM-DD-HHMM>-<LABEL>/ con SOLO los datos de esta corrida:
-#   server.log         log del motor de esta corrida (los logs de producción no se tocan)
+# Crea bench/runs/<YYYY-MM-DD-HHMM>-<LABEL>/ con SOLO los datos de esta ejecución:
+#   server.log         log del motor de esta ejecución (los logs de producción no se tocan)
 #   serve-stdout.log   salida del serve
 #   strata-bench.json  config exacta usada (copia con "log" y args ajustados)
 #   meta.txt           procedencia: engine + BUILD.json, sha256 de configs, args reales, tabla tuning
@@ -138,7 +138,7 @@ sleep 20   # margen para el primer warm-up del engine
 
 RC=0
 for n in 1 2; do
-  echo "== bench corrida $n / 2 =="
+  echo "== bench ejecución $n / 2 =="
   $PY tools/strata_bench.py --url "$URL" $BENCH_EXTRA --out "$RUNDIR/run$n" > "$RUNDIR/bench-run$n.log" 2>&1
   RC=$?
   tail -n 15 "$RUNDIR/bench-run$n.log"

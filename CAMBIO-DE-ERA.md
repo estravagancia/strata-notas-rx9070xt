@@ -101,7 +101,7 @@ Las flags del motor son **las mismas** de la era anterior: mismo pack, mismos mo
 mismo contexto de 94.000, KV en int8 con 16.384 residentes, anillo de prompt, DFlash2,
 CacheKV en disco. *(Estado del 18-11, así se publicó; luego la era siguió: el brazo de
 producción subió a contexto 131.072 con vector de control y el journal KV se sumó a la
-serie — tercer addendum al final.)* Lo que cambia es de dónde se arranca y dos decisiones de uso ajenas al
+serie — tercer addendum.)* Lo que cambia es de dónde se arranca y dos decisiones de uso ajenas al
 motor:
 
 - El servidor y las configs viven ahora en el clon nuevo (`terminal/`), con sus propios

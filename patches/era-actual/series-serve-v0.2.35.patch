@@ -679,7 +679,7 @@ index 000000000..01d9163a9
 +)
 +
 +ALLOWED = (
-+    "http://192.168.0.35:8081/status",                   # this server's own LAN address: allowed on purpose
++    "http://127.0.0.1:8081/status",                      # this server's own LAN address: allowed on purpose
 +    "http://10.0.0.5/x.png",
 +    "http://172.16.9.9/x.png",
 +    "http://1.1.1.1/x.png",

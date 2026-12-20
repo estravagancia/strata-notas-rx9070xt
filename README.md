@@ -123,7 +123,7 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    v0.2.34 y v0.2.35).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
    subcarpetas por versión.
-8. [benches/](benches/) — 19 ejecuciones de la era anterior y 24 de la actual, para que
+8. [benches/](benches/) — 19 ejecuciones de la era anterior y 26 de la actual, para que
    audites las tablas.
 9. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza.
 

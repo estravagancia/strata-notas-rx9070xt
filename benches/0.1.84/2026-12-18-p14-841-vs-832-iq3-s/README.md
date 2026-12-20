@@ -9,10 +9,10 @@ sobre `v0.2.33`).
 - `bench/bench-iq3_s-832.json` (puerto 8096) y `bench/bench-iq3_s-841.json` (puerto 8097):
   byte-idénticos salvo `exe`/`log`/`port` (verificado por diff estructural). Suite corta,
   chunk forzado 16 (`STRATA_GFX12_CHUNK=16`), `STRATA_JOURNAL_KV=1` + `STRATA_DISK_CACHE_ASYNC=1`
-  en ambos, misma tabla hipBLASLt 100500, sin solape entre corridas ni producción residente.
+  en ambos, misma tabla hipBLASLt 100500, sin solape entre ejecuciones ni producción residente.
 - Componentes usados como exe: `0.1.83.2-linux-x86_64-hip-local` y `0.1.84.1-linux-x86_64-hip-local`.
 
-## Corridas
+## Ejecuciones
 - `2026-12-18-1351-832-iq3-s/` y `2026-12-18-1355-841-iq3-s/` (run1 = warm-up, run2 = válida).
 - Audits (`audit-832-841.txt`): **FATAL=0 en ambos**; cero eventos non-finite/#879; cero rechazos
   de journal (`cannot be extended` = 0); `waited` 20 en ambos = válvula ADR-U10 normal.

@@ -16,9 +16,8 @@ alineadas, con sus launchers. El motor de la era es el componente instalado `0.1
 
 ## Saneado (regla del repo)
 
-En estas copias se ha sustituido la `"host"` de la red local (`192.168.0.35`) por
-`"127.0.0.1"`. Rutas y puertos quedan intactos: el puerto de producción es 8081 y los de
-bench 8094–8103.
+En estas copias se ha sustituido la IP LAN de la caja por `"127.0.0.1"`. Rutas y puertos
+quedan intactos: el puerto de producción es 8081 y los de bench 8094–8103.
 
 ## Notas de contenido
 - **Difusiones reales contra la copia `0.1.84.1/`** (comparadas campo a campo, no de
