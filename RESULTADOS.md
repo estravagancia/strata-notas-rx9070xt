@@ -235,7 +235,7 @@ decodificación sin cambio (63–79 tok/s). [Serie](benches/0.1.81-0.1.83/2026-1
 
 ### Cierre de era: `0.1.84.1` vs `0.1.83.2` (18-12, base v0.2.34) — sin regresión
 
-Primera pareja de la caja corrida **con la configuración de producción**: ambos brazos con el
+Primera pareja de la caja ejecutada **con la configuración de producción**: ambos brazos con el
 mismo pack y el mismo drafter que los brazos vivos (`strata1.q4_0-selq4`) y muestreo
 temperature 0,7 en la suite (verificado en sus `strata-bench.json`); siguen sin visión ni
 vector de control, y la suite es corta. Brazos byte-idénticos salvo exe/log/port; ambos con
@@ -324,6 +324,26 @@ y vigilar el decode y la guarda de RAM, no el número del techo.
 (válvula ADR-U10 normal), cero alarmas de crecimiento. La cache de expertos subió del 70-77 % del
 arranque a máximos del 86 % en la sesión larga; las lecturas K/V acertaron VRAM un 84-98 % y el
 resto se sirvió de RAM sin caídas perceptibles de velocidad.
+
+**Capturas de la sesión** (aportadas por el autor; panel de control del propio servidor con el
+motor `0.1.85.1` en marcha, 02:01–02:02 de la noche medida). Son las pestañas del panel de
+recursos durante la conversación larga: Procesador, Memoria, GPU (en dos momentos) y la unidad
+de disco. El techo que muestran las tarjetas es el de la sesión medida (236.000) y el panel llega
+a marcar 173,2k como máximo acumulado de contexto. Atención: los contadores del panel son
+lecturas vivas del motor y no la misma vara de medir que el método del banner, así que sus
+cifras no son comparables con las tablas de arriba (los valores concretos se leen en las
+propias imágenes):
+
+- [Procesador](img/2026-12-20-0201-procesador.png): CPU al 1 %, GPU al 40 % con 20,2/32 GB de
+  VRAM, RAM 42,9/62 GB; 198,3k tokens de conversación marcados por el panel.
+- [Memoria](img/2026-12-20-0201-memoria.png): uso máximo de memoria del proceso (50,5 GiB: el
+  techo que motiva la guarda de RAM) y el detalle de procesos.
+- [GPU, primer momento](img/2026-12-20-0201-gpu.png): el panel marca 173,2k de contexto máximo
+  acumulado sobre el techo de 236.000.
+- [Unidad de disco de 1 TB](img/2026-12-20-0201-disco-unidad-1tb.png): lecturas y escrituras por
+  segundo de la unidad donde escriben el journal KV y el escritor asíncrono (inferencia).
+- [GPU, dos minutos después](img/2026-12-20-0202-gpu-cierre.png): mismo panel en un segundo
+  momento de la misma conversación.
 
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)
 
