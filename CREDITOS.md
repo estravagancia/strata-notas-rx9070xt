@@ -25,10 +25,12 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-  La era siguió rebaseando hasta **v0.2.34** (actualizado 18-12, noche): el motor de
-  producción **`0.1.84.1`** es el tag v0.2.34 + nuestra serie, que para esta era publicamos
-  como dos diffs acumulados —[series-engine-v0.2.34.patch](patches/era-actual/) y
-  [series-serve-v0.2.34.patch](patches/era-actual/); este último sustituye a los parches
+  La era siguió rebaseando hasta **v0.2.35** (actualizado 20-12): el motor de
+  producción **`0.1.85.1`** es el tag v0.2.35 + nuestra serie (re-plantada completa el
+  19-12), que publicamos como dos diffs acumulados por era —
+  [series-engine-v0.2.35.patch](patches/era-actual/) y
+  [series-serve-v0.2.35.patch](patches/era-actual/); los de v0.2.34 quedan al lado como
+  historia de esa generación, y los serve de `.34` sustituyeron a su vez a los parches
   sueltos 0006 y 0010 de la era anterior: mismo contenido— (escritor asíncrono con ajuste
   ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite y stamp local).
   El **journal KV** es trabajo nuestro de principio a fin (diseño, código y gates), sin
@@ -37,7 +39,7 @@
   Desde el 18-12 (noche) el journal está activo en todos los brazos, promovido tras pasar
   sus gates y el uso real.
 - **IL-mmvq en la ruta HIP** (desde los motores `0.1.57.91`/`0.1.62.9x` hasta la variante
-  «mmB» que viaja en la serie actual, `0.1.80.1` → `0.1.84.1`): el trabajo
+  «mmB» que viaja en la serie actual, `0.1.80.1` → `0.1.85.1`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Nosotros portamos esas mejoras a nuestra base, abrimos las
   familias de kernels a HIP y añadimos el control de paridad; el porteo lo verificamos aquí
@@ -51,9 +53,11 @@
   original son del fork público de **AlligatorDan** ([github.com/AlligatorDan/Strata-7900XTX](https://github.com/AlligatorDan/Strata-7900XTX),
   rama `q4-turbo-gfx1100`); nosotros lo portamos a nuestra base y lo activamos por config.
   Publicado primero como parche suelto (`patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`),
-  desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch`. No está enviado a Strata.
-  Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12): si upstream
-  los absorbe en v0.2.35+, vendrán del clon sin trabajo nuestro.
+  desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch` y en la actual dentro de
+  `series-serve-v0.2.35.patch`. No está enviado a Strata.
+  Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12, revisada
+  el 20-12: `v0.2.35` no los absorbió — grep de los ids en la etiqueta = vacío — y siguen en
+  lista de espera): si upstream los absorbe algún día, vendrán del clon sin trabajo nuestro.
 - **Wheels GPU (ROCm/TheRock)**: la release empaqueta `7.10.0a20251120` (`gfx120X-all`);
   producción corre sobre un **runtime ROCm propio 10.3.0a20261030 con hipBLASLt 1.5.0**
   (wheels `nightly.repo.amd.com`, instalados aparte y apuntados con `lib_dirs`, sin

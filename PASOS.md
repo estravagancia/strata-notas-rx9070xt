@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16 → v0.2.33, motores 0.1.62.9x … 0.1.83.1 (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.35, motores 0.1.62.9x … 0.1.85.1 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -144,6 +144,35 @@ incluye argv+env), y #879 apareció por primera vez a contextos pequeños (28.54
 recuperación funcionando. Decisión ADR-U12: no portar los PRs abiertos del fork de las
 guardas; esperar a v0.2.35+. Detalle completo en el tercer addendum de
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
+## 19-12 — v0.2.35, adoptada el día que salió; la ventana K/V elástica encendida
+
+Por primera vez no esperamos: la Fase A sobre `v0.2.35` (595 commits sobre `.34`) no encontró
+ningún parche propio absorbido, y el re-plantado de la serie (177 commits, rama
+`local/up13-rebase-0235`) tropezó solo con los 4 conflictos conocidos (stamp, `server.py`,
+registro y SETTINGS). Gates completos verdes —ctest con solo los 5 fallos conocidos,
+**py-serve 3177 OK / 0 defectos**— y el motor `0.1.85.1` instalado. El A/B de era contra
+`0.1.84.1` no mostró regresión; el usuario cerró la cuenta «sin más mediciones»: la duda que
+quedó (un posible −10 % en prefill 4K) no pasaba de ruido entre ejecuciones. Ese día también
+se cerró el experimento de reciclaje de expertos (el LRU no: el perfil ya decide por
+frecuencia) y se quedó con su único ganador, el calentamiento `ADAPT_MID`, en los tres brazos
+IQ3_S. Y apareció una receta venida de fuera: el brazo `spec5kv16` (spec 5 + 16.384 celdas
+K/V residentes) nació de mirar el proyecto **PolyStrata** —independiente, construido sobre el
+motor de Strata— y probar su receta con nuestros benches. Detalle en el cuarto addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
+## 20-12 — 236.000 de contexto en uso real: la medida que invierte el consejo
+
+Producción en `0.1.85.1` y `--max-context` subido a **236.000** en el brazo en uso, con la
+ventana K/V elástica en todos los brazos IQ3_S. La caja publicó su primera medida
+observacional a esta altura (262 generaciones con ~228k de conversación viva): **cero
+generaciones por debajo de 45 tok/s**, decodificación mediana 70 tok/s, y el coste en frío
+resultó ser una fórmula simple — **prefill ≈ tokens ÷ 3.300**, medido a 169k (50,2 s) y a
+222k (66,9 s)—. La lección contradice el consejo habitual de bajar el contexto cuando la
+memoria es el límite: con ventana elástica se paga por uso, no por techo, y a 131k cruzar el
+techo costaba perder el prefijo de golpe («0 reused» de 49 s en plena conversación). La
+medida completa y el pase de 165 segmentos de logs que convirtió los «bajones» en dato de
+colas por configuración, en [RESULTADOS.md](RESULTADOS.md) (entrada del 20-12).
 
 ---
 

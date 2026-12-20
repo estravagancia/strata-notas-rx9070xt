@@ -3,7 +3,7 @@
 | carpeta | contenido |
 |---|---|
 | [`era-anterior/`](era-anterior/) | los 6 ficheros de la época 0.1.49–0.1.57.x (incluido el parche CacheKV del fork ajeno kinoyu-ai, que sigue vivo en los motores nuevos) con su tabla de estado |
-| [`era-actual/`](era-actual/) | tres generaciones: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11), los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12) y la serie sobre v0.2.33 con el journal KV propio (añadida el 18-12) |
+| [`era-actual/`](era-actual/) | cuatro generaciones: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11), los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12), la serie sobre v0.2.33 con el journal KV propio (añadida el 18-12) y la serie acumulada sobre v0.2.35 (añadida el 20-12) |
 
 Contexto del corte: [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 
@@ -62,6 +62,20 @@ worktree desechable el 18-12).
 | `series-engine-v0.2.33.patch` | diff acumulado de nuestros cambios sobre `engine/` entre el tag v0.2.33 y la rama `local/up11-rebase-0233`: sustituye al 0009 (era .31) — escritor asíncrono con ajuste ADR-U10, **variante mmB de IL-mmvq** (rechazamos el knob upstream #9686 y mantenemos nuestro control gfx12), guards q4lite y stamp local | es el motor `0.1.83.1` en producción; gates completos verdes el 16-12 |
 | `0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch` | porte de las guardas anti-bucle de agente del fork AlligatorDan (detectan repeticiones idénticas de llamadas a herramientas y cortan el bucle), activación opt-in por config | aplicado en la rama desde el 15-12; py-serve verde con ellas; decisión de activar por brazo, pendiente |
 | `journal-kv/` (6 parches) | los dos primeros llevan el **diseño y el plan** del journal KV incremental en markdown; cuatro commits de código F1–F4: session file v2 con `row_base` por capa, captura de cola delta, entradas segmentadas del disk cache (índice `STKVIX2`) con commit atómico y recuperación, restore multi-segmento y activación opt-in `STRATA_JOURNAL_KV=1` | rama `local/journal-kv-0233`; gates verdes + A/B sin regresión + validado en producción el 18-12 (ver [benches/0.1.81-0.1.83/](../benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/)); NO es aún un componente instalado |
+
+## era-actual/ — cuarta generación: serie acumulada sobre v0.2.35 (desde el 20-12)
+
+La cadena llegó a v0.2.35 (era P15, motor `0.1.85.1` en producción desde el 20-12
+00:11). Publicamos la divergencia como **diff acumulado** del engine y del serve sobre el
+tag limpio, generados con `git diff v0.2.35..HEAD` desde `~/Strata-upstream`, rama
+`local/up13-rebase-0235`. Los ficheros de la generación anterior sobre v0.2.34
+(`series-*-v0.2.34.patch`, `journal-kv-0234/`) quedaron en la carpeta sin sección propia;
+estos dos los sustituyen como foto de la era actual.
+
+| Fichero | Qué hace | Estado |
+|---|---|---|
+| `series-engine-v0.2.35.patch` | diff acumulado de nuestros cambios sobre `engine/` entre el tag v0.2.35 y la rama de la era (37 ficheros): la serie re-plantada completa — journal KV F1–F6 + escritor asíncrono con ajuste ADR-U10 + variante mmB de IL-mmvq + guards q4lite + stamp local | es el motor `0.1.85.1` en producción; verificado con `git apply -R --check` contra el árbol de la rama el 20-12 |
+| `series-serve-v0.2.35.patch` | diff acumulado sobre `terminal/serve` entre el tag v0.2.35 y la rama (8 ficheros): guardas anti-bucle de agente del fork AlligatorDan con sus pruebas, y los cambios propios del serve | serve de la era en producción; misma verificación `git apply -R --check` el 20-12 |
 
 Nota de vocabulario: «aplicar el parche» aquí significa `git am` (commits) o `git apply`
 (diff), siempre sobre el tag limpio indicado; no están enviados a Strata.

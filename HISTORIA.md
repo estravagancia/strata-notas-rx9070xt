@@ -347,29 +347,76 @@ decisión de no-hacer: los parches abiertos del fork amigo que nos dio las guard
 portan; si upstream los absorbe en la siguiente versión, los traemos gratis. Con esto sigue la
 crónica; el método es el mismo desde octubre.
 
+## 19 y 20 de diciembre: la versión del día, la ventana elástica y la prueba de los 236.000
+
+El viernes 19 salió **v0.2.35** (595 commits sobre la base que teníamos) y por primera vez no
+esperamos: la sonda en seco no encontró ningún parche nuestro absorbido y anunciaba los cuatro
+conflictos de siempre, así que la serie se re-plantó el mismo día. Gates completos verdes —la
+suite del servidor, **3.177 comprobaciones, cero defectos**— y el motor `0.1.85.1` instalado.
+El A/B de adopción contra `0.1.84.1` no mostró regresión; quedó una duda (un posible −10 %
+en relecturas cortas) y el usuario la cerró con un criterio que ya es costumbre de esta caja:
+**no gastar más mediciones en una diferencia que no pasa del ruido entre ejecuciones.** También
+se revisaron los PRs abiertos del fork amigo que nos dio las guardas: `v0.2.35` no los
+absorbió, siguen en lista de espera, no los portamos.
+
+Esa misma semana cerró el experimento de reciclaje de expertos con un veredicto honesto: la
+política de recencia **no** ganaba nada (el perfil de expertos ya decide por frecuencia, y
+esa es la política). De diez brazos de prueba quedó una sola cosa: un interruptor de
+calentamiento de la cache (`STRATA_ADAPT_MID`), que subió los aciertos en los arranques
+difíciles sin mover la velocidad. Se quedó con eso y se dejó lo demás.
+
+Y apareció algo nuevo en esta historia: una receta **venida de fuera**. Leyendo **PolyStrata**
+—otro proyecto, independiente, construido sobre el motor de Strata— probamos su combinación de
+especulación y memoria (lo que aquí se convirtió en el brazo `spec5kv16`): primero en su
+campo, luego con nuestros bancos. No cambió la cifra media; mejoró la cola (nadie se cae de
+velocidad), que es donde se nota en el uso.
+
+El 20 se encendió la última pieza del tramo: la **ventana K/V elástica** en todos los brazos
+del modelo principal (la memoria de conversación crece a demanda cediendo huecos de la cache
+de expertos, en lugar de reservarse de golpe) y, con eso, el techo de contexto subido a
+**236.000**. La caja publicó entonces su primera **medida observacional**: no un banco en
+frío, sino el registro completo de una jornada de uso real con una conversación viva de
+casi 228.000 tokens —262 generaciones, **ninguna por debajo de 45 tokens/s**, y el coste de
+empezar de cero resultó ser una fórmula simple: unos **3.300 tokens por segundo**, medida a
+169.000 y a 222.000, plana hasta donde probamos—. La lección invierte el consejo que se da
+siempre cuando la memoria es el límite: con ventana elástica **se paga por uso, no por
+techo**, y el techo bajo era lo que hacía daño (a 131.000, cruzarlo en una conversación
+perdía el trabajo hecho de golpe: 49 segundos para volver a leerlo todo).
+
+Para cerrar el mes, el presentimiento del usuario sobre los «bajones» de velocidad se convirtió
+en dato: un pase de 26 días de registros de la caja (165 arranques, unas 14.000
+generaciones) mostró que las caídas eran reales y dependían de la configuración —el peor
+tramo histórico tenía un 16 % de generaciones lentas, pegado a su techo de memoria—, y que
+la receta actual tiene la cola más estrecha que hemos medido nunca **al doble de contexto**
+que cualquier época anterior. Qué factor exacto lo consigue quedó sin dirimir, y se dice tal
+cual: habría hecho falta un banco controlado y no se pidió.
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números que ha ido publicando esta misma caja, columna a columna como se
 fueron midiendo: la columna central es la era anterior (motor `0.1.57.90`, ejecutada el
-14-11) y la última es la era actual (motor **`0.1.84.1`**). Cada fila dice qué ejecución dio
+14-11), la siguiente es la era `0.1.84.1` (banco del 18-12) y la última es la foto más
+reciente (motor **`0.1.85.1`**, 20-12). Cada fila dice qué ejecución dio
 el número, porque las cifras solo son comparables dentro de su era y su configuración: leer
 la tabla de izquierda a derecha tiene trampa (entre columnas cambiaron modelo, configuración
-y protocolo — ver el asterisco), y sigue sin haber una ejecución auditada con la
-configuración completa de producción actual (al A/B del 18-12 le faltan visión y vector de
-control, aunque sea el único corrido ya con el pack y el muestreo de producción). Para quien
+y protocolo — ver el asterisco), y la última columna lo es aún más: es una **medida de uso
+real, no un banco en frío**, con métricas distintas a propósito. Sigue sin haber una
+ejecución auditada con la configuración completa de producción actual (al A/B del 18-12 le
+faltan visión y vector de control, aunque sea el único corrido ya con el pack y el muestreo
+de producción). Para quien
 no conozca la unidad: un token es aproximadamente
 media palabra en español; 78–80 tokens por segundo vienen a ser unas 40 palabras por segundo,
 más rápido que la mayoría de nosotros tecleamos.
 
-| Qué hace | Antes (ancla del 23-10, `-anclaje98`) | Era anterior (14-11, `0.1.57.90`) | Ahora (era `0.1.84.1`) |
-|---|---|---|---|
-| Escribir una conversación normal | 74,6 tokens/s | **88 de media, 79,5 de mediana** *(el uso diario típico ronda ~94 y los mejores tramos de la ejecución llegan a ~112\*)* | **78,0 tokens/s de media** (A/B de cierre de era del 18-12, run2 válido — primera vez con el pack y el muestreo de producción; sin visión ni vector de control, suite corta). Con la config de validación del 14-12 (`0.1.80.1`) fueron 79,2: el tramo completo quedó **plano en velocidad** |
-| Releer y entender un texto de 4.000 tokens | 1.957,7 tokens/s | **~2.500 tokens/s** (responde en ~1,6 s) | **2.564 tokens/s** (responde en ~1,6 s; medido el 14-12 con `0.1.80.1`, configuración de validación) |
-| Releer un texto de 16.000 tokens | 2.409,4 tokens/s | **~3.500 tokens/s** (responde en ~4,6 s) | **3.575 tokens/s** (responde en ~4,5 s; igual medición del 14-12) |
-| Releer un texto de 32.000 tokens | — (no se medía) | **~3.460 tokens/s** (responde en ~9,3 s) | **3.568 tokens/s** (responde en ~9,1 s; igual medición del 14-12) |
-| Memoria de conversación | 98.000 tokens | **94.000 tokens** con IQ3_S (131.000 con IQ3_XXS) | **131.072 tokens** en la config actual (con vector de control); sesiones vivas de más de 105.000 tokens verificadas con el journal KV en uso real |
-| Recuperar del disco una conversación larga | — (no existía) | **81.166 tokens en 629 ms** † | **114.693 tokens en 775 ms** con el journal KV (18-12, uso real, no banco de pruebas) † |
-| Aguantar una caída del motor | — (no había relevo) | El motor relee la conversación desde disco en segundos (caso real del 13-11: primer request en ~2,3 s tras reiniciar, frente a ~17 s esperados en frío) | Lo mismo, con el journal por delante; el relevo en frío también funciona: **71.577 tokens releídos en 21,6 s** (incidente real del 14-12) y el servicio sigue desde el request siguiente |
+| Qué hace | Antes (ancla del 23-10, `-anclaje98`) | Era anterior (14-11, `0.1.57.90`) | Era `0.1.84.1` (18-12) | Lo más reciente (20-12, `0.1.85.1`, uso real) |
+|---|---|---|---|---|
+| Escribir una conversación normal | 74,6 tokens/s | **88 de media, 79,5 de mediana** *(el uso diario típico ronda ~94 y los mejores tramos de la ejecución llegan a ~112\*)* | **78,0 tokens/s de media** (A/B de cierre de era del 18-12, run2 válido — primera vez con el pack y el muestreo de producción; sin visión ni vector de control, suite corta). Con la config de validación del 14-12 (`0.1.80.1`) fueron 79,2: el tramo completo quedó **plano en velocidad** | Sin banco en frío nuevo (el A/B de adopción: sin regresión). La medida de uso real del 20-12 da **70,2 de mediana escribiendo con una conversación de ~228k abierta**, y **cero caídas por debajo de 45 tokens/s en 262 generaciones**: otra métrica a propósito (contexto extremo, no banco), comparable solo con sus propias entradas |
+| Releer y entender un texto de 4.000 tokens | 1.957,7 tokens/s | **~2.500 tokens/s** (responde en ~1,6 s) | **2.564 tokens/s** (responde en ~1,6 s; medido el 14-12 con `0.1.80.1`, configuración de validación) | Sin banco en frío publicado (A/B de adopción: sin regresión aparente) |
+| Releer un texto de 16.000 tokens | 2.409,4 tokens/s | **~3.500 tokens/s** (responde en ~4,6 s) | **3.575 tokens/s** (responde en ~4,5 s; igual medición del 14-12) | Igual que la fila anterior |
+| Releer un texto de 32.000 tokens | — (no se medía) | **~3.460 tokens/s** (responde en ~9,3 s) | **3.568 tokens/s** (responde en ~9,1 s; igual medición del 14-12) | Igual que la fila anterior |
+| Memoria de conversación | 98.000 tokens | **94.000 tokens** con IQ3_S (131.000 con IQ3_XXS) | **131.072 tokens** en la config actual (con vector de control); sesiones vivas de más de 105.000 tokens verificadas con el journal KV en uso real | **236.000 tokens** con la ventana K/V elástica (sin reserva fija): sesión viva de **227.876 tokens** verificada en uso real (20-12) |
+| Recuperar del disco una conversación larga | — (no existía) | **81.166 tokens en 629 ms** † | **114.693 tokens en 775 ms** con el journal KV (18-12, uso real, no banco de pruebas) † | Por debajo de ~100k la restauración sigue siendo de cientos de ms (**69.777 tokens en 542 ms**, reinicio real del 20-12); por encima, con 62 GiB de RAM llenos, la guarda de RAM congela las capturas y cada arranque paga la relectura en frío completa — cuyo coste resultó ser una fórmula: **~3.300 tokens/s** (50,2 s a 169k, 66,9 s a 222k, plano hasta ahí) |
+| Aguantar una caída del motor | — (no había relevo) | El motor relee la conversación desde disco en segundos (caso real del 13-11: primer request en ~2,3 s tras reiniciar, frente a ~17 s esperados en frío) | Lo mismo, con el journal por delante; el relevo en frío también funciona: **71.577 tokens releídos en 21,6 s** (incidente real del 14-12) y el servicio sigue desde el request siguiente | Lo mismo, con el coste en frío ya predecible: **169.414 tokens releídos en 50,2 s** tras un reinicio real (20-12). Y con el techo alto ya no hay «cruzar el techo y perder el prefijo»: a 131k eso costaba 49 s de golpe |
 
 † Capacidad añadida tras la baseline del 5 de noviembre, con el parche CacheKV de la era ajena.
 La cifra de la columna central (81.166 en 629 ms, 13-11) viene de los registros del motor en
@@ -386,8 +433,9 @@ la era anterior (entre sus dos primeras columnas), medidos en frío y con contro
 con un interruptor apagado), +3,5 % (30 oct, runtime ROCm 10.3), +6 % releyendo (31 oct, engine 0.1.55),
 +5,5 % escribiendo (3 nov, engine 0.1.56 con DFlash2), +10,7 % releyendo 4.000 tokens (5 nov, engine 0.1.57).
 En la era actual no hay escalones que sumar: las promociones del tramo (de `0.1.57.90` a
-`0.1.84.1`) midieron **planas** una tras otra; lo que cambió entre columnas no es la velocidad
-sino la capacidad y la resistencia (contexto, journal, recuperación).
+`0.1.85.1`) midieron **planas** una tras otra; lo que cambió entre columnas no es la velocidad
+sino la capacidad y la resistencia (contexto, journal, recuperación, y desde el 20-12 las colas:
+la configuración actual no tiene generaciones lentas ni al doble de contexto).
 
 *12 de noviembre: la producción cambió de modelo (IQ3_S, con contexto de
 94.000 en lugar de 131.000). Ese cambio **bajó la velocidad** —un 5,5 % escribiendo y

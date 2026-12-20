@@ -144,6 +144,31 @@ tokens encontrada 3 de 3; el A/B del drafter (suite larga, dos runs por cara): w
 en chat (+8,7 %) pero peor en agente y 32K, descartada. Tablas completas en
 [benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/](benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/).
 
+## A13. Ventana K/V elástica y el techo de contexto alto: pagar por uso, no por techo (19–20-12)
+
+**Qué:** dos cambios que van juntos. Primero, quitar `--kv-resident` y el env
+`STRATA_HIP_VMM=0` de los brazos IQ3_S deja que la ventana de K/V **crezca a demanda**
+(crecimientos escalonados de 8.192 celdas, cedidos por el expert-cache) en lugar de
+reservar un bloque fijo. Segundo, con eso, **subir `--max-context`** (el brazo en uso llegó a
+236.000) deja de costar memoria por adelantado. El consejo heredado —«con poca RAM, baja el
+contexto»— solo vale con asignación estática.
+
+**Verificación:** el ciclo completo quedó probado con un brazo de prueba (cuatro arranques:
+crecimientos escalonados sin un solo «could not grow», restauraciones cruzadas de 84k a
+114k, decodificación plana a 105–123k). Y el 20-12, la **medida observacional** con uso real
+a ~228k de conversación viva sobre `0.1.85.1` (262 generaciones, en
+[RESULTADOS.md](RESULTADOS.md)): **0,0 % por debajo de 45 tok/s** — la cola más estrecha
+registrada, al doble de contexto que ninguna época anterior — y el coste en frío resultó
+predecible: **prefill ≈ tokens ÷ 3.300** (50,2 s a 169k; 66,9 s a 222k, plano hasta ahí).
+
+**El coste, medido y aceptado (decisión del usuario):** por encima de ~100k con la caja de
+62 GiB llena, la guarda de RAM rechaza las capturas del disco («need ~3,2 GiB») y cada
+reinicio paga el prefill en frío completo — 50 s a 169k. Es una espera, no una pérdida.
+Y el efecto contrario también es real: con el techo viejo (131k), cruzarlo en una
+conversación perdía el prefijo de golpe («0 reused», 49 s); con el techo alto, los mismos
+turnos se responden en ~0,5 s. Regla práctica que deja esto: **techo generoso + vigilar el
+decode y la guarda de RAM, no el número del techo.**
+
 ---
 
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)

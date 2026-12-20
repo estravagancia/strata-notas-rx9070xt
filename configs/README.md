@@ -5,9 +5,14 @@
 | [`0.1.57.90/`](0.1.57.90/) | las dos configs de la era anterior (motor propio `0.1.57.90` = etiqueta v0.2.11 + parche CacheKV): IQ3_S en producción e IQ3_XXS como alternativa |
 | [`0.1.62.91/`](0.1.62.91/) | las dos configs de la era actual, primer tramo (motor propio `0.1.62.91` = base v0.2.16 + CacheKV + IL-mmvq, compilado con el SDK ROCm 10.3), tal como estaban montadas el 19-11 |
 | [`0.1.80.1/`](0.1.80.1/) | las configs de producción de la era actual, tramo final (motor propio `0.1.80.1` = base v0.2.31 + nuestros 4 parches), con visión, desde el 14-12; su README detalla el diff con `0.1.62.91` |
+| [`0.1.83.1/`](0.1.83.1/) | configs de la era v0.2.33 (motor `0.1.83`/`0.1.83.1` = v0.2.33 + serie con journal KV propio), desde el 16-12; introduce la convención de brazos sin sufijo y el brazo experimental journal-test |
+| [`0.1.84.1/`](0.1.84.1/) | configs de la era v0.2.34 (motor `0.1.84.1` = v0.2.34 + serie re-plantada con journal F1–F6 + escritor asíncrono + mmB), alineadas el 18-12; journal KV activado en todos los brazos |
+| [`0.1.85.1/`](0.1.85.1/) | configs de la era v0.2.35 (motor `0.1.85.1` = v0.2.35 + la misma serie re-plantada), desde el 20-12; añade el brazo nuevo spec5kv16 y documenta la ventana K/V elástica y ADAPT_MID en los brazos IQ3_S |
 
-Las carpetas están saneadas igual: las rutas aparecen como `/home/TU-USUARIO/` y no
-llevan datos personales. Comparar una config con otra tiene sentido solo en parte: los
+Las carpetas antiguas están saneadas con rutas anónimas (`/home/TU-USUARIO/`); desde
+`0.1.83.1/` la regla es distinta: se sustituye solo la `"host"` de la red local por
+`127.0.0.1` y las rutas quedan intactas (cada README interno lo indica). Comparar una
+config con otra tiene sentido solo en parte: los
 motores son distintos, así que las diferencias de rendimiento no son atribuibles a la config.
 
 Qué cambió entre la config del 19-11 y la actual (detalle en [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md)):

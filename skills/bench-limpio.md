@@ -1,0 +1,93 @@
+---
+name: bench-limpio
+description: Protocolo general para correr benchmarks de CUALQUIER servidor local sin contaminación (OpenCode parado durante la medición). Usar cuando se quiera medir rendimiento de un servidor o modelo local de forma comparable, o al adaptar este protocolo a un caso nuevo.
+---
+
+# Bench limpio (protocolo general)
+
+Esto es un protocolo para que el propio agente de OpenCode corra benchmarks de
+cualquier servidor local **sin contaminarse**. La razón es una medida de esta
+caja: la sesión del asistente (~130k tokens) mueve ~10 tok/s los benches del
+motor que sirve esa misma sesión, y con diferencias pequeñas puede invertir el
+veredicto. Por eso: **para medir en serio, el consumidor del motor tiene que
+estar parado durante la medición**.
+
+Origen: destilado del A/B que dio origen a este protocolo (documentado en este
+repo). Aquí está solo la parte portable.
+
+## Cómo usarla con OpenCode
+
+Copia este contenido como una skill de OpenCode: un directorio de skills (por
+ejemplo `~/.config/opencode/skills/bench-limpio/`) con un fichero `SKILL.md`.
+El bloque del principio (`name` y `description` entre las líneas `---`) es el
+frontmatter que OpenCode lee para ofrecer la skill; vale tal cual.
+
+## Los 3 parámetros de cualquier caso nuevo
+
+El protocolo solo necesita que definas:
+
+1. **PARAR**: patrón de proceso del servidor o servicios a matar y verificar con `pgrep`.
+2. **ARRANCAR**: comando o launcher del brazo a medir + señal de listo (p. ej.
+   `curl /health` con `"loaded": true`, timeout generoso).
+3. **MEDIR**: herramienta de bench, URL y dónde guardar los JSON por pasada.
+
+## Esqueleto del script (autocontenido, desprendido)
+
+```bash
+#!/bin/bash
+# bench-clean.sh — mide un servidor local sin OpenCode en marcha.
+# Uso: bench-clean.sh [pasadas] [sessionID]
+set -u
+PASSES="${1:-5}"; SESSION="${2:-}"
+LOG=/tmp/opencode/bench-clean-$(date +%H%M).log; RESULTS=<dir persistente>
+PURL=<URL del servidor>
+mkdir -p "$RESULTS"; exec 3>>"$LOG"
+say(){ echo "[$(date '+%F %T')] $*" | tee -a "$LOG" >&2; }
+say "=== inicio (pid $$) ==="; sleep 15   # dejar terminar la respuesta que lanzó el script
+# 1) matar OpenCode (me corta a mí) y verificar
+pkill -x opencode; pkill -f 'opencode serve --service'; pkill -f 'opencode-pty'
+# 2) dejar el sistema a cero: matar lo que vaya a medir/competir, verificar pgrep vacío, dormir
+# 3) por cada brazo: arrancar, esperar "listo", VERIFICAR flags reales del engine:
+#    tr '\0' ' ' < /proc/$(pgrep -f <patrón> | head -1)/cmdline | grep -oE '<flags a auditar>'
+# 4) correr $PASSES pasadas del bench guardando $RESULTS/<brazo>-<n>.json
+# 5) dejar en marcha lo que deba quedar de producción y REABRIR la ventana:
+setsid nohup gnome-terminal --title="OpenCode" -- bash -lc "opencode ${SESSION:+-s }$SESSION; exec bash" &
+say "=== DONE; analizar $RESULTS/*.json (medianas por métrica + tabla) ==="
+```
+
+El paso 5 usa `gnome-terminal` como ejemplo: cada escritorio usará su propio
+lanzador (konsole, kitty, xterm...).
+
+## Reglas duras (todas verificadas en el caso origen)
+
+- Lanzar SIEMPRE `setsid nohup bash script.sh ... &`: si el script nace hijo del
+  servicio de OpenCode, su propio `pkill` lo mata antes de medir.
+- El aviso del harness NO llega (OpenCode muere a mitad). La señal de vuelta es
+  la ventana que abre el script o `opencode -c`; el RESUMEN queda en el log, no
+  en stdout del harness.
+- Verificar los flags reales del motor desde `/proc/<pid>/cmdline`, nunca desde
+  el config: hay claves que reescriben args (en nuestros servers, por ejemplo,
+  la clave de borrador).
+- Pasadas: 5 si la diferencia esperada <5 tok/s (dispersión típica ±3–5);
+  quedarse con la MEDIANA por métrica y listar los valores de cada pasada;
+  aserciones (needle/CoW) 5/5 o declarar el fallo.
+- Al analizar resultados, anclar los globs al número de pasada
+  (`<brazo>-\d+.json`): los prefijos compartidos mezclan variantes (visto: un
+  n=10 falso).
+- `pgrep` con ruta absoluta no ve procesos lanzados con ruta relativa: usar
+  patrones de substring (`serve/server[.]py`).
+- Un cambio de argv/exe invalida cachés persistentes del brazo: la 1ª pasada
+  tras un config nuevo puede llevar un prefill en frío (outlier); no excluirlo
+  sin decirlo.
+
+## Cierre del ciclo
+
+Al volver: medianas de los JSON (python `statistics.median` por métrica), tabla
+comparativa con lo ya medido, y nota de qué quedó como producción. Etiquetar
+inferencias y salvedades de comparabilidad (arranque en frío, carga ajena).
+
+---
+
+Nota de seguridad: el script PARA OpenCode para medir y lo reabre al terminar;
+si algo falla a mitad, el resumen queda en el log del script
+(`/tmp/opencode/bench-clean-*.log`), no en la conversación.

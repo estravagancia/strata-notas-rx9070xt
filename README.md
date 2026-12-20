@@ -11,7 +11,8 @@ los produjo. Donde no hay medida, lo decimos.
 
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
-upstream rebase tras rebase hasta v0.2.34 (hoy motor `0.1.84.1`). Este README abre con la
+upstream rebase tras rebase hasta v0.2.35 (hoy motor `0.1.85.1`, adoptado el día que salió).
+Este README abre con la
 **era actual**; debajo queda como **Histórico** todo lo publicado hasta el 17-11 sobre la
 era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
@@ -20,14 +21,16 @@ de [HISTORIA.md](HISTORIA.md).
 ## Qué produce hoy esta caja (era actual)
 
 La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
-motor propio **`0.1.84.1`** —base tag v0.2.34 + nuestra serie re-plantada: journal KV
+motor propio **`0.1.85.1`** —base tag v0.2.35 + nuestra serie re-plantada: journal KV
 propio F1–F6 + escritor asíncrono de caché en disco + variante mmB de IL-mmvq (ver
 [patches/era-actual/](patches/era-actual/)), compilado con el SDK ROCm 10.3—, servido en la
-red local. Los configs reales alineados están en [configs/0.1.84.1/](configs/0.1.84.1/);
-la era anterior (`0.1.83.1`, v0.2.33) queda documentada en `configs/0.1.83.1/`. El brazo
-en producción al documentarse esta era usaba contexto 131.072 con vector de control; como
-familia alternativa sirve también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal,
-geometría q4_lite, drafter DFlash2 w4); el usuario elige el brazo en cada arranque.
+red local. Los configs reales alineados están en [configs/0.1.85.1/](configs/0.1.85.1/);
+las eras anteriores (`0.1.84.1`, `0.1.83.1`) quedan documentadas en sus carpetas. El brazo
+en producción al documentarse esta era usa **contexto 236.000** con vector de control y la
+**ventana K/V elástica** encendida en todos los brazos IQ3_S (se paga por uso, no por
+techo — ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13); como familia alternativa sirve
+también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal, geometría q4_lite,
+drafter DFlash2 w4); el usuario elige el brazo en cada arranque.
 
 La ejecución auditada **más cercana a la configuración actual** es el A/B de cierre de era
 del 18-12 (`0.1.84.1` vs `0.1.83.2`, ver
@@ -35,7 +38,10 @@ del 18-12 (`0.1.84.1` vs `0.1.83.2`, ver
 pack de borrador y el mismo muestreo que la producción** (`strata1.q4_0-selq4`, temperature
 0,7), aunque sin visión ni vector de control. Resultado: **sin regresión**, chat 78,0 tok/s
 en el motor nuevo (run2 válido; medias de `audit-bench.py`). Sigue sin haber una ejecución
-auditada con la configuración de producción completa (brazo con visión y cvec).
+auditada con la configuración de producción completa (brazo con visión y cvec); lo más cerca
+de ella es la **medida observacional del 20-12** —uso real con visión y cvec a 228k de
+conversación viva, no banco en frío—, publicada con su método y sus avisos en la entrada del
+20-12 de [RESULTADOS.md](RESULTADOS.md).
 
 Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La pareja del
 14-12 (motor `0.1.80` vs `0.1.77`, IQ3_S, chunk 16.384) sigue marcada como **configuración
@@ -65,7 +71,25 @@ DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheK
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
 era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
 
-## Estado actual (18-12-2026, noche)
+## Estado actual (20-12-2026)
+
+Motor **propio `0.1.85.1`** = tag oficial v0.2.35 + nuestra serie re-plantada (journal KV
+propio F1–F6, escritor asíncrono con ajuste ADR-U10, IL-mmvq variante mmB, guards y stamp
+local; los dos diffs publicados en [patches/era-actual/](patches/era-actual/)), SDK ROCm
+10.3. La adopción fue el día del lanzamiento: gates completos verdes y un A/B de era contra
+`0.1.84.1` **sin regresión** (decisión del usuario: sin más mediciones). Como vueltas atrás
+instaladas: `0.1.84.1`, `0.1.83.1` y `0.1.81.1`. En uso dos familias, a elección del
+usuario: **IQ3_S** —el brazo en uso lleva contexto **236.000**, y todos los brazos IQ3_S
+funcionan con la **ventana K/V elástica** (sin reserva fija de K/V), el calentamiento del
+expert-cache `STRATA_ADAPT_MID=1`, journal KV + escritor asíncrono y vector de control— y
+**Qwen4-35B-A3B UD-Q8_K_XL con visión** (geometría q4_lite, drafter DFlash2 w4). La primera
+medida observacional a 228k de conversación viva (0,0 % de generaciones lentas, coste en
+frío ≈ tokens ÷ 3.300) está en [RESULTADOS.md](RESULTADOS.md). El trabajo vive en
+`~/Strata-upstream`, rama de la era re-baseada sobre el tag v0.2.35. Lo abierto: la lista de
+deseos del capítulo 13 de [HISTORIA.md](HISTORIA.md) (la capa caliente estática de expertos)
+y seguir #879, que sigue sin arreglo oficial.
+
+### Estado a 18-12 (publicado el 18-12, noche)
 
 Motor **propio `0.1.84.1`** = tag oficial v0.2.34 + nuestra serie re-plantada (journal KV
 propio F1–F6, escritor asíncrono de caché en disco con ajuste ADR-U10, IL-mmvq variante
@@ -89,11 +113,14 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
 3. [PASOS.md](PASOS.md) — la cronología, con su bloque histórico debajo.
 4. [RESULTADOS.md](RESULTADOS.md) — las tablas de rendimiento y cómo medimos (para que
    puedas comparar tus propios números con los nuestros). **No comparar cifras entre eras.**
+   Si usas OpenCode y quieres correr estos benches tú mismo sin contaminar la medida, el
+   protocolo como skill lista para instalar: [skills/bench-limpio.md](skills/bench-limpio.md).
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
    el resultado de cada experimento, positivos y negativos.
 6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
-   actual, con tres generaciones (las divergencias sobre v0.2.16, las 4 sobre v0.2.31, y la
-   serie sobre v0.2.33 con el journal KV propio).
+   actual, con las generaciones completas (las divergencias sobre v0.2.16, las 4 sobre
+   v0.2.31, y las series acumuladas sobre v0.2.33 —con el journal KV propio fase a fase—,
+   v0.2.34 y v0.2.35).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
    subcarpetas por versión.
 8. [benches/](benches/) — 19 ejecuciones de la era anterior y 24 de la actual, para que
