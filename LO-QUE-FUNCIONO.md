@@ -494,6 +494,6 @@ con `=1` en la serie); lo documentado es el coste de upstream. Aguas arriba sí 
 la pérdida de calidad del Q8 (KL medio 0,0251, top-1 igual en 95,4 % de las posiciones;
 medida por upstream en una RTX A4000), al
 nivel del ruido de redondeo ordinario del motor: `=0` no arregla una degradación medida, es
-una **preferencia deliberada por la lectura exacta** a cambio de un +8…+10,7 % de prompt que
-aquí no hemos probado. La serie completa de bench lleva `=0` desde la era 0.1.50, así que no
+una **preferencia deliberada por la lectura exacta** a cambio de un +8…+10,7 % de velocidad de
+decodificación que aquí no hemos probado. La serie completa de bench lleva `=0` desde la era 0.1.50, así que no
 afecta a la comparabilidad de ninguna tabla de este repo.
