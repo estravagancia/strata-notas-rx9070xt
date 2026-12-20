@@ -169,7 +169,7 @@ observacional a esta altura (262 generaciones con ~228k de conversación viva): 
 generaciones por debajo de 45 tok/s**, decodificación mediana 70 tok/s, y el coste en frío
 resultó ser una fórmula simple — **prefill ≈ tokens ÷ 3.300**, medido a 169k (50,2 s) y a
 222k (66,9 s)—. La lección contradice el consejo habitual de bajar el contexto cuando la
-memoria es el límite: con ventana elástica se paga por uso, no por techo, y a 131k cruzar el
+memoria es el límite: con ventana elástica **se paga por uso, no por techo**, y a 131k cruzar el
 techo costaba perder el prefijo de golpe («0 reused» de 49 s en plena conversación). La
 medida completa y el pase de 165 segmentos de logs que convirtió los «bajones» en dato de
 colas por configuración, en [RESULTADOS.md](RESULTADOS.md) (entrada del 20-12).

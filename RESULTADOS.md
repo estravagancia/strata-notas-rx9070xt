@@ -317,7 +317,7 @@ los turnos cálidos a 224k siguen leyendo solo el delta (18-436 tokens) en 0,45-
 **Y el techo de contexto, para subirlo.** Con el techo anterior de 131.072, la conversación que lo
 cruzaba perdía el prefijo a mitad de sesión («157.790 tokens = 0 reused», 49 s) y cada turno
 extra lo pagaba. Subirlo a 236.000 hizo que el mismo tráfico se sintiera como el de una sesión
-corta. Lección registrada: con ventana K/V elástica se paga por uso, no por techo; techo generoso
+corta. Lección registrada: con ventana K/V elástica **se paga por uso, no por techo**; techo generoso
 y vigilar el decode y la guarda de RAM, no el número del techo.
 
 **Salud**: cero non-finite (#879) en todos los tramos, cero rechazos del journal KV, `waited` = 11

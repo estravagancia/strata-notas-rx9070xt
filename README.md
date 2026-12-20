@@ -27,8 +27,8 @@ propio F1–F6 + escritor asíncrono de caché en disco + variante mmB de IL-mmv
 red local. Los configs reales alineados están en [configs/0.1.85.1/](configs/0.1.85.1/);
 las eras anteriores (`0.1.84.1`, `0.1.83.1`) quedan documentadas en sus carpetas. El brazo
 en producción al documentarse esta era usa **contexto 236.000** con vector de control y la
-**ventana K/V elástica** encendida en todos los brazos IQ3_S (se paga por uso, no por
-techo — ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13); como familia alternativa sirve
+**ventana K/V elástica** encendida en todos los brazos IQ3_S (con ella **se paga por uso, no por
+techo** — ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13); como familia alternativa sirve
 también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal, geometría q4_lite,
 drafter DFlash2 w4); el usuario elige el brazo en cada arranque.
 

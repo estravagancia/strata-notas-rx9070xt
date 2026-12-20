@@ -320,7 +320,7 @@ Lo que este tramo añadió a la historia de la era:
   **236.000** y la caja publicó su primera medida observacional a **227.876 tokens vivos**:
   cero generaciones por debajo de 45 tok/s en 262, y coste en frío lineal y predecible
   (**≈ tokens ÷ 3.300**: 50,2 s a 169k, 66,9 s a 222k). La lección, incómoda para el consejo
-  heredado: con ventana elástica se paga por uso, no por techo — subirlo mejoró la experiencia
+  heredado: con ventana elástica **se paga por uso, no por techo** — subirlo mejoró la experiencia
   (a 131k, cruzar el techo perdía el prefijo: «0 reused» de 49 s en plena conversación).
 - **Una receta venida de fuera**: el brazo `spec5kv16` (spec 5 + 16.384 celdas K/V residentes)
   nació de leer el repo de **PolyStrata** — proyecto independiente construido sobre el motor de
