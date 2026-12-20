@@ -318,7 +318,8 @@ Lo que este tramo añadió a la historia de la era:
   guarda de RAM rechaza la captura en disco y cada reinicio paga el prefill en frío completo.
 - **El techo de contexto, arriba**: el brazo en uso subió `--max-context` de 131.072 a
   **236.000** y la caja publicó su primera medida observacional a **227.876 tokens vivos**:
-  cero generaciones por debajo de 45 tok/s en 262, y coste en frío lineal y predecible
+  1 sola generación por debajo de 45 tok/s en 262 (0,38 %, en un tramo corto al inicio de la
+  noche), y coste en frío lineal y predecible
   (**≈ tokens ÷ 3.300**: 50,2 s a 169k, 66,9 s a 222k). La lección, incómoda para el consejo
   heredado: con ventana elástica **se paga por uso, no por techo** — subirlo mejoró la experiencia
   (a 131k, cruzar el techo perdía el prefijo: «0 reused» de 49 s en plena conversación).
@@ -330,7 +331,9 @@ Lo que este tramo añadió a la historia de la era:
   producción (165 segmentos de arranque, ~14.000 generaciones) convirtió la observación del
   usuario en dato: las colas lentas fueron reales y dependían de la configuración (peor caso
   histórico: 16,2 % de generaciones bajo 45 tok/s con el brazo pegado a su techo), y la
-  receta actual tiene la cola más estrecha registrada (0,0 %) al doble de contexto que
+  receta actual tiene la cola más estrecha registrada (0,0 % **en el corte por segmentos del
+  pase**; la medida observacional de la noche del 20-12, con otro método y otro recuento, dio
+  1 de 262 —0,38 %—) al doble de contexto que
   ninguna época. Atribución por factor sin dirimir (no se pidió A/B controlado).
 - **kv-disk por brazo**: compartir directorio de caché purgaba en cruzado (la clave de
   compatibilidad incluye el argv completo de cada brazo); cada brazo tuvo su directorio propio

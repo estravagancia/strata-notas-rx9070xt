@@ -83,8 +83,8 @@ usuario: **IQ3_S** —el brazo en uso lleva contexto **236.000**, y todos los br
 funcionan con la **ventana K/V elástica** (sin reserva fija de K/V), el calentamiento del
 expert-cache `STRATA_ADAPT_MID=1`, journal KV + escritor asíncrono y vector de control— y
 **Qwen4-35B-A3B UD-Q8_K_XL con visión** (geometría q4_lite, drafter DFlash2 w4). La primera
-medida observacional a 228k de conversación viva (0,0 % de generaciones lentas, coste en
-frío ≈ tokens ÷ 3.300) está en [RESULTADOS.md](RESULTADOS.md). El trabajo vive en
+medida observacional a 228k de conversación viva (1 sola generación lenta en 262 —0,38 %—,
+coste en frío ≈ tokens ÷ 3.300) está en [RESULTADOS.md](RESULTADOS.md). El trabajo vive en
 `~/Strata-upstream`, rama de la era re-baseada sobre el tag v0.2.35. Lo abierto: la lista de
 deseos del capítulo 13 de [HISTORIA.md](HISTORIA.md) (la capa caliente estática de expertos)
 y seguir #879, que sigue sin arreglo oficial.

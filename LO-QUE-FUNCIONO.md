@@ -157,8 +157,8 @@ contexto»— solo vale con asignación estática.
 crecimientos escalonados sin un solo «could not grow», restauraciones cruzadas de 84k a
 114k, decodificación plana a 105–123k). Y el 20-12, la **medida observacional** con uso real
 a ~228k de conversación viva sobre `0.1.85.1` (262 generaciones, en
-[RESULTADOS.md](RESULTADOS.md)): **0,0 % por debajo de 45 tok/s** — la cola más estrecha
-registrada, al doble de contexto que ninguna época anterior — y el coste en frío resultó
+[RESULTADOS.md](RESULTADOS.md)): **1 de 262 por debajo de 45 tok/s (0,38 %)** — la cola más
+estrecha registrada, al doble de contexto que ninguna época anterior — y el coste en frío resultó
 predecible: **prefill ≈ tokens ÷ 3.300** (50,2 s a 169k; 66,9 s a 222k, plano hasta ahí).
 
 **El coste, medido y aceptado (decisión del usuario):** por encima de ~100k con la caja de
