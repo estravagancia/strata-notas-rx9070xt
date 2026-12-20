@@ -347,7 +347,7 @@ decisión de no-hacer: los parches abiertos del fork amigo que nos dio las guard
 portan; si upstream los absorbe en la siguiente versión, los traemos gratis. Con esto sigue la
 crónica; el método es el mismo desde octubre.
 
-## 19 y 20 de diciembre: la versión del día, la ventana elástica y la prueba de los 236.000
+### 19 y 20 de diciembre: la versión del día, la ventana elástica y la prueba de los 236.000
 
 El viernes 19 salió **v0.2.35** (595 commits sobre la base que teníamos) y por primera vez no
 esperamos: la sonda en seco no encontró ningún parche nuestro absorbido y anunciaba los cuatro
