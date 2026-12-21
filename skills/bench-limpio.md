@@ -86,6 +86,15 @@ Al volver: medianas de los JSON (python `statistics.median` por métrica), tabla
 comparativa con lo ya medido, y nota de qué quedó como producción. Etiquetar
 inferencias y salvedades de comparabilidad (arranque en frío, carga ajena).
 
+## Cuándo NO aplica este protocolo
+
+Si lo que quieres es una cifra de **uso real** (lo que hacía el motor mientras trabajabas), no hace
+falta banco ni parar nada: se lee el registro del brazo. En este repo hay una guía con los mandos
+exactos y sus avisos —`MEDIR-SIN-BANCO.md` en la raíz (ruta absoluta en la caja:
+`~/strata-notas-rx9070xt/MEDIR-SIN-BANCO.md`)—. Lo que no se debe hacer es mezclar las dos varas: una
+medida observacional no es comparable con una mediana de banco, y en los textos de este repo cada una
+va etiquetada con su método.
+
 ---
 
 Nota de seguridad: el script PARA OpenCode para medir y lo reabre al terminar;
