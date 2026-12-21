@@ -1,0 +1,97 @@
+{
+ "segments": [
+  {
+   "name": "code",
+   "first_line": 0,
+   "end_line": 999
+  },
+  {
+   "name": "docs",
+   "first_line": 999,
+   "end_line": 1998
+  },
+  {
+   "name": "english",
+   "first_line": 1998,
+   "end_line": 2997
+  },
+  {
+   "name": "multilingual",
+   "first_line": 2997,
+   "end_line": 3996
+  },
+  {
+   "name": "agent",
+   "first_line": 3996,
+   "end_line": 4995
+  }
+ ],
+ "config": "bench/bench-iq3_s-tailskip-off.json",
+ "args": [
+  "/home/estravagancia/.local/share/strata/components/engine/0.1.87.1-linux-x86_64-hip-local/strata",
+  "--serve",
+  "--pack",
+  "/home/estravagancia/Strata-data/packs/iq3_s",
+  "--native",
+  "/home/estravagancia/Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+  "--ple-gguf",
+  "/home/estravagancia/Strata-data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+  "--expert-profile",
+  "/home/estravagancia/Strata-data/profiles/bench-tailskip.bin",
+  "--spec",
+  "5",
+  "--spec-min-p",
+  "0.50",
+  "--vram-reserve-mib",
+  "1280",
+  "--adapt-async",
+  "1",
+  "--kv-grow",
+  "--aux-cpus",
+  "auto",
+  "--control-vector-scaled",
+  "/home/estravagancia/Strata-upstream/terminal/data/experimental-speed-projection/Qwen3.8-Flash-Next-experimental-speed-projection.gguf:1.0",
+  "--control-vector-layer-range",
+  "4",
+  "44",
+  "--cvec-mode",
+  "project",
+  "--cvec-dir",
+  "per-layer",
+  "--conversation-cache-slots",
+  "4",
+  "--conversation-cache-dir",
+  "/home/estravagancia/Strata-data/kv-disk/bench-tailskip-off",
+  "--conversation-cache-persist",
+  "--conversation-cache-min-free-mib",
+  "128",
+  "--mtp",
+  "/home/estravagancia/Strata-data/mtp/rt",
+  "--expert-cache",
+  "1",
+  "--adapt-every",
+  "100000",
+  "--pcie-frac",
+  "0",
+  "--suffix-draft",
+  "0",
+  "--prompt-cache",
+  "0",
+  "--kv",
+  "fp16",
+  "--max-context",
+  "1512",
+  "--short-read",
+  "1064",
+  "--prefill",
+  "512"
+ ],
+ "env": [
+  "STRATA_ROUTE_TAIL_SKIP=7"
+ ],
+ "expert_cache_lines": [
+  "strata generate: expert cache 1 slots, 0.00 GiB of VRAM; policy is",
+  "strata serve: decode expert cache hit rate: 0.3% (1 hits / 336 lookups)",
+  "strata serve: decode expert cache hit rate: 0.0% (0 hits / 336 lookups)"
+ ]
+}

@@ -2,7 +2,7 @@
 
 Segunda vuelta del A/B del escritor asíncrono de la caché de conversación en disco (porte
 propio del fork kinoyu-ai con nuestro ajuste «igual, o mejor», ADR-U10). El primero (14-12,
-suite corta) quedó en [benches/0.1.65-0.1.80/](../0.1.65-0.1.80/2026-12-14-diskcache-async-iq3-s/).
+suite corta) quedó en [benches/0.1.65-0.1.80/](../../0.1.65-0.1.80/2026-12-14-diskcache-async-iq3-s/).
 Este usa la suite larga `--long` con el brazo de visión y el motor `0.1.81.1`, para dar más
 superficie al caso objetivo (instantáneas grandes).
 

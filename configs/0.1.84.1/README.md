@@ -27,4 +27,4 @@ quedan intactos: el puerto de producción es 8081 y los de bench 8094–8103.
   argv+env. Cada pase de era cuesta un prefill en frío por brazo, igual que un exe nuevo.
 - El brazo `-up-cvec-on` carga `--expert-profile …/expert-profile-learned-iq3s-cvec-on.bin` +
   `--control-vector-scaled …:1.0`: para IQ3_S el perfil aprendido sí está en uso (el descarte
-  del 17-12 fue el A/B en Qwen4 XLQ8, ver [benches/0.1.81-0.1.83/](../benches/0.1.81-0.1.83/2026-12-17-profile-learned-qwen4/)).
+  del 17-12 fue el A/B en Qwen4 XLQ8, ver [benches/0.1.81-0.1.83/](../../benches/0.1.81-0.1.83/2026-12-17-profile-learned-qwen4/)).

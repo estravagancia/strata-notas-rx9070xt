@@ -1,0 +1,8 @@
+/home/estravagancia/Strata/.venv/bin/python
+terminal/serve/server.py
+--engine
+strata
+--config
+/home/estravagancia/Strata-upstream/terminal/strata-iq3_s-vision-up-spec5kv16.json
+--port
+8081

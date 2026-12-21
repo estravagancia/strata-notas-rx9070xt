@@ -9,7 +9,7 @@
 
 Reglas de siempre: solo son comparables ejecuciones de la misma suite y chunk dentro de
 cada pareja; `run1` es warm-up y `run2` la válida. Los `audit-*.txt` son la salida de
-`bench/audit-bench.py` (también publicada en [scripts/0.1.83.x/](../scripts/0.1.83.x/)).
+`bench/audit-bench.py` (también publicada en [scripts/0.1.83.x/](../../scripts/0.1.83.x/)).
 
 **Saneado:** en las copias publicadas de estos artefactos se sustituyó la IP LAN de la caja
 por `127.0.0.1`; todo lo demás queda crudo para que se pueda auditar.

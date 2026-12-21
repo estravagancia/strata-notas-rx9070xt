@@ -3,7 +3,7 @@
 | carpeta | contenido |
 |---|---|
 | [`era-anterior/`](era-anterior/) | los 6 ficheros de la época 0.1.49–0.1.57.x (incluido el parche CacheKV del fork ajeno kinoyu-ai, que sigue vivo en los motores nuevos) con su tabla de estado |
-| [`era-actual/`](era-actual/) | cuatro generaciones: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11), los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12), la serie sobre v0.2.33 con el journal KV propio (añadida el 18-12) y la serie acumulada sobre v0.2.35 (añadida el 20-12) |
+| [`era-actual/`](era-actual/) | seis generaciones de ficheros, una por base: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11), los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12), la serie sobre v0.2.33 con el journal KV propio fase a fase (añadida el 18-12), el diff acumulado sobre v0.2.34 (18-12 noche), la serie sobre v0.2.35 (añadida el 20-12) y **la serie actual sobre v0.2.36, motores `0.1.87.x`** (añadida el 21-12) |
 
 Contexto del corte: [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 
@@ -76,6 +76,22 @@ estos dos los sustituyen como foto de la era actual.
 |---|---|---|
 | `series-engine-v0.2.35.patch` | diff acumulado de nuestros cambios sobre `engine/` entre el tag v0.2.35 y la rama de la era (37 ficheros): la serie re-plantada completa — journal KV F1–F6 + escritor asíncrono con ajuste ADR-U10 + variante mmB de IL-mmvq + guards q4lite + stamp local | es el motor `0.1.85.1` en producción; verificado con `git apply -R --check` contra el árbol de la rama el 20-12 |
 | `series-serve-v0.2.35.patch` | diff acumulado sobre `terminal/serve` entre el tag v0.2.35 y la rama (8 ficheros): guardas anti-bucle de agente del fork AlligatorDan con sus pruebas, y los cambios propios del serve | serve de la era en producción; misma verificación `git apply -R --check` el 20-12 |
+
+## era-actual/ — quinta generación: serie acumulada sobre v0.2.36 (desde el 21-12)
+
+La cadena llegó a v0.2.36 (era P16; motores `0.1.87.1` y `0.1.87.2`, en producción desde el
+21-12 14:55). Misma forma que la generación anterior: **diff acumulado** del engine y del serve
+sobre el tag limpio, generados con `git diff v0.2.36..local/up14-rebase-0236` desde
+`~/Strata-upstream`. Los dos ficheros sobre v0.2.35 quedan como foto de la era previa.
+
+| Fichero | Qué hace | Estado |
+|---|---|---|
+| `series-engine-v0.2.36.patch` | diff acumulado sobre `engine/` entre el tag v0.2.36 y la rama de la era (37 ficheros, 3.853 líneas añadidas): la serie re-plantada completa — journal KV F1–F6 + escritor asíncrono con ajuste ADR-U10 + variante mmB de IL-mmvq + guards q4lite + stamp local — **más el arreglo propio del índice del espejo en disco** (`b4ab5b803`, stamp `52ff5940d`) | es el motor `0.1.87.2` en producción; verificado aplicando limpio sobre un worktree desechable del tag `v0.2.36` el 21-12 |
+| `series-serve-v0.2.36.patch` | diff acumulado sobre `terminal/serve` entre el tag v0.2.36 y la rama (8 ficheros, 1.314 líneas añadidas): guardas anti-bucle de agente con sus pruebas y los cambios propios del serve | serve de la era en producción; misma verificación sobre el árbol limpio del tag el 21-12 |
+
+Saneado aplicado a estos dos ficheros: una línea añadida contenía la IP LAN de la caja y se
+sustituyó por `127.0.0.1`. Solo se toca una línea `+`, que no interviene en el emparejamiento
+de contexto — la sonda de arriba lo confirma: el fichero saneado sigue aplicando sobre el tag.
 
 Nota de vocabulario: «aplicar el parche» aquí significa `git am` (commits) o `git apply`
 (diff), siempre sobre el tag limpio indicado; no están enviados a Strata.

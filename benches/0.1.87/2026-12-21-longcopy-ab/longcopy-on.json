@@ -1,0 +1,135 @@
+{
+ "label": "longcopy-on",
+ "mode": "echo-copy",
+ "pad_tokens": 0,
+ "records": [
+  {
+   "echo": 0,
+   "ok": true,
+   "words": 2215,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 1,
+   "ok": true,
+   "words": 3397,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 2,
+   "ok": true,
+   "words": 2215,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 3,
+   "ok": true,
+   "words": 3397,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 4,
+   "ok": true,
+   "words": 2215,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 5,
+   "ok": true,
+   "words": 2215,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 6,
+   "ok": true,
+   "words": 3397,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  },
+  {
+   "echo": 7,
+   "ok": true,
+   "words": 2215,
+   "ops": 0,
+   "chars_diff": 0,
+   "counts": {
+    "no_latin": 0,
+    "dup_word": 0,
+    "en_in_es": 0,
+    "bad_digits": 0,
+    "loose_marks": 0
+   },
+   "op_examples": [],
+   "examples": {}
+  }
+ ]
+}

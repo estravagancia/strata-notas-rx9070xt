@@ -3,7 +3,7 @@
 El **journal KV incremental** es un subsistema nuestro (no existe en upstream): la caché de
 conversación en disco deja de reescribir el snapshot completo (~1,9 GB por turno en sesiones
 de 100k+ tokens) y añade solo el trozo nuevo como segmento append. Diseño y gates: commits
-publicados en [patches/era-actual/journal-kv/](../../patches/era-actual/journal-kv/) (los
+publicados en [patches/era-actual/journal-kv/](../../../patches/era-actual/journal-kv/) (los
 dos primeros llevan el diseño y el plan de 5 fases en markdown). Activación opt-in por env
 `STRATA_JOURNAL_KV=1`.
 

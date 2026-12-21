@@ -10,7 +10,7 @@ alineadas, con sus launchers. El motor de la era es el componente instalado `0.1
 
 | Fichero | Qué es |
 |---|---|
-| `strata-iq3_s-vision-up-spec5kv16.json` + `run-strata-iq3_s-vision-up-spec5kv16.sh` | brazo NUEVO en esta era, IQ3_S con visión: `--spec 5` y 16.384 celdas KV residentes (`--kv-resident 16384`, que los brazos base ya no llevan); receta surgida de comparar con el proyecto PolyStrata, en producción (8081) al documentarse esta era. Su `--max-context` lo subió el usuario a 236.000 el 20-12 y tiene kv-disk propio (`kv-disk/iq3_s-vision-up-spec5kv16`) para no purgarse con sus hermanos |
+| `strata-iq3_s-vision-up-spec5kv16.json` + `run-strata-iq3_s-vision-up-spec5kv16.sh` | brazo NUEVO en esta era, IQ3_S con visión: `--spec 5` y 16.384 celdas KV residentes (`--kv-resident 16384`, que los brazos base ya no llevan); receta surgida de comparar con el proyecto [PolyStrata](https://github.com/simplexai-labs/PolyStrata), en producción (8081) al documentarse esta era. Su `--max-context` lo subió el usuario a 236.000 el 20-12 y tiene kv-disk propio (`kv-disk/iq3_s-vision-up-spec5kv16`) para no purgarse con sus hermanos |
 | `strata-iq3_s-vision-up.json` + `run-strata-iq3_s-vision-up.sh` | brazo IQ3_S con visión clásico (contexto 131.072, `--spec 6`), hermano del anterior por el mismo puerto: la diferencia práctica es `--spec 5/6` y los 16.384 KV residentes del spec5kv16. Ambos sobre el componente instalado `0.1.85.1` |
 | `strata-qwen4-xlq8-vision.json` + `run-strata-qwen4-xlq8-vision.sh` | brazo Qwen4-35B-A3B UD-Q8_K_XL con visión: exe del árbol `build-rocm103d-0235-mmb-q4lite` (geometría q4_lite), drafter DFlash2 w4. Su único cambio frente a la copia `.34` es la ruta del árbol |
 

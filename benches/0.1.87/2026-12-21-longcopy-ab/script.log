@@ -1,0 +1,34 @@
+[2026-12-21 18:36:39] === inicio (pid 490673) — A/B longcopy vs tail-skip ===
+[2026-12-21 18:36:57] producción capturada: pid 435155 -> /home/estravagancia/Strata/.venv/bin/python terminal/serve/server.py --engine strata --config /home/estravagancia/Strata… cwd=/home/estravagancia/Strata-upstream
+[2026-12-21 18:36:57] esperando engines restantes: 435159 435169 
+[2026-12-21 18:37:02] sistema a cero de engines
+[2026-12-21 18:37:02] --- cara off (puerto 8097) ---
+[2026-12-21 18:37:32] cara off: engine pid 491260 env real: STRATA_ROUTE_TAIL_SKIP=0
+[2026-12-21 18:37:32] ALERTA cara off: lleva la variable
+== longcopy-off modo-copia: http://127.0.0.1:8097/v1 pad=0 poison=False
+   echo#0 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#1 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#2 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#3 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#4 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#5 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#6 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#7 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+[2026-12-21 18:43:52] cara off terminada
+[2026-12-21 18:43:52] --- cara on (puerto 8096) ---
+[2026-12-21 18:44:22] cara on: engine pid 491657 env real: STRATA_ROUTE_TAIL_SKIP=7
+== longcopy-on modo-copia: http://127.0.0.1:8096/v1 pad=0 poison=False
+   echo#0 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#1 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#2 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#3 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#4 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#5 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#6 (3397 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+   echo#7 (2215 palabras): idéntico=True ops=0 caracteres_diferentes=0 anomalías=0
+[2026-12-21 18:49:50] cara on terminada
+[2026-12-21 18:49:50] producción relanzada (argv capturado); esperando a que responda…
+[2026-12-21 18:50:20] producción arriba en 8081
+off: total=8 bucle/sin-herr=0 completó-con-diff=0 exactas=8
+on: total=8 bucle/sin-herr=0 completó-con-diff=0 exactas=8
+[2026-12-21 18:50:20] === DONE; analizar /home/estravagancia/Strata-upstream/bench/results/2026-12-21-longcopy-ab/longcopy-{off,on}.json (tabla arriba en el log) ===

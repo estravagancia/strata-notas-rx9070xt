@@ -6,7 +6,7 @@
 
 Reglas de siempre: solo son comparables ejecuciones de la misma suite y chunk dentro de
 cada pareja; `run1` es warm-up y `run2` la válida. Los `audit-*.txt` son la salida de
-`bench/audit-bench.py` (publicada en [scripts/0.1.84.x/](../scripts/0.1.84.x/)).
+`bench/audit-bench.py` (publicada en [scripts/0.1.84.x/](../../scripts/0.1.84.x/)).
 
 **Configuración de validación vs producción**: a diferencia de las series del tramo anterior
 (pack antiguo + temp 0), este A/B se corrió con **la configuración de producción**: mismo
