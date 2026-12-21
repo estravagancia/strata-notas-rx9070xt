@@ -444,14 +444,16 @@ de una sonda hay que versionarlo en el momento**, si no, la atribución no se pu
 
 La última lección del día es la más incómoda: **el límite de esta caja es la RAM, no la tarjeta**.
 Con el techo subido a 262.144 y siete clientes a la vez, la caja llegó a ~2,4 GiB libres, la guarda
-del espejo rechazó capturas y el kernel mató cuatro procesos; la cadena de producción entera murió y
-volvió a arrancar sola. La causa exacta no la dimos por demostrada (sin el registro del kernel no se
+del espejo rechazó capturas y el kernel tenía cuatro muertes por memoria acumuladas desde que la
+máquina está encendida (`oom_kill 4`, un contador que no sabemos repartir entre esa noche y lo anterior);
+la cadena de producción entera murió y volvió a arrancar sola. La causa exacta no la dimos por
+demostrada (sin el registro del kernel no se
 puede señalar al muerto), y se dice así. Sin concurrencia, la misma guarda apareció igual, en dos
-jornadas distintas: la conversación abierta la noche del 20-12 llegó a 227.876 tokens con **309 capturas
-rechazadas**, y la nuestra, abierta a las 20:32 del 21-12 tras el relanzamiento, llegó a 222.943 con
-**más de 200 rechazos** (230 al cerrar la nota de RESULTADOS, y el contador sigue subiendo mientras la
-conversación vive). La entrada rechazada ya pide gigas por sí sola (de 0,9 GiB a 11.000 tokens hasta ~4 GiB a
-223.000, en las dos), y la pendiente coincide. Aquí no rompió nada —
+jornadas distintas: el proceso abierto la madrugada del 20-12 llegó a 227.876 tokens con **309 capturas
+rechazadas**, y el proceso abierto a las 20:32 del 21-12, cuya conversación más larga (empezada a las
+21:14) llegó a 222.943, acumuló
+**294 rechazos**, ya en cerrado. La entrada rechazada ya pide gigas por sí sola (de 1,1 GiB a 27.500 tokens
+hasta ~4 GiB a 228.000, en las dos), y la pendiente coincide hasta el 0,07 %. Aquí no rompió nada —
 la guarda protegió el servicio— pero queda la cuenta clara: **techo alto sostenido, y hay que dejar
 aire en la RAM sabiendo cuántos clientes van a entrar y de qué tamaño van a quedar sus fotos.**
 

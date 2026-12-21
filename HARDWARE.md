@@ -73,10 +73,13 @@ ven 15.520 de 16.304 MiB en uso (sonda del panel de control el 21-12) y eso no e
 contexto. Lo que acota es la RAM: durante una conversación de ~200k tokens el uso declarado del
 sistema era **59,4 de 62,4 GiB** (sonda del panel de control del MCP, 21-12), y la guarda del espejo
 en disco **pide del orden de 15 KB por token de conversación** al capturar —de 1.556 MiB para una
-entrada de 56.200 tokens a 3.988 MiB para una de 223.192 en la sesión del 21-12, y de 903 MiB para
-11.314 a 4.060 MiB para 228.101 en la del 20-12; dos jornadas, la misma pendiente— (ver la entrada del
+entrada de 56.200 tokens a 3.988 MiB para una de 223.192 en el proceso del 21-12, y de 1.139 MiB para
+27.534 a 4.060 MiB para 228.101 en el del 20-12; en el tramo comparable de los dos, 15.279 y
+15.268 bytes por token— (ver la entrada del
 21-12 en [RESULTADOS.md](RESULTADOS.md)). El 21-12,
-con siete sesiones concurrentes sobre el brazo, el kernel mató cuatro procesos. Traducción para quien
+con siete sesiones concurrentes sobre el brazo, la cadena entera murió y volvió a arrancar sola; el
+contador de muertes por memoria del kernel marcaba 4 (`oom_kill 4`, acumulado desde que la máquina está
+encendida: no sabemos repartirlo entre esa noche y lo anterior). Traducción para quien
 repita esta caja: **el techo de contexto alto se sostiene, pero hay que dejar aire en la RAM y
 saber cuántos clientes van a entrar a la vez.**
 

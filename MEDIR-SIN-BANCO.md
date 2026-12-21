@@ -83,32 +83,46 @@ grep -E "RAM floor admission refused" strata-iq3_s-vision-up.log | tail -1
 grep -E "async disk cache: (committed|failed)" strata-iq3_s-vision-up.log | tail -3
 ```
 
-Ese `grep` pelado es **de todo el fichero**: acumula sesiones y días. Para contar y dibujar la curva de
-**una** sesión, se acota desde su línea de arranque (aquí, la abierta a las 20:32:19, que empieza en la
-línea 79919; se saca con `grep -n "engine started"`):
+Ese `grep` pelado es **de todo el fichero**: acumula ejecuciones y días. Para contar y dibujar la curva de
+**una** ejecución, se acota desde su línea de arranque (aquí, la abierta a las 20:32:19, que empieza en la
+línea 79919; se saca con `grep -n "engine started"`) y, si el proceso ya terminó, hasta su banner de salida
+(`expert profile saved … (exit)`, aquí la línea 86562):
 
 ```sh
-tail -n +79919 strata-iq3_s-vision-up.log | grep -c "RAM floor admission refused"
-tail -n +79919 strata-iq3_s-vision-up.log \
+sed -n '79919,86562p' strata-iq3_s-vision-up.log | grep -c "RAM floor admission refused"
+sed -n '79919,86562p' strata-iq3_s-vision-up.log \
   | grep -oE "skipped [0-9]+ tokens: RAM floor admission refused \(need [0-9]+ MiB\)" \
   | sed -E 's/skipped ([0-9]+).*need ([0-9]+).*/\1 \2/' | sort -n
 ```
 
-Esto es lo que dio en esta caja, con dos sesiones del mismo brazo en días distintos:
+Esto es lo que dio en esta caja, con dos procesos del mismo brazo en días distintos y ya cerrados:
 
-- Sesión abierta el 20-12 a las 01:38: la entrada rechazada más pequeña pedía 903 MiB y la más grande,
-  4.060 MiB.
-- Sesión abierta el 21-12 a las 20:32: de 1.556 MiB a 3.988 MiB, con 230 rechazos al cerrar la nota de
-  [RESULTADOS.md](RESULTADOS.md).
+- Proceso abierto el 20-12 a las 01:38:46 (líneas 44324..47122): **309 rechazos**; la entrada rechazada
+  más pequeña pedía 1.139 MiB y la más grande, 4.060 MiB.
+- Proceso abierto el 21-12 a las 20:32:19 (líneas 79919..86562): **294 rechazos**; de 1.556 MiB a
+  3.988 MiB.
 
+En el tramo comparable de los dos (140.000 a 210.000 tokens) la pendiente sale **15.279** y **15.268 bytes
+por token**. Ordenando esos pares por tamaño sale la curva que publicamos: **la entrada que la guarda
+evalúa pide del orden de 15 KB por token de conversación** y crece con el tamaño. Es la lectura que dice
+por qué una conversación larga deja de ir al disco. Y si la quieres contrastar, hazla en dos ejecuciones de
+días distintos: que dos jornadas den la misma pendiente (aquí, con un 0,07 % de diferencia) es lo que hace
+creíble el número.
 
-El contador de una sesión que sigue viva sube mientras se escribe: esas dos cifras son de la última
-sonda, no una constante.
-Ordenando esos pares por tamaño sale la curva que publicamos: **la entrada que la guarda evalúa pide del
-orden de 15 KB por token de conversación** y crece con el tamaño. Es la lectura que dice por qué una
-conversación larga deja de ir al disco. Y si la quieres contrastar, hazla en dos sesiones de días
-distintos: en esta caja las dos dieron la misma pendiente (~14-15 KB/token), que es lo que hace creíble
-el número.
+Tres trampas de esta lectura, todas con su cicatriz en nuestros textos:
+
+- **Un contador de proceso vivo sube mientras lo mides.** Aquella jornada lo leímos tres veces: 191, luego
+  230, y al cerrar el proceso, 294. Un número así solo vale con la hora de su sonda; para publicarlo, hay
+  que esperar al cierre o decir que es una instantánea.
+- **`engine started` acota un proceso, no una conversación.** El proceso de las 20:32:19 atendió varias
+  conversaciones, y la que llegó a 222.943 tokens empezó a las 21:14:40. Para ponerle nombre a una línea
+  del motor hay que cruzar con la base de datos de OpenCode (modo solo lectura): su paso más grande deja
+  `cache.read = 222706` y esa es exactamente la cifra de `reused` de la línea del log.
+- **`sort -n` ordena por tamaño, no por reloj.** El extremo pequeño de esa curva (56.200 tokens) aparece
+  en el fichero *después* del grande, justo antes de un `prompt 56027 tokens = 0 reused`: al final de la
+  jornada el mismo proceso atendió un prefijo en frío pequeño. Y sin acotar, una pareja de rechazo puede
+  parecer de una jornada cuando es de la siguiente: los `11314 → 903 MiB` que citamos como del 20-12
+  estaban en realidad en el proceso abierto a las 09:15:55.
 
 **6. Cuánto costó recuperar una conversación (y su comparación con el frío).** Las restauraciones
 tienen su propia línea, con su tamaño y su tiempo:
@@ -148,14 +162,17 @@ dirimida.
   (por ejemplo el contador de expertos omitidos del knob de ruteo): sirven para ver el orden de
   magnitud de un mecanismo, no para una comparación entre ejecuciones.
 - **Y revisa el texto que tú escribiste.** Un texto generado puede salir con caracteres de otros idiomas,
-  palabras partidas o cifras deformadas; eso no lo detecta ninguna lectura del registro. Si una sesión
+  palabras sin tilde o frases a medias; eso no lo detecta ninguna lectura del registro. Si una sesión
   corrupta tocó ficheros, esos ficheros siguen vivos en las sesiones siguientes: hay que auditarlos en
-  disco antes de volver a usarlos. En este repo hay un guion para eso:
-  `python3 tools/audit-texto.py .` (cuenta ideogramas por categoría Unicode; hoy devuelve
-  **0 líneas en los textos publicados**). Aviso con sonda propia: **no uses `grep -P '\p{Han}'` para
-  esto** — en esta máquina cuenta como ideograma una simple tilde (`printf 'conversación\n' | grep -cP
-  '\p{Han}'` da 1), así que ese mando no permite afirmar ni presencia ni ausencia. El mismo detalle, con
-  el protocolo completo de diagnóstico, está en la skill `calidad-texto` de `~/Strata-upstream`.
+  disco antes de volver a usarlos. En este repo hay un guion para eso, con dos pasadas:
+  `python3 tools/audit-texto.py .` (ideogramas por nombre Unicode en todo el texto) y
+  `python3 tools/audit-texto.py --tildes .` (sospechas de tilde caída en los `.md`, heurística: se decide
+  a mano). Hoy dan **0 líneas con ideogramas y 0 sospechas en los textos publicados**. Aviso con sonda
+  propia: **no uses `grep -P '\p{Han}'` para esto** — en esta máquina cuenta como ideograma una simple
+  tilde (`printf 'conversación\n' | grep -cP '\p{Han}'` da 1), así que ese mando no permite afirmar ni
+  presencia ni ausencia. El protocolo completo de diagnóstico está en la skill `calidad-texto` de
+  `~/Strata-upstream`, y dónde rompe la corrupción (en el razonamiento y en los argumentos de las
+  herramientas, no en la prosa) está medido en el quinto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
 ## Cómo se publica una lectura de este tipo
 

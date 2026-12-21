@@ -488,26 +488,47 @@ el fichero completo, sin acotar por línea de arranque, y mezclaba **tres sesion
 lecturas acotadas (los mandos están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md)), cada cifra queda en su
 sitio. Son tres ejecuciones del mismo brazo, y lo interesante es que **sus curvas coinciden**:
 
-- **Sesión abierta el 20-12 a las 01:38:46** (la de la medida observacional publicada más arriba): llegó a
-  **227.876 tokens vivos** y acumuló **309 rechazos**. Su curva va de `skipped 11314 tokens … (need
-  903 MiB)` a `skipped 228101 tokens … (need 4060 MiB)`.
-- **Sesión abierta el 21-12 a las 18:49:51** (una de las siete concurrentes): ahí están los rechazos que
-  citábamos como «de la noche del asistente» — `skipped 159541 tokens: RAM floor admission refused
-  (need 3061 MiB)` — y solo **30 rechazos**, con máximo de 192.190 tokens.
-- **Sesión abierta el 21-12 a las 20:32:19, la del asistente tras el relanzamiento**: siguió creciendo
-  hasta **214.012 tokens** en el momento de la primera lectura y cerró la jornada en **222.943** (ver la
-  nota de cierre más abajo), con **230 rechazos** al cerrar la nota (la contabilidad sube mientras la
-  sesión sigue viva). Su curva va de `skipped 56200 tokens … (need 1556 MiB)`
+- **Proceso abierto el 20-12 a las 01:38:46** (el de la medida observacional publicada más arriba, líneas
+  44324..47122 del log): llegó a **227.876 tokens vivos** y acumuló **309 rechazos**. Su curva va de
+  `skipped 27534 tokens … (need 1139 MiB)` a `skipped 228101 tokens … (need 4060 MiB)`.
+- **Proceso abierto el 21-12 a las 18:49:51** (uno de los siete concurrentes, líneas 76397..78034): ahí
+  están los rechazos que citábamos como «de la noche del asistente» — `skipped 159541 tokens: RAM floor
+  admission refused (need 3061 MiB)` — y solo **30 rechazos**, con máximo de 192.190 tokens y extremo
+  alto en `skipped 192783 tokens … (need 3546 MiB)`.
+- **Proceso abierto el 21-12 a las 20:32:19** (líneas 79919..86562), **cerrado con su banner de salida
+  poco antes del relanzamiento de las 22:35:06, que pidió el usuario**: **294 rechazos** ya en cerrado,
+  con máximo de **222.943 tokens**. La lectura intermedia de esta nota marcaba 214.012 y luego 220.539:
+  un proceso vivo sube mientras lo mides. Su curva va de `skipped 56200 tokens … (need 1556 MiB)`
   a `skipped 223192 tokens … (need 3988 MiB)`. La última captura que sí aceptó fue
   `committed 127090 tokens`, con el suelo pedido en solo 128 MiB.
 
-El dato transferible es la **curva de la solicitud de la guarda**, y ahora sale de dos sesiones acotadas en
-veces de un `grep` suelto: **1.556 MiB para 56.200 tokens → 3.988 MiB para 223.192** (sesión del
-asistente) y **903 MiB para 11.314 → 4.060 MiB para 228.101** (sesión del 20-12). En el tramo alto la
-pendiente medida es de **~14,2 KB por token** en una y **~15,1 KB/token** en el rango comparable de la otra
-(140.511 → 202.851 tokens); redondeando, **la entrada que la guarda evalúa pide del orden de 15 KB por
-token de conversación**, y crece con el tamaño. Que dos jornadas independientes den la misma pendiente es
-lo que hace creíble la curva.
+Y dentro de ese último proceso, la conversación más larga **no empezó con él**: fue la abierta a las
+21:14:40 en este workspace. Se nombrea así por correlación entre dos fuentes (mando en
+[MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md)): su paso más grande, a las 22:23:36, tiene en la base de datos
+de OpenCode `cache.read = 222706`, y la línea 85335 del log del motor dice `prompt 222943 tokens =
+222706 reused + 237 read`. Una línea de `engine started` acota un **proceso**, no una conversación: entre
+las 20:32 y las 21:14 de la misma tarde hubo otras conversaciones más cortas servidas por ese proceso.
+
+Dos avisos más sobre esas curvas, porque se ordenan por tamaño y no por reloj:
+
+- El extremo pequeño del proceso de las 20:32 (56.200) aparece **después** del grande en el fichero
+  (línea 85346 frente a 85334), justo antes de un `prompt 56027 tokens = 0 reused`: al final de aquella
+  jornada el mismo proceso atendió un prefijo en frío pequeño. Ordenar por tamaño es lo que da la curva;
+  el orden de las líneas es otra cosa.
+- La pareja `11314 → 903 MiB` que la primera versión de esta nota atribuía a la jornada del 20-12 está en
+  **otro proceso** (línea 48051, del abierto a las 09:15:55). Al acotar, el extremo bajo real de aquella
+  jornada es `27534 → 1139 MiB`.
+
+El dato transferible es la **curva de la solicitud de la guarda**, y ahora sale de dos procesos acotados, en
+veces de un `grep` suelto: **1.139 MiB para 27.534 tokens → 4.060 MiB para 228.101** (proceso del 20-12)
+y **1.556 MiB para 56.200 → 3.988 MiB para 223.192** (proceso del 21-12). En el tramo comparable, de
+140.000 a 210.000 tokens, la pendiente medida es de **15.279 bytes por token** en el primero (de 140.017 →
+2.777 MiB a 188.676 → 3.486 MiB) y de **15.268 bytes por token** en el segundo (de 140.511 → 2.784 MiB a
+209.738 → 3.792 MiB). Difieren en un **0,07 %**: redondeando, **la entrada que la guarda evalúa pide del
+orden de 15 KB por token de conversación**, y crece con el tamaño. Que dos jornadas independientes den la
+misma pendiente es lo que hace creíble la curva. Las cifras que publicamos antes, ~14,2 y ~15,1 KB/token,
+salían de tramos que cruzaban la frontera de un proceso a otro; al acotar por `engine started` las dos
+caen en el mismo valor.
 
 Con el espejo sin capturar, esa conversación pagaría en un reinicio el prefijo en frío completo:
 **~65 s estimado** para 214k con la tasa medida el 20-12 (÷3.300) — **[estimación trasladada de una
@@ -524,54 +545,66 @@ GiB libres. Las palancas siguen siendo las mismas: dejar aire en la RAM (menos c
 `--conversation-cache-slots`) o aceptar pagar el prefijo en frío al reiniciar.
 
 Para que no se confundan dos cifras cercanas: los **227.876 tokens** publicados más arriba son la
-medida observacional de la sesión abierta el **20-12 a las 01:38:46** (con el techo en 236.000); los
-**222.943** de la nota de cierre son el máximo de la sesión del asistente, abierta el **21-12 a las
-20:32:19** tras el relanzamiento. Ninguna de las dos lleva banco ni auditoría: se citan solo como
-observación de cómo se comporta la guarda y el prefijo reaprovechado en uso real.
+medida observacional del proceso abierto el **20-12 a las 01:38:46** (con el techo en 236.000); los
+**222.943** de la nota de cierre son el máximo alcanzado por la conversación más larga atendida por el
+proceso abierto el **21-12 a las 20:32:19** (esa conversación empezó a las 21:14:40). Ninguna de las dos
+lleva banco ni auditoría: se citan solo como observación de cómo se comporta la guarda y el prefijo
+reaprovechado en uso real.
 
 ### Nota de cierre (21-12, misma sesión): la caja llegó a 222.943 tokens sin errores
 
 Pedida expresamente por el autor al cerrar la jornada («estamos con 220k+ de contexto y no ha habido
 errores»), va con sus lecturas, hechas con los mandos de [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) sobre
-el mismo registro, acotando la sesión al último arranque (20:32:19, línea 79919 del fichero). La sesión
-seguía viva mientras se escribía esta nota, así que cada cifra lleva la hora de su sonda y va por debajo
-de la siguiente lectura: la primera pasada daba 220.539; la de cierre, 222.943.
+el mismo registro, acotando al arranque de las 20:32:19 (línea 79919) y, ya cerrado el proceso, hasta su
+banner de salida (línea 86562). Cuando se escribió esta nota el proceso seguía vivo, así que cada cifra
+llevaba la hora de su sonda y se quedaba corta: la primera pasada daba 220.539 tokens, la de cierre
+222.943, y los rechazos fueron leyéndose 191 → 230 → **294 al cerrar**. Es la lección de la guarda: un
+contador de proceso vivo no es un dato, es una instantánea.
 
-- **Máximo vivo: 222.943 tokens**, por encima del techo con el que trabajó la era anterior (236.000) y
-  dentro del límite del brazo (`--max-context 262.144`). El último request muestra el aprovechamiento
-  funcionando: `222706 reused + 237 read in 929 ms`, y las generaciones de la sesión van a
+- **Máximo vivo: 222.943 tokens** (línea 85335), por encima del techo con el que trabajó la era anterior
+  (236.000) y dentro del límite del brazo (`--max-context 262.144`). El último request muestra el
+  aprovechamiento funcionando: `222706 reused + 237 read in 929 ms`, y las generaciones de la sesión van a
   **62–76 tok/s** de decodificación (con especulación aceptada: 356 borradores aceptados en el tramo
-  muestreado).
+  muestreado). La conversación que lo alcanzó se abrió a las **21:14:40** en este workspace, no con el
+  arranque del motor: su último paso grande (22:23:36) tiene `cache.read = 222706` en la base de datos de
+  OpenCode, que es exactamente el `reused` de esa línea del log.
 - **Cero fallos en la sesión.** Buscados por nombre (`failed N tokens`, `disk index exceeded`,
-  `indexed 0 entries`, `could not`, `prefill failed`, `request failed`, `abort`): **0 coincidencias** en
-  dos pasadas. Las 7 líneas que contienen la palabra «error» son las verificaciones de arranque de la
-  ventana K/V (`upload no error, sync no error`), es decir, lo contrario de un fallo.
-- **La guarda de RAM sigue diciendo que no, y ya pide ~4 GiB**: **230 rechazos** en esta sesión al cierre
-  de esta nota (la lectura anterior, tomada minutos antes, marcaba 191: la contabilidad crece mientras la
-  conversación sigue viva, así que va con su hora). Su
+  `indexed 0 entries`, `could not`, `prefill failed`, `request failed`, `abort`): **0 coincidencias**,
+  repetido sobre la ventana ya cerrada (líneas 79919..86562). Las 7 líneas que contienen la palabra
+  «error» son las verificaciones de arranque de la ventana K/V (`upload no error, sync no error`), es
+  decir, lo contrario de un fallo. El proceso terminó con su banner de salida normal (`expert profile
+  saved … (exit)`), no caído: el relanzamiento de las 22:35:06 lo pidió el usuario.
+- **La guarda de RAM siguió diciendo que no hasta el final: 294 rechazos** en el proceso cerrado, con su
+  banner de salida poco antes de las 22:35:06. Su
   propia curva, leída de principio a fin, va de `skipped 56200 tokens (need 1556 MiB)` a
   **`skipped 223192 tokens: … (need 3988 MiB)`**, con puntos intermedios en 94.163 → 2.109 MiB,
-  150.833 → 2.935 MiB y 209.410 → 3.788 MiB. La pendiente medida en el tramo alto (de 150.833 a
-  223.192 tokens) es de **~14,2 KB por token**, y en el tramo 140.511 → 202.851, **~15,1 KB/token**:
-  coincide con la pendiente de la sesión del 20-12 abierta a las 01:38:46 (903 MiB para 11.314 tokens
-  hasta 4.060 MiB para 228.101). Son dos sesiones del mismo brazo en días distintos; que las curvas
-  coincidan en pendiente es lo que las hace creíbles.
+  150.833 → 2.935 MiB y 209.410 → 3.788 MiB. La pendiente medida en el tramo comparable (140.511 →
+  209.738 tokens, 2.784 → 3.792 MiB) es de **15.268 bytes por token**; la de la sesión del 20-12 abierta
+  a las 01:38:46, en el mismo tramo (140.017 → 188.676 tokens, 2.777 → 3.486 MiB), es de **15.279 bytes
+  por token**. Difieren en un 0,07 %. Las cifras anteriores (~14,2 y ~15,1 KB/token) salieron de tramos
+  que cruzaban la frontera entre dos procesos del mismo brazo: al acotar por `engine started` ambas caen
+  en el mismo número, así que la corrección refuerza el resultado en vez de debilitarlo.
 - **Lo que sí cuesta es arrancar de cero**: 9 prefijos en frío en la sesión, todos pequeños o medianos
   (530 → 93.134 tokens, de 1,3 s a 27,7 s). Ningún prefijo grande se quedó en frío porque aún cabía en
   la memoria del proceso; el coste del escenario peor (perder la conversación y re-procesarla) sigue
   estimado en unos 67 s a ~223k, con la regla **tokens ÷ 3.300** medida el 20-12, y va marcado como
   estimación trasladada, no como medida del día.
-- **La máquina sigue en el límite de RAM, no de VRAM**: al cierre quedaban **1,4 GiB disponibles**
-  (`MemAvailable 1359496 kB`, antes 2,0 GiB) y el contador del kernel seguía en `oom_kill 4` (sin
-  nuevos muertos).
+- **La máquina sigue en el límite de RAM, no de VRAM**: la última lectura de aquella nota daba **1,4 GiB
+  disponibles** (`MemAvailable 1359496 kB`, antes 2,0 GiB) y el contador del kernel seguía en `oom_kill 4`
+  (sin nuevos muertos). Al día siguiente de cerrar ese proceso y relanzar, la misma caja marcaba
+  **3.463.704 kB libres** a las 22:50:48 con un solo engine en marcha (pid 619421) y `oom_kill 4` sin
+  moverse: el gigas y medio que faltaba se había liberado al cerrar la conversación larga, tal como predice
+  que lo que consume la ventana sea RAM del proceso.
 
 Lectura honesta de la nota: a ~220k de contexto una sola conversación larga **funciona bien** (prefijo
 reaprovechado, 62–76 tok/s) y el punto de rotura no es el contexto ni la GPU sino la RAM libre del
 sistema, que decide qué entra al espejo en disco. Subir el techo sin dejar aire en la RAM cambia lo que
-va al disco, no lo que se puede hablar. Y una advertencia de método, porque casi nos pasa escribiendo
-esta nota: los números de esta sesión son de la sesión **abierta a las 20:32:19**, y los de la sección
-anterior, de la de la noche del 20-12. En el mismo fichero, separados solo por la línea
-`engine started`, un `grep` sin acotarlos por línea de arranque mezcla las dos jornadas.
+va al disco, no lo que se puede hablar. Y la advertencia de método se quedó corta cuando la escribimos: no
+basta con acotar por línea de `engine started`, porque **esa línea acota un proceso, no una conversación**.
+Los números de esta nota son del proceso **abierto a las 20:32:19**, y dentro de él la conversación grande
+empezó a las 21:14:40; los de la sección anterior, del proceso de la noche del 20-12. En el mismo fichero,
+separados solo por esa línea, un `grep` sin acotar mezcla las dos jornadas; y sin cruzar con la base de
+datos de OpenCode, una cifra de 222.943 tokens queda huérfana de dueño.
 
 ### Balance del tramo
 

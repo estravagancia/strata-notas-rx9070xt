@@ -416,24 +416,36 @@ probar dos ideas externas —una pasó el filtro y la otra no.
   murió entera y volvió a arrancar. La causa exacta **no está dirimida**; los candidatos son la
   concurrencia y el techo nuevo. Mantiene la lección del cuarto addendum —con ventana elástica se
   paga por uso, no por techo— pero con el matiz: «uso» incluye cuántos clientes están a la vez.
-- **Y apareció una trampa de lectura, con corrección propia publicada el mismo día.** La primera versión
-  de las cifras de aquella noche salió de un `grep` sobre el log del brazo **sin acotar por línea de
+- **Y apareció una trampa de lectura, con dos correcciones propias publicadas el mismo día.** La primera
+  versión de las cifras de aquella noche salió de un `grep` sobre el log del brazo **sin acotar por línea de
   arranque**, y el fichero contiene muchas jornadas: mezcló **tres sesiones**. Corregido con las lecturas
-  acotadas (los mandos están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md)), cada cifra queda en su sesión
-  — dos de ellas sin concurrencia alguna, que es lo que demuestra que el fenómeno no necesita carga ajena
-  — y la **pendiente de la guarda se refuerza** en vez de caerse: dos sesiones de días distintos dan
-  ~14,2 y ~15,1 KB por token. Además, un «máximo vivo» que cité era una lectura **a mitad de sesión**; la
-  misma sesión cerró más alto, y así quedó escrito en [RESULTADOS.md](RESULTADOS.md).
+  acotadas (los mandos están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md)), cada cifra queda en su sitio
+  — dos ejecuciones sin concurrencia alguna, que es lo que demuestra que el fenómeno no necesita carga ajena
+  — y la **pendiente de la guarda se refuerza** en vez de caerse: los dos tramos comparables dan
+  15.279 y 15.268 bytes por token. Luego llegó la segunda corrección, porque la primera se quedó corta: una
+  línea de `engine started` acota un **proceso**, no una conversación, y la conversación que aparecía como
+  «abierta a las 20:32:19» había empezado a las **21:14:40** (se ve cruzando el `reused` del log con el
+  `cache.read` de la base de datos de OpenCode). Además, un «máximo vivo» que cité era una lectura **a mitad
+  de proceso**, y un contador de rechazos leído tres veces daba 191, 230 y 294: cerrado el proceso ya es
+  fijo. Todo eso quedó escrito en [RESULTADOS.md](RESULTADOS.md).
 - **Trampas de la propia caja, por escrito.** Y una de las últimas salió del propio texto generado: al
-  escribir la nota de cierre del 21-12 aparecieron caracteres de otros idiomas y cifras deformadas en
-  frases mías, y al auditarlo descubrí que la sonda habitual para buscarlos (`grep -P '\p{Han}'`) **cuenta
-  como ideograma una tilde española** (sonda: `printf 'conversación\n' | grep -cP '\p{Han}'` = 1), así que
-  no servía ni para afirmar ni para negar. Queda un guion propio en su lugar
-  ([tools/audit-texto.py](tools/audit-texto.py), por categoría Unicode: **0 líneas en los textos
-  publicados**), y el protocolo completo de diagnóstico está en la skill `calidad-texto` del proyecto de
-  pruebas. Lo corrupto se corrigió en el mismo turno; la regla que queda es **auditar en disco los ficheros
-  que tocó una sesión corrupta**, porque la sesión muere y sus ficheros siguen en las siguientes.
-  Una caché de byte-code corrupta de la librería
+  escribir la nota de cierre del 21-12 aparecieron caracteres de otros idiomas, palabras sin tilde y frases
+  a medias en texto mío. Al auditarlo salieron dos cosas. Primero, que la sonda habitual para buscar
+  ideogramas (`grep -P '\p{Han}'`) **cuenta como ideograma una tilde española** (sonda:
+  `printf 'conversación\n' | grep -cP '\p{Han}'` = 1), así que no servía ni para afirmar ni para negar.
+  Segundo, que el párrafo que describía el problema **venía corrupto**: el auditor de este repo
+  ([tools/audit-texto.py](tools/audit-texto.py), que clasifica por nombre Unicode en vez de por rangos) le
+  encontró 3 ideogramas y 6 palabras sin tilde. Corregido y vuelto a pasar: **0 líneas con ideogramas y 0
+  sospechas de tilde caída en los textos publicados**.
+- **Dónde rompe la corrupción, medido sobre la conversación ya cerrada.** El auto-sondeo de la base de
+  datos de OpenCode en modo solo lectura (quitando las citas antes de contar; el método completo está en la
+  skill `calidad-texto` del proyecto de pruebas) da, para la conversación que llegó a 222.943 tokens:
+  **59 ideogramas en el razonamiento, 19 en los argumentos de una sola llamada a herramienta, 0 en la prosa
+  visible y 0 en las salidas de herramienta**. La muestra de los argumentos es `191教程`, es decir:
+  estropeaba precisamente el mando que buscaba rechazos. Ahí es donde rompe los `edit`: la prosa se leía
+  bien y aun así el trabajo fallaba. La regla que queda, y es la que se aplicó aquí: **auditar en disco los
+  ficheros que tocó una sesión corrupta**, porque la sesión muere y sus ficheros siguen en las siguientes.
+- Y las de siempre, ya archivadas. Una caché de byte-code corrupta de la librería
   estándar de Python tumbó el servidor (el launcher agotó sus reintentos) sin tocar la GPU; se
   arregló re-compilando ese fichero y quedó una herramienta de diagnóstico independiente. Y dos
   trampas de compilación que contaminaron dos ejecuciones antes de verlas: los árboles de la era se
