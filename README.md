@@ -154,7 +154,12 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    subcarpetas por versión.
 8. [benches/](benches/) — 19 ejecuciones de la era anterior y 28 de la actual (más una serie de
    sondas de copia larga con payloads versionados), para que audites las tablas.
-9. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza.
+9. [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) — cómo se leen las **cifras observacionales** (las que no
+   salen de un banco) directamente en el registro de tu motor: los mandos exactos de cada lectura y los
+   tres modos de leerla mal. Empieza aquí si quieres comprobar las cifras del 20-12 y del 21-12 en tu
+   propia máquina.
+10. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza (incluidas las pistas ajenas que acabaron
+    medidas aquí, y lo que es trabajo propio).
 
 ### Estado a 15-12 (publicado el 15-12)
 
