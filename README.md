@@ -116,7 +116,9 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    Si usas OpenCode y quieres correr estos benches tú mismo sin contaminar la medida, el
    protocolo como skill lista para instalar: [skills/bench-limpio.md](skills/bench-limpio.md).
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
-   el resultado de cada experimento, positivos y negativos.
+   el resultado de cada experimento, positivos y negativos. Y si te interesa dónde está la
+   línea entre lo nuestro y lo que el mundo hace desde hace tiempo (con las fuentes de cada
+   lado): [LO-PROPIO.md](LO-PROPIO.md).
 6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
    actual, con las generaciones completas (las divergencias sobre v0.2.16, las 4 sobre
    v0.2.31, y las series acumuladas sobre v0.2.33 —con el journal KV propio fase a fase—,
