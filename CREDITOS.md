@@ -123,13 +123,20 @@
   con el afinador de Strata (168 filas). Ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
   Sin ROCm en el sistema.
 - **llama.cpp**: fijado en `3cf03257` (el pin del repositorio Strata de aquella rama).
-- **Modelos**: Qwen3.8-Flash-Next en cuantizaciones **IQ3_XXS** e **IQ3_S**, ambas en
-  producción **IQ3_S** desde el 12-11 (IQ3_XXS fue el modelo de producción hasta esa
-  fecha y queda como alternativa para contexto largo); packs `…-GSQ-RCO-…` descargados por el propio setup de Strata.
+- **Modelos**: en la caja hay **dos** modelos, y solo esos dos. En producción,
+  **Qwen3.8-Flash-Next** en cuantización **IQ3_S** (lo es desde el 12-11), con los packs
+  `…-GSQ-RCO-…` descargados por el propio setup de Strata. El segundo, como familia
+  alternativa, es **Qwen4-35B-A3B** (párrafo más abajo). Lo que **ya no está en la caja**:
+  **IQ3_XXS**, la cuantización pequeña, que fue la producción del 20-10 al 12-11 y sirvió como
+  brazo de control en las series de octubre y noviembre. Sondeado el 21-12:
+  `find ~ -xdev -iname '*iq3_xxs*.gguf'` → sin coincidencias, y `~/Strata-data/models/` solo
+  contiene `IQ3_S/` y `Qwen4-35B-A3B-UD-Q8_K_XL/`. Las tablas históricas de octubre y noviembre
+  siguen nombrando a IQ3_XXS **con su etiqueta de cuantización**, porque lo que publicamos de él
+  son medidas de entonces.
   Vector de control de negación: `Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf`, publicado en
   [alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF](https://huggingface.co/alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF)
   (la dirección de negativa procede de los pesos de huihui-ai; verificado el 17-11).
-  Como **familia alternativa** se sirve también **Qwen4-35B-A3B** en la cuantización
+  Ese segundo modelo, **Qwen4-35B-A3B**, usa la cuantización
   **UD-Q8_K_XL** de **Unsloth** (descarga con `hf download`; los ficheros derivados del brazo
   —`trunk40.gguf`, el pack, la PLE-Q8_0 standalone y el `mmproj-BF16.gguf`— los preparamos
   en esta caja con el molde de Strata, reutilizando por hardlink lo que ya estaba). Su

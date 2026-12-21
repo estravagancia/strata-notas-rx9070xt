@@ -86,7 +86,9 @@ saber cuántos clientes van a entrar a la vez.**
 ## Cómo encaja el hardware en el rendimiento
 
 Etiqueta de modelos: la producción actual es **IQ3_S**; **IQ3_XXS** fue la producción del
-20-10 al 12-11. Ninguna de estas cifras es intercambiable entre los dos.
+20-10 al 12-11 y quedó fuera de uso: el 21-12 ya no hay ningún `.gguf` de esa cuantización en la
+caja (`find ~ -xdev -iname '*iq3_xxs*.gguf'` → sin coincidencias). Ninguna de estas cifras es
+intercambiable entre los dos.
 
 - Tamaños del modelo en disco (medidos el 13-11 sobre los shards GGUF de
   `~/Strata-data/models/`): **IQ3_S, 83,6 GB** (2 shards de 52+27 GiB); **IQ3_XXS, 75,8 GB**
