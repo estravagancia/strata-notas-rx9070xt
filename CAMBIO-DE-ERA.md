@@ -22,7 +22,7 @@ versiones. Este documento es el índice de las dos.
 | motores construidos | 0.1.49 → **0.1.57.91** (el último, sobre la etiqueta v0.2.11 + CacheKV + IL-mmvq) | **0.1.62.90** y **0.1.62.91** (sobre v0.2.16 + CacheKV + IL-mmvq) |
 | de dónde sale el servidor | del checkout viejo (`serve/`) | del propio clon nuevo (`terminal/serve/`), que es como upstream organiza el proyecto desde su reestructuración |
 | herramienta de medida | `~/Strata/bench/` | `~/Strata-upstream/bench/` (portada el 19-11) |
-| en marcha al cierre del corte (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local (hoy: `0.1.84.1` con contexto hasta 131.072 — ver los addenda del final) |
+| en marcha al cierre del corte (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local (la línea siguió después hasta la era v0.2.36 y el motor `0.1.87.2`, con contextos de más de 200.000 — ver los addenda del final) |
 
 ## Por qué se cortó, si la era anterior funcionaba
 
@@ -324,7 +324,8 @@ Lo que este tramo añadió a la historia de la era:
   heredado: con ventana elástica **se paga por uso, no por techo** — subirlo mejoró la experiencia
   (a 131k, cruzar el techo perdía el prefijo: «0 reused» de 49 s en plena conversación).
 - **Una receta venida de fuera**: el brazo `spec5kv16` (spec 5 + 16.384 celdas K/V residentes)
-  nació de leer el repo de **PolyStrata** — proyecto independiente construido sobre el motor de
+  nació de leer el repo de **PolyStrata** ([simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata))
+  — proyecto independiente construido sobre el motor de
   Strata — y probar su receta primero en su campo y luego en el nuestro. Es la política de
   siempre aplicada a un proyecto nuevo: traer la idea, medirla aquí, quedarse con lo que aguanta.
 - **Los «bajones» de velocidad, medidos por configuración**: un pase de 26 días de logs de
@@ -342,3 +343,95 @@ Lo que este tramo añadió a la historia de la era:
   [series-engine-v0.2.35.patch](patches/era-actual/series-engine-v0.2.35.patch) y
   [series-serve-v0.2.35.patch](patches/era-actual/series-serve-v0.2.35.patch); la cadena por
   fases del journal sigue conservada en `journal-kv-0234/` como historial.
+
+# Quinto Addendum (21-12-2026): v0.2.36 adoptada — motores `0.1.87.1` y `0.1.87.2`
+
+La línea siguió un escalón más al día siguiente de cerrarse la `.35`. Este tramo es corto en
+rebase y largo en otra cosa: **encontrar un fallo nuestro usándolo, arreglarlo y subirlo**, y
+probar dos ideas externas —una pasó el filtro y la otra no.
+
+| paso | qué se hizo | gate / sonda | decisión |
+|---|---|---|---|
+| Fase B | re-plantar la serie sobre `v0.2.36` (ramas `local/up14-base-0236` = tag `b802dafd8`, y `local/up14-rebase-0236`) | **cero conflictos**: el único choque previsto (nuestras guardas de bucle contra un cambio de upstream) se fusionó solo; verificado grepeando los símbolos en `tool_loop_guards.py` y su cableado en `server.py` | — |
+| builds | los dos árboles de la era (`build-rocm103d-0236-mmb` y `-0236-mmb-q4lite`) | `ninja` completo rc=0; ambos binarios se reportan `strata 0.1.87.1` | — |
+| gates | ctest completo + suite del servidor en 4 shards | ctest: **5 fallos sobre 439, los 5 conocidos del baseline por nombre** (log `bench/p16-ctest-1220-2220.log`, línea final «99% tests passed, 5 tests failed out of 439»); py-serve: **3.199 OK / 0 defectos / 39 saltos** (registro `bench/p16-pyserve-1220-2220.txt`; la base sube de 3.177 porque `.36` trae tests nuevos) | verdes |
+| componente | `0.1.87.1` instalado; `0.1.85.1` queda como vuelta atrás; los Qwen4 pasan al árbol `-0236-mmb-q4lite` | `ls` de la carpeta de componentes + `--version` | instalado |
+| alineación | 9 configs + 9 launchers a `.87.1`; 18 backups a `terminal/_old/` con sufijo `.pre-871` | grep de rutas viejas sobre los 18 = vacío; JSON validados | hecha; el swap lo lanzó el usuario el 20-12 por la noche |
+| al día siguiente | **arreglo de un defecto propio** y promoción a componente `0.1.87.2` (stamp `52ff5940d`) | ver las dos verificaciones más abajo | adoptado en producción el 21-12 a las 14:55 |
+
+## Lo que este tramo añadió a la historia de la era
+
+- **Un fallo nuestro, encontrado usándolo y no buscándolo.** Con la sesión viva a ~163k, la
+  captura del espejo en disco **se escribía y fallaba al commitear**:
+  `async disk cache: failed 163100 tokens; disk index exceeded reservation`, y en el siguiente
+  arranque el resultado era `indexed 0 entries` → dos prefills en frío de 46-47 s. La causa está
+  en nuestro subsistema: la escritura completa reservaba un margen con **1 MiB fijos por etapa** y
+  el índice serializado de la entrada lo reventaba; la ruta del journal sí reservaba el índice
+  real — esa asimetría delataba el bug. La frontera se midió con la conversación real exportada
+  y extendida hasta ~170k: último éxito `committed 130801`, primer fallo `failed 133683`, 102
+  fallos en esa ejecución. El arreglo son 15 líneas en una cabecera (sumar el tamaño real del
+  índice antes de reservar). Verificación en dos niveles: los cinco tests del subsistema, 5/5; y
+  la ejecución dirigida con el binario parcheado → **0 fallos (antes 102)**, `committed 149675` y
+  62/62 capturas. Luego se promovió a componente instalado para que estuviera en producción.
+- **Una idea externa que pasó el filtro: `STRATA_ROUTE_TAIL_SKIP` (+19,45 % chat).** La trajimos
+  de un fork que sirve el mismo modelo en una RTX 2080 Ti; upstream lo trae OFF por defecto sin
+  explicar por qué. Medida aquí con pareja de brazos y protocolo limpio: **chat +19,45 %, agente
+  +14,75 %, sin regresión en prefill ni TTFT**, y un gate de calidad antes de adoptarlo (top-1
+  90,05 % sobre 4995 posiciones, KL medio 0,081 —del orden del paso de una recuantificación—, PPL
+  levemente *mejor* con el knob). Muestra publicada en
+  [benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/). El
+  usuario decidió probarlo «unos días» en los cinco brazos IQ3_S.
+- **El mismo par, como control negativo.** Días de duda sobre un fenómeno distinto (copias
+  literales largas que se truncaban) apuntaban al knob recién adoptado. Con payloads **fijos y
+  versionados**, 16/16 copias exactas con el knob y sin él, más 4/4 en la producción viva: el
+  knob quedó **exonerado** y el fenómeno no se reprodujo. La lección de proceso vale más que el
+  resultado: las sondas efímeras no permiten cerrar la atribución — hay que versionar el payload
+  en el momento. Muestra en
+  [benches/0.1.87/2026-12-21-longcopy-ab/](benches/0.1.87/2026-12-21-longcopy-ab/).
+- **Otra idea externa que NO pasó el filtro: la guarda de coste de lectura.** El fork de
+  **Vop3p** ([Vop3p/Strata](https://github.com/Vop3p/Strata), rama `prod/q4dec-readpool`)
+  decide si merece la pena leer el espejo en disco; lo implementamos como knob propio opt-in y lo
+  probamos en dos fases más un caso dirigido. La cadena completa sí funciona (el espejo restaura
+  **81.135 tokens en 641 ms** frente a **23.550 ms** de prefill en frío del mismo binario), pero
+  calibrada con costes medidos —coste fijo de una pasada y tasa real de lectura aprendida— la
+  puerta **nunca saltaría aquí**: solo compensaría con entradas de más de 2,3 GiB y las nuestras
+  rondan 1,85 GB. Archivada sin promoverla. Lo que sí se quedó es el suelo de RAM libre para el
+  espejo (`--conversation-cache-min-free-mib`), que sí tenía caso: el flag viene de la rama portada
+  de Vop3p, y lo nuestro fue bajar su suelo de fábrica (2.560 → 1.024 → 128 MiB) con el fin de que el
+  espejo escribiera.
+- **Un modelo descartado con la medición en la mano: NemoChonk-Nano-95B-A7B Ultra.** Un MoE de
+  95 B con ~7 B activos por token: en los 16 GiB de esta caja solo caben 1.810-2.186 de 3.584
+  expertos, así que cerca de un tercio de los fallos se sirve por PCIe a los 38-46 GB/s que mide
+  la caja. Con prompt corto: **2,7 tok/s estables**; el prefill del contexto residente de un
+  cliente de código (~44k tokens) tarda minutos. **La cifra de su documentación no transfiere**: el
+  propio motor hablaba de 58-67 tok/s en una RTX 3090 (24 GiB) con su pack Compact y los expertos en
+  52 GiB de RAM de esa máquina. El pack que probamos (Ultra) **venía con el propio motor**; su
+  autoría —Mistral el modelo, los mantenedores de Strata el pack— y el aviso de que su ficha de hoy
+  publica otras cifras, en [CREDITOS.md](CREDITOS.md). Descartado y purgado.
+- **El techo subió otra vez — y apareció su precio.** La escalera quedó en el log del brazo, con
+  marca de tiempo: 131.072 → 236.000 → 256.000 → 200.000 → **262.144** (21-12 19:36). A ese
+  techo, con siete sesiones concurrentes de trabajo sobre el brazo, la caja llegó a ~2,4 GiB
+  disponibles, la guarda de RAM rechazó capturas (ocho entradas aparcadas, 10,9 GB) y el kernel
+  mató cuatro procesos (`oom_kill 4` en `/proc/vmstat` de ese arranque): la cadena de producción
+  murió entera y volvió a arrancar. La causa exacta **no está dirimida**; los candidatos son la
+  concurrencia y el techo nuevo. Mantiene la lección del cuarto addendum —con ventana elástica se
+  paga por uso, no por techo— pero con el matiz: «uso» incluye cuántos clientes están a la vez.
+- **Trampas de la propia caja, por escrito.** Una caché de byte-code corrupta de la librería
+  estándar de Python tumbó el servidor (el launcher agotó sus reintentos) sin tocar la GPU; se
+  arregló re-compilando ese fichero y quedó una herramienta de diagnóstico independiente. Y dos
+  trampas de compilación que contaminaron dos ejecuciones antes de verlas: los árboles de la era se
+  configuraron leyendo el *worktree* de la re-plantación (un parche puesto solo en el checkout no
+  llegaba al binario) y, sin ficheros `.d`, `ninja` no ve los cambios de cabeceras. Salvaguardia
+  nueva: comprobar la fecha del objeto compilado tras el build.
+- **Serie publicada**: [series-engine-v0.2.36.patch](patches/era-actual/series-engine-v0.2.36.patch)
+  y [series-serve-v0.2.36.patch](patches/era-actual/series-serve-v0.2.36.patch), verificados
+  aplicando limpios sobre un árbol desechable del tag `v0.2.36`.
+
+## Qué NO pasó a estas notas en este tramo
+
+Trabajo de la memoria del asistente (tamaño del contexto residente, orden de sus índices), los
+barridos de proyectos ajenos sin consecuencia medida para esta caja, y el estudio de por qué el
+reasoning del asistente se volvió más largo: nada de eso es una afirmación sobre el motor ni
+sobre la máquina. La única consecuencia externa que sí se registró es el riesgo de que el bundle
+ROCm de esta caja no sea reproducible desde ningún índice público (anotado en
+[HARDWARE.md](HARDWARE.md)).

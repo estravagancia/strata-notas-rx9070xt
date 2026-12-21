@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16 → v0.2.35, motores 0.1.62.9x … 0.1.85.1 (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.36, motores 0.1.62.9x … 0.1.87.2 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -157,7 +157,8 @@ quedó (un posible −10 % en prefill 4K) no pasaba de ruido entre ejecuciones. 
 se cerró el experimento de reciclaje de expertos (el LRU no: el perfil ya decide por
 frecuencia) y se quedó con su único ganador, el calentamiento `ADAPT_MID`, en los tres brazos
 IQ3_S. Y apareció una receta venida de fuera: el brazo `spec5kv16` (spec 5 + 16.384 celdas
-K/V residentes) nació de mirar el proyecto **PolyStrata** —independiente, construido sobre el
+K/V residentes) nació de mirar el proyecto **PolyStrata** ([simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata))
+—independiente, construido sobre el
 motor de Strata— y probar su receta con nuestros benches. Detalle en el cuarto addendum de
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
@@ -174,6 +175,85 @@ techo costaba perder el prefijo de golpe («0 reused» de 49 s en plena conversa
 medida completa, en [RESULTADOS.md](RESULTADOS.md) (entrada del 20-12); el pase de 165
 segmentos de logs que convirtió los «bajones» en dato de colas por configuración queda
 descrito en el cuarto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
+## 20-12 (noche) — v0.2.36 sin un solo conflicto: motor `0.1.87.1`
+
+La base siguiente salió al día siguiente de cerrar la `.35`. El re-plantado de la serie propia
+sobre `v0.2.36` (ramas `local/up14-base-0236` = tag `b802dafd8`, y `local/up14-rebase-0236`)
+dio **cero conflictos**: el único choque anunciado por la sonda previa —nuestras guardas de bucle
+del agente contra un cambio de upstream— se fusionó solo. Comprobación de que el cableado siguió
+ahí, grepeando los símbolos: `git grep -c "shell_loop_feedback\|opencode_idle_guard" --
+terminal/serve/tool_loop_guards.py` = 8 y la línea de `server.py` presente.
+
+Los gates, con la caja parada (todos los recursos para el build):
+
+- dos árboles de la era (`build-rocm103d-0236-mmb` y `-0236-mmb-q4lite`) con la receta de la era
+  anterior; ambos binarios se reportan `strata 0.1.87.1`;
+- ctest completo: **5 fallos sobre 439**, y son los 5 conocidos del baseline **comparados por
+  nombre** (`155 hip_prefill_gr_write_norm_parity`, `170 native_grouped_parity`, `205 ple_parity`,
+  `219 conversation_copy_streams_test`, `319 quant_parity`); el test de paridad de nuestra
+  variante IL pasa;
+- suite del servidor en 4 shards: **3.199 OK / 0 defectos / 39 saltos**. Aviso útil: el recuento
+  base sube de 3.177 porque `.36` trae tests nuevos; comparar conteos totales entre eras es un
+  error, hay que comparar los fallos por nombre.
+- Trampa nueva de herramienta: el paso de la suite del servidor necesita **pytest del python del
+  sistema**; con el entorno virtual de la instalación histórica sale «py-serve NOT RUN — pytest is
+  not installed». La receta dice `python3` a secas: no sustituirla.
+
+Instalado el componente `0.1.87.1` (la vía es `strata_control.local_engine.add_build` desde el
+árbol, y se verifica siempre con `ls` + `--version`); alineados 9 configs y 9 launchers, con 18
+backups a `terminal/_old/` con sufijo `.pre-871` y grep de rutas viejas vacío. El swap lo lanzó el
+usuario. También existe un hotfix oficial posterior (`v0.2.36.1`, motor 0.1.88, arreglo del
+pp-pool de NemoChonk): **no es ancestro de nuestra rama**, así que no se hizo micro-era.
+
+## 21-12 — Un defecto propio encontrado usándolo, dos ideas externas medidas y el techo a 262.144
+
+**El defecto y su arreglo** (lo contamos entero en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A15 y
+con cifras en [RESULTADOS.md](RESULTADOS.md)). Receta que funciona para un fallo de este tipo:
+
+1. **Exportar la conversación real antes de tocar nada** (`bench/data/conv-diskindex-20261221.json`,
+   153 mensajes) y extenderla turno a turno con un reproductor propio hasta pasar la frontera
+   sospechosa (`bench/replay-diskindex.py`).
+2. Acotar la frontera: último éxito `committed 130801`, primer fallo `failed 133683`.
+3. Leer el fuente propio antes de tocar nada (la asimetría entre dos rutas del mismo subsistema
+   delataba el bug). Arreglo: 15 líneas en una cabecera.
+4. Verificar en dos niveles: los cinco tests del subsistema contra el cabecero parcheado (5/5) y
+   la ejecución dirigida con el binario reconstruido (de 102 fallos a **0**).
+5. Promover a componente instalado para que llegue a producción (`0.1.87.2`, stamp `52ff5940d`),
+   conservando el anterior como vuelta atrás. Para esto quedó una plantilla en la caja de trabajo
+   (`bench/promote-component-clean.sh`: parar el consumidor → sistema a cero → build con la caja
+   parada → instalar → configs con backup → rearme → reabrir la ventana).
+
+**Dos trampas de compilación que contaminaron dos ejecuciones antes de verlas**: los árboles de la
+era están configurados con `-S rebase-0236/engine`, o sea que **compilan el worktree** de la
+re-plantación y no el checkout principal (un parche puesto solo en el checkout no llegaba al
+binario); y sin ficheros `.d`, `ninja` no ve los cambios de cabeceras —da rc=0 en un segundo sin
+recompilar. Salvaguardia: comprobar la fecha de `generate.cpp.o` después del build, y forzar con
+`touch` del fuente que incluye la cabecera.
+
+**Las dos ideas externas** (recetas y cifras en [benches/0.1.87/](benches/0.1.87/)): el knob
+`STRATA_ROUTE_TAIL_SKIP` se midió con pareja de brazos derivados de la receta de producción y
+quedó **adoptado** (chat +19,45 %) tras su gate de calidad; la guarda de coste de lectura se
+portó, se midió y se **archivó** porque calibrada no tiene caso en esta caja. Y el mismo par
+sirvió de control negativo para un fenómeno de copias largas: **exonerado**, con los payloads
+versionados para que la afirmación se pueda auditar. Regla de proceso que queda: versionar el
+material de las sondas en el momento, si no la atribución no se cierra después.
+
+**El techo, escalón a escalón, y su registro.** Los cambios de `--max-context` quedan en el log
+del brazo (`grep -oE "engine started.*--max-context [0-9]+"` devuelve la escalera con hora; el
+motor imprime en cada arranque `KV streaming: 16384 of <techo> cells per QSA`), y cada config
+sustituido deja su foto en `terminal/_old/*.pre-*`. Fue 131.072 → 236.000 → 256.000 → 200.000 →
+**262.144**. Con este último, siete sesiones concurrentes llevaron la caja a ~2,4 GiB disponibles,
+la guarda de RAM rechazó capturas y el kernel mató cuatro procesos: la cadena de producción murió y
+volvió a arrancar. La causa no está atribuida; si se repite, las palancas son la concurrencia o
+`--conversation-cache-slots` / `-mib`.
+
+**Un arranque caído que no era del motor.** `ValueError: bad marshal data (invalid reference)` al
+importar la librería estándar: un byte-code de esa librería estaba corrupto y Python no lo
+regeneraba porque su cabecía coincidía con la del fuente. Arreglo no destructivo: re-compilar ese
+fichero. Quedó un diagnóstico independiente para no perder tiempo otra vez (intérprete del
+lanzador → importaciones → re-paración de byte-code → puerto y procesos → últimos errores del
+registro del config).
 
 ---
 

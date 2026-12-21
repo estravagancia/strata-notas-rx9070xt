@@ -253,6 +253,59 @@ cuando toque cuantizar o invalidar).
 | Sin capa de restauración persistente | pausa + re-compute (lo que eligió llama.cpp en #33562) es la decisión correcta |
 | Sesión larga de un solo usuario con cortes frecuentes del motor | capa persistente (nuestro kv-disk/journal; LMCache en server): restaurar en ms, no re-computar en decenas de s |
 
+## El filtro en acción: dos ideas externas, un sí y un no (21-12)
+
+La frontera que este fichero defiende no se sostiene con declaraciones, sino con decisiones de
+transferencia. Estos días hubo dos casos completos, en direcciones opuestas.
+
+**Sí: `STRATA_ROUTE_TAIL_SKIP`.** La receta viene de un fork que sirve el mismo modelo en una
+RTX 2080 Ti y atribuye al knob **+18-24 % de decode**. No transferimos esa cifra: primero leímos
+en nuestro fuente qué hace exactamente el knob (omitir el expert no acertado que todos los tokens
+de la ventana enrutarían en puesto ≤ 7 — estaba dentro de nuestro motor desde hacía meses, OFF por
+defecto y sin nota de motivo), y después lo medimos aquí con la receta de producción y la identidad
+de chunk, slots y perfil auditada: **+19,45 % en chat, +14,75 % en agente**, sin regresión en
+prefill ni TTFT. Hubo gate de calidad antes de adoptarlo (top-1 90,05 %, KL medio 0,081, PPL
+levemente mejor) y la adopción quedó acotada por el usuario a los brazos donde había evidencia.
+La casualidad de que su número y el nuestro se parezcan **no** es una validación: son otras
+máquinas, otras suites y otra base de comparación.
+
+**No: la guarda de coste de lectura.** Otro fork decide si compensa leer el espejo en disco o
+re-procesar el prefijo. La implementamos con tests, la probamos en dos fases y un caso dirigido y
+la calibramos con costes medidos. Conclusión: en esta caja **no tiene caso** — solo compensaría
+con entradas de más de 2,3 GiB y las nuestras rondan 1,85 GB. Archivada. La idea no estaba mal:
+lo que no transfers fue su forma de usar la máquina (ellos escriben y leen espejos mucho mayores).
+
+**El mismo aviso con un modelo.** La ficha de NemoChonk-Nano-95B-A7B promete 58-67 tok/s en una
+RTX 3090 con ~52 GiB de expertos en RAM; aquí, con 16 GiB, midió **2,7 tok/s**. Ninguna cifra
+cruza el perímetro: es el punto 1 de este fichero, otra vez, en formato de ficha comercial.
+
+### Qué hacen otros, y qué toca esto de lo que afirmamos (sondas propias, 21-12)
+
+- **`ik_llama.cpp` #3215** (fusionado 21-12): «add 'lcp' context checkpoint eviction strategy for
+  agentic workloads». Su cuerpo nombra los mismos clientes que usamos nosotros (un CLI de agente
+  con subagentes que arrancan de un prefijo compartido). Es **nuestro patrón de cliente nombrado
+  desde fuera**; la diferencia es que ellos vuelven política explícita la preservación de ese
+  prefijo (`--ctx-checkpoints`) y nosotros lo resolvemos con el espejo en disco más el
+  checkpoint del cliente, sin política declarada. Verificado con `gh api`.
+- **`llama.cpp` #35301** (fusionado 21-12): «moe-cache: Add MoE Cache Warmup», ON por defecto:
+  llenar el charco de expertos al cargar el modelo. Es el mismo objetivo que nuestro
+  `STRATA_ADAPT_MID` (calentar la cobertura durante el servicio), alcanzado en otro momento: en la
+  carga. Verificado con `gh api`.
+- **`llama.cpp` #33562** (fusionado 18-12): pausar y re-computar cuando el charco K/V unificado se
+  llena. Sigue siendo la decisión contraria a la nuestra, y la que su forma de servir (muchos
+  requests compartiendo un pool) hace razonable: ver la tabla del apartado «Cuándo se aplica todo
+  esto». Verificado con `gh api`.
+- **Nibbler** documenta en su README una tabla de calidad de su caché de conversación en 8 bits:
+  «`--kv8` … holds 1.86x the context in the same memory) changes nothing measurable at these
+  lengths», con las cifras y sus errores. Es un segundo datapoint externo a favor de llevar K/V en
+  int8, como hacemos en el brazo `spec5kv16`. Honestidad obligada sobre el alcance: el propio
+  README añade «Its effect at long contexts is **not** measured here» — y el nuestro es justamente
+  el caso largo. No nos confirma ni nos desmiente; solo baja el coste del argumento.
+
+Ninguno de estos puntos cambia la frontera de este fichero: sigue estando en el perímetro de
+hardware (punto 1), en la forma de una sola conversación larga (punto 2) y en que nuestras medidas
+se toman con la especulación funcionando (punto 3).
+
 ## ¿Cómo llegamos a esa idea? La genealogía honesta
 
 La idea no nació de imitar a vLLM: el despiece del estado del arte se hizo después
@@ -323,9 +376,12 @@ La afirmación defendible, que es la que queda de pie:
   [RESULTADOS.md](RESULTADOS.md). La comparación cross-restart de este documento
   usa la pareja ya publicada (restaurar 109.824 tokens en 900,5 ms frente a prefill
   frío ≈ tokens ÷ 3.300).
-- **Citas externas**: paper de PagedAttention (arXiv 2309.06180, SOSP '23), docs de
-  diseño de vLLM, blog de LMSYS para SGLang (2024) y sus docs de HiCache (2025),
-  README de LMCache, `cache.py` de `mlx-lm`, PRs #33562 (llama.cpp, fusionado
+- **Citas externas** (todas con su enlace también reunido en [CREDITOS.md](CREDITOS.md)): paper de
+  PagedAttention (arXiv 2309.06180, SOSP '23), docs de
+  diseño de [vLLM](https://github.com/vllm-project/vllm), blog de LMSYS para
+  [SGLang](https://github.com/sgl-project/sglang) (2024) y sus docs de HiCache (2025),
+  README de [LMCache](https://github.com/LMCache/LMCache), `cache.py` de
+  [`mlx-lm`](https://github.com/ml-explore/mlx-lm), PRs #33562 (llama.cpp, fusionado
   18-12-2026) y #3215 (ik_llama.cpp, fusionado 21-12-2026). Verificadas el 21-12;
   los estados de repos (estrellas, actividad) no se publican porque caducan.
 - **Negativos**: el único negativo con alcance («ninguno sube el techo estático en

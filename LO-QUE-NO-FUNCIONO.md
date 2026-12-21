@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.33)
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.36)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -117,6 +117,81 @@ preserva el prefijo KV; sus medidas: 3–5 fallos de caché de 24 → 0). No los
 beneficio está orientado al brazo Qwen4 y el uso principal de la caja es IQ3_S; además están
 abiertos y «dirty» contra main. Si upstream los absorbe en v0.2.35+, el rebase los trae sin
 trabajo nuestro. Descarte documentado, no olvido.
+
+## NemoChonk-Nano-95B-A7B Ultra como modelo interactivo → descartado con la medición en la mano (20-12)
+
+Un MoE de 95 B con ~7 B activos por token, probado porque **la documentación del propio motor** le
+atribuía 58-67 tok/s (en una RTX 3090 de 24 GiB con su pack Compact y ~52 GiB de expertos en RAM del
+host; la cifra y su fuente, con el aviso de que la ficha de hoy publica otros números, en
+[RESULTADOS.md](RESULTADOS.md) y [CREDITOS.md](CREDITOS.md)). En esta
+caja: **2,7 tok/s estables** con prompt corto (388 tokens en 160 s) y el prefill del contexto
+residente de un cliente de código (**44.318 tokens**) sin terminar en más de 110 s. El porqué está
+en la aritmética de la VRAM: en 16 GiB caben **1.810-2.186 de 3.584 expertos**, así que alrededor
+de un tercio de los fallos se sirve por PCIe a los 38-46 GB/s que mide la caja; su ficha mide en
+una máquina con ~52 GiB de expertos en RAM. **La cifra no transfiere**: no es un defecto del motor
+ni un error de configuración. Descartado y purgado (los packs pesan ~50 GB).
+
+Nota aparte que sí es de esta tarjeta: al pedirle al motor el borrador DMTP-5 con un flag en la
+clave de config correspondiente, el servidor lo **descartaba** mientras el propio motor detectaba
+la GPU sin problema. La puerta del servidor lee el nombre del producto en `/sys/class/drm/…`, y en
+la RX 907 XT ese fichero no existe (la tarjeta aparece como «AMD GPU 0»). Workaround verificado:
+poner el flag en `args` del config, que el servidor sí respeta. No llegó a importar: sobre 2,7
+tok/s ningún borrador lo hace usable.
+
+## La guarda de coste de lectura del fork de Vop3p → archivada: en esta caja no tiene caso (21-12)
+
+Un fork ajeno ([Vop3p/Strata](https://github.com/Vop3p/Strata), rama `prod/q4dec-readpool`) decide si
+compensa leer el espejo en disco o volver a procesar el prefijo. Lo portamos como knob propio opt-in, con tests y dos fases de bench. La cadena funciona —el espejo
+restaura **81.135 tokens en 641 ms** frente a **23.550 ms** de prefill en frío del mismo
+binario— pero la primera versión de la puerta **perdía ~0,7 s** al saltarse la lectura: no
+conocía el coste fijo de una pasada ni la tasa real de lectura. Calibrada con costes medidos,
+**saltar la lectura solo compensaría con entradas de más de 2,3 GiB y las de esta caja rondan
+1,85 GB**: la guarda no se activaría nunca aquí. Archivada sin promoverla, con la rama de estudio
+conservada. Lo que sí se quedó fue el suelo de RAM libre para el espejo
+(`--conversation-cache-min-free-mib`), que sí tenía caso — pero **el flag es de la rama portada de
+Vop3p**, no nuestro: lo nuestro fue bajar su suelo de fábrica (2.560 → 1.024 → 128 MiB) porque con el
+de fábrica el espejo nunca escribía. Moraleja: una idea externa puede estar
+bien implementada y aun así no tener caso en otra forma de usar la máquina.
+
+## «Las copias literales largas fallan siempre» → no se reproduce con payloads versionados (21-12)
+
+Lo dijimos nosotros, a partir de sondas que pedían al motor copiar textos de sesiones reales del
+asistente: a partir de cierto tamaño la copia se truncaba a la mitad o devolvía un texto
+incompleto. Con payloads **fijos y versionados** (13k y 20k tokens) y la receta actual: **8/8
+copias byte-exactas con el knob sospechoso y 8/8 sin él**, más 4/4 en la producción viva. La
+afirmación queda corregida y el knob exonerado; el único eje no probado es el *contenido* del
+payload, y para cerrarlo hace falta haber versionado el material de la sonda **en el momento**.
+Muestra: [benches/0.1.87/2026-12-21-longcopy-ab/](benches/0.1.87/2026-12-21-longcopy-ab/).
+
+## Techo alto + conversaciones largas → agotamiento de RAM (21-12, causa no dirimida)
+
+Con `--max-context` en 262.144 y **siete sesiones concurrentes** de trabajo sobre el brazo, la caja
+llegó a ~2,4 GiB disponibles: la guarda de RAM rechazó capturas («RAM floor admission refused need
+1,5-2,4 GiB», ocho entradas aparcadas, 10,9 GB) y el kernel mató cuatro procesos (`oom_kill 4`).
+La cadena de producción entera murió y volvió a arrancar; las restauraciones y el decode volvieron
+normales. **No afirmamos la causa** (sin acceso al registro del kernel no se puede atribuir la
+muerte concreta; los candidatos quedan etiquetados como inferencia en la caja de trabajo). Lo que
+sí queda: con ventana elástica se paga por uso, y el uso incluye la concurrencia. Si se repite, las
+palancas son menos concurrencia o bajar `--conversation-cache-slots` / `-mib`. Medida observacional
+en [RESULTADOS.md](RESULTADOS.md).
+
+Y **sin concurrencia también**: esa misma noche una sola conversación del asistente llegó a 214.012
+tokens vivos y acumuló **176 rechazos** de captura, porque la propia entrada ya pide varios GiB
+libres (3,0 GiB a 159k tokens → 3,7 GiB a 202k, leído de sus rechazos). Es decir, el límite no es
+solo «cuántos clientes entran a la vez» sino **de qué tamaño van a quedar las entradas del espejo**.
+Aquí no rompió nada: la guarda hizo su trabajo y la conversación siguió servida desde RAM.
+
+## Un fallo de la máquina que pareció del motor: byte-code de la librería estándar corrupto (21-12)
+
+El lanzador del brazo agotó sus tres reintentos con `ValueError: bad marshal data (invalid
+reference)` al importar la librería estándar. Nada que ver con la GPU ni con el motor: un
+`__pycache__` de la librería estándar estaba corrupto, y como su cabecía coincidía con la del
+fichero fuente, Python no lo re-generaba solo. Se verificó que fallaba con **cualquier**
+intérprete de la máquina y que el fuente re-compilaba limpio; el arreglo fue re-compilar ese
+fichero. Quedó una herramienta de diagnóstico independiente (intérprete → importaciones →
+re-paración de byte-code → puerto y procesos → últimos errores del registro del config) para no
+perder tiempo la próxima vez. Moraleja: antes de culpar al motor de un arranque caído, comprobar
+el canal por el que arranca.
 
 ---
 

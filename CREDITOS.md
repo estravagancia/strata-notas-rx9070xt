@@ -25,14 +25,19 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-  La era siguió rebaseando hasta **v0.2.35** (actualizado 20-12): el motor de
-  producción **`0.1.85.1`** es el tag v0.2.35 + nuestra serie (re-plantada completa el
-  19-12), que publicamos como dos diffs acumulados por era —
-  [series-engine-v0.2.35.patch](patches/era-actual/) y
-  [series-serve-v0.2.35.patch](patches/era-actual/); los de v0.2.34 quedan al lado como
-  historia de esa generación, y los serve de `.34` sustituyeron a su vez a los parches
+  La era siguió rebaseando hasta **v0.2.36** (actualizado 21-12): el motor de
+  producción **`0.1.87.2`** es el tag v0.2.36 + nuestra serie (re-plantada completa el
+  20-12, sin un solo conflicto), que publicamos como dos diffs acumulados por era —
+  [series-engine-v0.2.36.patch](patches/era-actual/) y
+  [series-serve-v0.2.36.patch](patches/era-actual/); los de v0.2.35 y v0.2.34 quedan al lado como
+  historia de esas generaciones, y los serve de `.34` sustituyeron a su vez a los parches
   sueltos 0006 y 0010 de la era anterior: mismo contenido— (escritor asíncrono con ajuste
-  ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite y stamp local).
+  ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite, stamp local y
+  **nuestro arreglo del índice del espejo en disco**).
+  Además del journal KV, **el arreglo del índice del espejo (A15, 21-12) también es trabajo
+  nuestro de principio a fin**: lo encontramos usándolo, lo reproducimos con material real y lo
+  arreglamos en quince líneas; viaja dentro de `series-engine-v0.2.36.patch` y no se envía arriba
+  (es nuestro parche sobre nuestro subsistema).
   El **journal KV** es trabajo nuestro de principio a fin (diseño, código y gates), sin
   procedencia externa: sus fases completas, F1–F6, van como parches por fase en
   `patches/era-actual/journal-kv-0234/` (la cadena sobre v0.2.33 queda en `journal-kv/`).
@@ -54,10 +59,63 @@
   rama `q4-turbo-gfx1100`); nosotros lo portamos a nuestra base y lo activamos por config.
   Publicado primero como parche suelto (`patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`),
   desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch` y en la actual dentro de
-  `series-serve-v0.2.35.patch`. No está enviado a Strata.
+  `series-serve-v0.2.36.patch`. No está enviado a Strata.
   Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12, revisada
   el 20-12: `v0.2.35` no los absorbió — grep de los ids en la etiqueta = vacío — y siguen en
   lista de espera): si upstream los absorbe algún día, vendrán del clon sin trabajo nuestro.
+- **Knob `STRATA_ROUTE_TAIL_SKIP` (adoptado el 21-12, A14)**: **no es código nuestro ni de un parche
+  nuestro** — es una opción del propio motor, apagada por defecto arriba. Lo que vino de fuera es
+  **la pista y la receta del valor**: el fork público **pemwong/2080ti-strata-swift** (el mismo modelo
+  en una RTX 2080 Ti) lo pone en 7 y le atribuye su ganancia. Nosotros lo medimos en esta caja con su
+  control y su gate de calidad antes de encenderlo, y publicamos la autoría de la pista. La cifra de
+  ese fork no la transferimos: es de otra máquina.
+- **Modelo probado y descartado: NemoChonk-Nano-95B-A7B** (ensayo del 20-12, con su medición en
+  [RESULTADOS.md](RESULTADOS.md)). **Vino con el propio Strata**: la familia de packs la trae el motor,
+  y su autoría se reparte — el modelo original es de **Mistral**
+  ([mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)),
+  y el pack cuantizado que probamos (`…-Ultra.strata`, 50,70 GB) es de los mantenedores de Strata en
+  su espacio de Hugging Face
+  ([strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata](https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata)),
+  bajo la licencia de pesos abiertos Mistral 5 Ecosystem. La cifra de velocidad que citamos en la
+  entrada del descarte **es de su documentación** (58-67 tokens/s en una RTX 3090, escenario Compact
+  con ~52 GiB de expertos en RAM del host). Honestidad sobre la fuente: al volver a mirar su ficha de
+  Hugging Face el 21-12, la tabla de velocidad que publica hoy es otra (64-77 con el pack Ultra y
+  78-90 con el Compact, en máquinas que no incluyen la nuestra) y en ella no aparece el par
+  58-67/3090; no lo usamos como argumento en ningún sentido — nuestra medición es 2,7 tokens/s
+  en esta tarjeta, y lo que decimos es que **ninguna de esas cifras transfiere** a esta caja.
+- **Proyectos externos que nombramos sin deberles código** (los citamos porque influyeron en una
+  decisión o porque LO-PROPIO.md los usa como referencia; ninguno es código nuestro ni está en
+  producción):
+  - **PolyStrata** — [github.com/simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata),
+    proyecto independiente construido sobre el motor de Strata. **De su lectura nació la receta del
+    brazo `spec5kv16`** (la combinación de especulación y memoria que aquí quedó documentada en
+    A13/A14 y en `configs/0.1.87.2/`). No usamos su código ni sus números: probamos la receta con
+    nuestros bancos y publicamos nuestras cifras con su procedencia.
+  - **Vop3p** — fork [github.com/Vop3p/Strata](https://github.com/Vop3p/Strata), ramas de producción
+    `prod/q4dec-*` (verificado el 21-12 con `gh api …/branches`: `prod/q4dec`, `prod/q4dec-batch`,
+    `prod/q4dec-dppeer`, `prod/q4dec-loanfit`, `prod/q4dec-pa8`). **De su rama `prod/q4dec-readpool`
+    salió la puerta de coste de lectura** que portamos y estudiamos; su estudio quedó archivado (no
+    tiene caso en esta caja) y la rama del port se conserva. De ahí vino también el flag
+    `--conversation-cache-min-free-mib`, que sí dejamos activo en producción — lo nuestro fue bajar su
+    suelo de fábrica (2.560 → 1.024 → 128 MiB), no el flag.
+  - **pemwong** — fork [github.com/pemwong/2080ti-strata-swift](https://github.com/pemwong/2080ti-strata-swift)
+    (el mismo modelo en una RTX 2080 Ti 22G), verificado el 21-12 con `gh api`. Su pista sobre
+    `STRATA_ROUTE_TAIL_SKIP=7` es lo que nos llevó a medirlo (viñeta arriba). Su propio README
+    matiza su cifra con una frontera de evidencia («+18~24 % is a mixed effect … not separable,
+    pending interleaved ≥3 re-tests», y retira un titular anterior de 61,1): citamos esa advertencia
+    porque es buen método, no solo su número.
+  - **llama.cpp / ik_llama.cpp**: los PRs que se citan en [LO-PROPIO.md](LO-PROPIO.md) — llama.cpp
+    [#33562](https://github.com/ggml-org/llama.cpp) (pausar y re-computar con el charco lleno,
+    fusionado 18-12) y [#35301](https://github.com/ggml-org/llama.cpp) (calentamiento del charco de
+    expertos al cargar, 21-12), y el PR #3215 de [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp)
+    (política de checkpoints de contexto para carga agéntica, 21-12). Todos verificados con `gh api`
+    el 21-12; ninguno entra en nuestra serie.
+  - **vLLM, SGLang, LMCache, MLX (`mlx-lm`), Nibbler, ktransformers, PowerInfer**: se citan en
+    [LO-PROPIO.md](LO-PROPIO.md) como antecedentes de la idea de «pagar por uso, no por techo»
+    (vLLM SOSP'23, arXiv 2309.06180; SGLang con RadixAttention/HiCache; LMCache; el crecimiento por
+    pasos de `mlx-lm`; la tabla de calidad de la caché de conversación de Nibbler,
+    [HelgeMagnusKeck/Nibbler](https://github.com/HelgeMagnusKeck/Nibbler)). No usamos su código; las
+    citas van con su fuente y, donde su alcance no cubre nuestro caso, se dice.
 - **Wheels GPU (ROCm/TheRock)**: la release empaqueta `7.10.0a20251120` (`gfx120X-all`);
   producción corre sobre un **runtime ROCm propio 10.3.0a20261030 con hipBLASLt 1.5.0**
   (wheels `nightly.repo.amd.com`, instalados aparte y apuntados con `lib_dirs`, sin

@@ -1,10 +1,10 @@
 # Lo que funcionó (medido en esta caja)
 
-Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.31, motores `0.1.62.9x`
-… `0.1.80.1`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
+Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.36, motores `0.1.62.9x`
+… `0.1.87.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
 contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.31)
+# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.36)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto
 
@@ -170,6 +170,58 @@ Y el efecto contrario también es real: con el techo viejo (131k), cruzarlo en u
 conversación perdía el prefijo de golpe («0 reused», 49 s); con el techo alto, los mismos
 turnos se responden en ~0,5 s. Regla práctica que deja esto: **techo generoso + vigilar el
 decode y la guarda de RAM, no el número del techo.**
+
+## A14. El knob externo que llevaba meses dentro del motor y no probábamos: `STRATA_ROUTE_TAIL_SKIP` (21-12)
+
+**Qué:** un flag del propio motor, OFF por defecto en upstream, que un fork ajeno
+([pemwong/2080ti-strata-swift](https://github.com/pemwong/2080ti-strata-swift), el mismo modelo en
+una RTX 2080 Ti 22 GB) pone en 7 y le atribuye +18-24 % de decode. Su propio README pone la frontera
+de esa cifra («a mixed effect … not separable, pending interleaved ≥3 re-tests») y retira un titular
+anterior: se cita aquí porque el aviso es tan útil como el número. Antes de tocar nada se leyó la
+semántica en el fuente: con `=7` el motor
+omite el expert que no acierta y que **todos** los tokens de la ventana de verificación enrutarían
+en puesto ≤ 7; el propio fuente avisa de que «answers differ slightly». En esta caja no lo llevaba
+ningún brazo (grep del registro de knobs y de los configs: vacío).
+
+**Verificación:** pareja de brazos derivados de la receta de producción de ese día, con identidad
+auditada por `bench/audit-bench.py` (mismo chunk 19.456, anillo 96, tabla 100500 y 4.127 slots) y
+la activación visible solo en la cara ON. **Chat +19,45 %, agente +14,75 % (mediana de turnos
++14,03 %)**, decode 4K +7,68 % y 16K +6,04 %, prefill y TTFT sin empeoramiento, acierto del
+expert-cache sin cambio. Y **gate de calidad antes de adoptarlo**: top-1 90,05 % sobre 4.995
+posiciones, KL medio 0,081 (p99 1,055) y PPL levemente mejor con el knob (4,086 vs 4,135). Muestra
+completa, auditoría y artefactos del gate en
+[benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/).
+
+**Decisión:** el usuario eligió probarlo «unos días» en uso real, aplicado a los cinco brazos
+IQ3_S (con sus backups para volver atrás) y **no** al brazo experimental del journal ni a los
+Qwen4 (el knob es de la vía de ruteo; allí no hay evidencia). Después el mismo par de brazos sirvió
+para exonerarlo de otro fenómeno (copias literales largas): ver
+[benches/0.1.87/2026-12-21-longcopy-ab/](benches/0.1.87/2026-12-21-longcopy-ab/).
+
+**Trampa que costó tiempo:** la nota del registro de knobs decía que el flag está «ON salvo que se
+ponga a 0». Es falsa para esta versión; la fuente manda sobre el registro.
+
+## A15. Encontrar un fallo nuestro usándolo, y cerrarlo con el mismo método de siempre (21-12, `0.1.87.2`)
+
+**Qué:** el espejo en disco dejaba de indexar en sesiones muy largas. Síntoma en producción: la
+captura se escribía y fallaba al commitear (`disk index exceeded reservation`), y el siguiente
+arranque encontraba `indexed 0 entries` → **prefill en frío completo, 46-47 s, dos veces**. La causa
+estaba en nuestro subsistema: la reserva de la escritura completa añadía **1 MiB fijos por etapa** y
+el índice serializado de la entrada lo reventaba; la ruta del journal sí reservaba el tamaño real
+del índice, y esa asimetría delataba el bug.
+
+**Verificación:** primero reproducir con material real (la conversación exportada, 153 mensajes, y
+extendida turno a turno hasta ~170k): último éxito `committed 130801`, primer fallo `failed 133683`,
+**102 fallos** en esa ejecución. Arreglo mínimo: 15 líneas en una cabecera, calcular el tamaño real del
+índice antes de reservar. Comprobación en dos niveles: los cinco tests del subsistema, 5/5, y la
+ejecución dirigida con el binario reconstruido → **0 fallos (antes 102)**, `committed 149675` y
+62/62 capturas. Promovido a componente instalado (`0.1.87.2`) para que estuviera en producción, con
+la versión anterior conservada como vuelta atrás.
+
+**Qué deja como método:** nuestros subsistemas se auditan igual que las ideas ajenas —reproducir con
+material real, acotar la frontera, arreglar mínimo, verificar en dos niveles— y exportar la
+conversación antes de parar la producción merece la pena: el corpus de ese fallo quedó versionado
+para futuros ensayos.
 
 ---
 

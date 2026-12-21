@@ -11,8 +11,9 @@
 | Driver | amdgpu (sin ROCm del sistema; ver más abajo) |
 
 Nota: donde otras notas hablan de "60 GB de RAM" se refieren a lo que el modelo llega a
-ocupar en esta caja, no a la capacidad instalada (64 GB nominales; `MemTotal` reporta
-61,2-61,4 GiB utilizables).
+ocupar en esta caja, no a la capacidad instalada (64 GB nominales). El informe del sistema
+dice hoy **62,4 GiB utilizables** (`MemTotal` = 65.471.136 kB, verificado el 21-12); las
+notas de noviembre citaban 61,2-61,4 GiB, cifra que no se repite con esta lectura.
 
 ## La rareza: la tarjeta se reporta como "gfx1200", no "gfx1201"
 
@@ -40,6 +41,42 @@ del driver de Windows. Lo que da velocidad no es el nombre de la arquitectura: e
 BLAS más nuevo (chat +3,5 % al pasar de los wheels 7.10 a ROCm 10.3, ver
 [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)). Los kernels nuevos de v0.2.9 para gfx12 (GDN
 chunked) sí rinden igual aquí con el nombre "hermano".
+
+## Dos avisos materiales sobre esta caja (21-12)
+
+### El runtime ROCm con el que se compila todo aquí no está en ningún índice público
+
+Todos los motores de la era actual se compilan con el **SDK ROCm 10.3** del bundle de la caja: en
+el entorno de la instalación están instalados los cinco paquetes `rocm-sdk-*` en versión
+**`10.3.0a20261030`** (comprobado con `pip list` en el entorno `.venv-rocm103`), y el SDK de
+desarrollo ocupa **4,4 GB** en `~/Strata-data/rocm-10.3` (comprobado con `du -sh`). Consecuencias
+prácticas:
+
+- **No es reproducible desde fuera.** El barrido de los índices públicos que hizo la caja de
+  trabajo el 21-12 no encontró ninguna versión `≥ 10.3.0a20261030` en los canales nightly ni en
+  PyPI (los mandos y sus salidas quedan en su registro), y el instalador de Strata trae por defecto
+  una serie 7.x distinta. Quien quiera repetir estas notas en otra máquina no puede limitarse a
+  dejar que el instalador elija el toolchain: tiene que conseguir el bundle o aceptar otro.
+- **La copia única está en un disco.** El guion de respaldo de ficheros de la caja cubre los
+  perfiles de expertos y los packs de borrador de `~/Strata-data`, pero **no** `rocm-10.3`
+  (verificado: cero coincidencias de `rocm` en el guion). Si ese disco muere, la receta exacta de
+  compilación de esta caja se pierde con él.
+- **La tabla de ajuste va pegada al toolchain**: la tabla hipBLASLt 100500 que da velocidad
+  (ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
+  exige volver a generarla.
+
+### El límite de esta caja es la RAM, no la VRAM
+
+Con la configuración actual (contexto 262.144, K/V en int8 con 16.384 celdas residentes y ventana
+elástica, packs de expertos en RAM), la VRAM está **siempre llena por diseño**: a plena sesión se
+ven 15.520 de 16.304 MiB en uso (sonda del panel de control el 21-12) y eso no es lo que acota el
+contexto. Lo que acota es la RAM: durante una conversación de ~200k tokens el uso declarado del
+sistema era **59,4 de 62,4 GiB** (sonda del panel de control del MCP, 21-12), y la guarda del espejo
+en disco **pide ~15,5 KB por token de conversación** al capturar —3,0 GiB para una entrada de 159k,
+3,7 GiB para una de 202k— (ver la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md)). El 21-12,
+con siete sesiones concurrentes sobre el brazo, el kernel mató cuatro procesos. Traducción para quien
+repita esta caja: **el techo de contexto alto se sostiene, pero hay que dejar aire en la RAM y
+saber cuántos clientes van a entrar a la vez.**
 
 ## Cómo encaja el hardware en el rendimiento
 
