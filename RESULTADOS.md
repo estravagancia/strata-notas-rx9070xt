@@ -496,7 +496,8 @@ sitio. Son tres ejecuciones del mismo brazo, y lo interesante es que **sus curva
   (need 3061 MiB)` — y solo **30 rechazos**, con máximo de 192.190 tokens.
 - **Sesión abierta el 21-12 a las 20:32:19, la del asistente tras el relanzamiento**: siguió creciendo
   hasta **214.012 tokens** en el momento de la primera lectura y cerró la jornada en **222.943** (ver la
-  nota de cierre más abajo), con **191 rechazos**. Su curva va de `skipped 56200 tokens … (need 1556 MiB)`
+  nota de cierre más abajo), con **230 rechazos** al cerrar la nota (la contabilidad sube mientras la
+  sesión sigue viva). Su curva va de `skipped 56200 tokens … (need 1556 MiB)`
   a `skipped 223192 tokens … (need 3988 MiB)`. La última captura que sí aceptó fue
   `committed 127090 tokens`, con el suelo pedido en solo 128 MiB.
 
@@ -545,7 +546,9 @@ de la siguiente lectura: la primera pasada daba 220.539; la de cierre, 222.943.
   `indexed 0 entries`, `could not`, `prefill failed`, `request failed`, `abort`): **0 coincidencias** en
   dos pasadas. Las 7 líneas que contienen la palabra «error» son las verificaciones de arranque de la
   ventana K/V (`upload no error, sync no error`), es decir, lo contrario de un fallo.
-- **La guarda de RAM sigue diciendo que no, y ya pide ~4 GiB**: **191 rechazos** en esta sesión. Su
+- **La guarda de RAM sigue diciendo que no, y ya pide ~4 GiB**: **230 rechazos** en esta sesión al cierre
+  de esta nota (la lectura anterior, tomada minutos antes, marcaba 191: la contabilidad crece mientras la
+  conversación sigue viva, así que va con su hora). Su
   propia curva, leída de principio a fin, va de `skipped 56200 tokens (need 1556 MiB)` a
   **`skipped 223192 tokens: … (need 3988 MiB)`**, con puntos intermedios en 94.163 → 2.109 MiB,
   150.833 → 2.935 MiB y 209.410 → 3.788 MiB. La pendiente medida en el tramo alto (de 150.833 a

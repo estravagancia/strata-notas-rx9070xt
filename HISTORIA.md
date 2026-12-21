@@ -449,7 +449,8 @@ volvió a arrancar sola. La causa exacta no la dimos por demostrada (sin el regi
 puede señalar al muerto), y se dice así. Sin concurrencia, la misma guarda apareció igual, en dos
 jornadas distintas: la conversación abierta la noche del 20-12 llegó a 227.876 tokens con **309 capturas
 rechazadas**, y la nuestra, abierta a las 20:32 del 21-12 tras el relanzamiento, llegó a 222.943 con
-**191**. La entrada rechazada ya pide gigas por sí sola (de 0,9 GiB a 11.000 tokens hasta ~4 GiB a
+**más de 200 rechazos** (230 al cerrar la nota de RESULTADOS, y el contador sigue subiendo mientras la
+conversación vive). La entrada rechazada ya pide gigas por sí sola (de 0,9 GiB a 11.000 tokens hasta ~4 GiB a
 223.000, en las dos), y la pendiente coincide. Aquí no rompió nada —
 la guarda protegió el servicio— pero queda la cuenta clara: **techo alto sostenido, y hay que dejar
 aire en la RAM sabiendo cuántos clientes van a entrar y de qué tamaño van a quedar sus fotos.**

@@ -92,9 +92,18 @@ tail -n +79919 strata-iq3_s-vision-up.log | grep -c "RAM floor admission refused
 tail -n +79919 strata-iq3_s-vision-up.log \
   | grep -oE "skipped [0-9]+ tokens: RAM floor admission refused \(need [0-9]+ MiB\)" \
   | sed -E 's/skipped ([0-9]+).*need ([0-9]+).*/\1 \2/' | sort -n
-# 21-12, sesión de las 20:32: 191 rechazos; la curva va de 56200→1556 MiB a 223192→3988 MiB
 ```
 
+Esto es lo que dio en esta caja, con dos sesiones del mismo brazo en días distintos:
+
+- Sesión abierta el 20-12 a las 01:38: la entrada rechazada más pequeña pedía 903 MiB y la más grande,
+  4.060 MiB.
+- Sesión abierta el 21-12 a las 20:32: de 1.556 MiB a 3.988 MiB, con 230 rechazos al cerrar la nota de
+  [RESULTADOS.md](RESULTADOS.md).
+
+
+El contador de una sesión que sigue viva sube mientras se escribe: esas dos cifras son de la última
+sonda, no una constante.
 Ordenando esos pares por tamaño sale la curva que publicamos: **la entrada que la guarda evalúa pide del
 orden de 15 KB por token de conversación** y crece con el tamaño. Es la lectura que dice por qué una
 conversación larga deja de ir al disco. Y si la quieres contrastar, hazla en dos sesiones de días
@@ -138,6 +147,15 @@ dirimida.
 - **Los contadores acumulativos son acumulativos.** Hay líneas que suman «desde el inicio del proceso»
   (por ejemplo el contador de expertos omitidos del knob de ruteo): sirven para ver el orden de
   magnitud de un mecanismo, no para una comparación entre ejecuciones.
+- **Y revisa el texto que tú escribiste.** Un texto generado puede salir con caracteres de otros idiomas,
+  palabras partidas o cifras deformadas; eso no lo detecta ninguna lectura del registro. Si una sesión
+  corrupta tocó ficheros, esos ficheros siguen vivos en las sesiones siguientes: hay que auditarlos en
+  disco antes de volver a usarlos. En este repo hay un guion para eso:
+  `python3 tools/audit-texto.py .` (cuenta ideogramas por categoría Unicode; hoy devuelve
+  **0 líneas en los textos publicados**). Aviso con sonda propia: **no uses `grep -P '\p{Han}'` para
+  esto** — en esta máquina cuenta como ideograma una simple tilde (`printf 'conversación\n' | grep -cP
+  '\p{Han}'` da 1), así que ese mando no permite afirmar ni presencia ni ausencia. El mismo detalle, con
+  el protocolo completo de diagnóstico, está en la skill `calidad-texto` de `~/Strata-upstream`.
 
 ## Cómo se publica una lectura de este tipo
 

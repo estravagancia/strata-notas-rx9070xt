@@ -177,7 +177,8 @@ en [RESULTADOS.md](RESULTADOS.md).
 
 Y **sin concurrencia también**, en dos jornadas distintas y con curvas que coinciden: la sesión abierta
 el 20-12 a las 01:38:46 llegó a **227.876 tokens vivos y 309 rechazos** de captura, y la del asistente,
-abierta el 21-12 a las 20:32:19, llegó a **222.943 y 191 rechazos**, sin concurrencia ninguna. La entrada
+abierta el 21-12 a las 20:32:19, llegó a **222.943 tokens con más de 200 rechazos de captura** (230 al
+cerrar la nota; el contador crece mientras la conversación sigue viva), sin concurrencia ninguna. La entrada
 rechazada ya pide varios GiB libres: de `11314 tokens → need 903 MiB` a `228101 → 4060 MiB` en una, y de
 `56200 → 1556 MiB` a `223192 → 3988 MiB` en la otra (**~15 KB por token de conversación**, la misma
 pendiente en días distintos). Es decir, el límite no es solo «cuántos clientes entran a la vez» sino
