@@ -446,9 +446,11 @@ La última lección del día es la más incómoda: **el límite de esta caja es 
 Con el techo subido a 262.144 y siete clientes a la vez, la caja llegó a ~2,4 GiB libres, la guarda
 del espejo rechazó capturas y el kernel mató cuatro procesos; la cadena de producción entera murió y
 volvió a arrancar sola. La causa exacta no la dimos por demostrada (sin el registro del kernel no se
-puede señalar al muerto), y se dice así. Sin concurrencia, la misma guarda apareció igual: una sola
-conversación nuestra llegó a 214.012 tokens vivos y **sus 176 intentos de captura** fueron rechazados
-porque la propia entrada ya pide gigas (3,0 GiB a 159k tokens, 3,7 GiB a 202k). Aquí no rompió nada —
+puede señalar al muerto), y se dice así. Sin concurrencia, la misma guarda apareció igual, en dos
+jornadas distintas: la conversación abierta la noche del 20-12 llegó a 227.876 tokens con **309 capturas
+rechazadas**, y la nuestra, abierta a las 20:32 del 21-12 tras el relanzamiento, llegó a 222.943 con
+**191**. La entrada rechazada ya pide gigas por sí sola (de 0,9 GiB a 11.000 tokens hasta ~4 GiB a
+223.000, en las dos), y la pendiente coincide. Aquí no rompió nada —
 la guarda protegió el servicio— pero queda la cuenta clara: **techo alto sostenido, y hay que dejar
 aire en la RAM sabiendo cuántos clientes van a entrar y de qué tamaño van a quedar sus fotos.**
 

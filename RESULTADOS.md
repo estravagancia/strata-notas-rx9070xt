@@ -482,21 +482,35 @@ kernel no se puede atribuir la muerte concreta; los candidatos, etiquetados como
 caja de trabajo, son la concurrencia de siete sesiones y el techo nuevo). Decisión pendiente del
 usuario si se repite: menos concurrencia o bajar `--conversation-cache-slots` / `-mib`.
 
-La misma guarda volvió a presentarse esa misma noche, **sin concurrencia**: una sola sesión del
-asistente (la suya propia, servida por el brazo) siguió creciendo después del relanzamiento y llegó a
-**214.012 tokens vivos** —máximo de esa sesión en el registro del brazo, obtenido emparejando cada
-banner `prompt N tokens` con la línea `engine started` más próxima y ordenando por sesión; la
-escalera completa de sesiones queda en el cuaderno de la caja, verificado el 21-12—. A partir de
-cierto tamaño **todas** sus capturas quedaron rechazadas: el primer rechazo lleva
-`skipped 159541 tokens: RAM floor admission refused (need 3061 MiB)` y el último
-`skipped 202323 tokens: … (need 3684 MiB)`; **176 rechazos** en la noche. La última captura de esa
-sesión que sí se aceptó fue `committed 127090 tokens`, y el suelo pedido era de solo 128 MiB.
+La misma guarda volvió a presentarse **sin concurrencia**, y aquí va la corrección de método, porque
+casi nos engaña escribiéndola: la primera versión de este párrafo sacaba sus números de un `grep` sobre
+el fichero completo, sin acotar por línea de arranque, y mezclaba **tres sesiones distintas**. Con las
+lecturas acotadas (los mandos están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md)), cada cifra queda en su
+sitio. Son tres ejecuciones del mismo brazo, y lo interesante es que **sus curvas coinciden**:
 
-El dato transferible es la **curva de la solicitud de la guarda**, leída de sus propios rechazos:
-**3.061 MiB para una entrada de 159.541 tokens → 3.684 MiB para una de 202.323**, o sea ~15,5 KB por
-token de conversación, y crece con el tamaño. Con el espejo sin capturar, esa conversación pagaría en
-un reinicio el prefijo en frío completo: **~65 s estimado** para 214k con la tasa medida el 20-12
-(÷3.300) — **[estimación trasladada de una medida anterior, no una medición de esa sesión]**. Lo que
+- **Sesión abierta el 20-12 a las 01:38:46** (la de la medida observacional publicada más arriba): llegó a
+  **227.876 tokens vivos** y acumuló **309 rechazos**. Su curva va de `skipped 11314 tokens … (need
+  903 MiB)` a `skipped 228101 tokens … (need 4060 MiB)`.
+- **Sesión abierta el 21-12 a las 18:49:51** (una de las siete concurrentes): ahí están los rechazos que
+  citábamos como «de la noche del asistente» — `skipped 159541 tokens: RAM floor admission refused
+  (need 3061 MiB)` — y solo **30 rechazos**, con máximo de 192.190 tokens.
+- **Sesión abierta el 21-12 a las 20:32:19, la del asistente tras el relanzamiento**: siguió creciendo
+  hasta **214.012 tokens** en el momento de la primera lectura y cerró la jornada en **222.943** (ver la
+  nota de cierre más abajo), con **191 rechazos**. Su curva va de `skipped 56200 tokens … (need 1556 MiB)`
+  a `skipped 223192 tokens … (need 3988 MiB)`. La última captura que sí aceptó fue
+  `committed 127090 tokens`, con el suelo pedido en solo 128 MiB.
+
+El dato transferible es la **curva de la solicitud de la guarda**, y ahora sale de dos sesiones acotadas en
+veces de un `grep` suelto: **1.556 MiB para 56.200 tokens → 3.988 MiB para 223.192** (sesión del
+asistente) y **903 MiB para 11.314 → 4.060 MiB para 228.101** (sesión del 20-12). En el tramo alto la
+pendiente medida es de **~14,2 KB por token** en una y **~15,1 KB/token** en el rango comparable de la otra
+(140.511 → 202.851 tokens); redondeando, **la entrada que la guarda evalúa pide del orden de 15 KB por
+token de conversación**, y crece con el tamaño. Que dos jornadas independientes den la misma pendiente es
+lo que hace creíble la curva.
+
+Con el espejo sin capturar, esa conversación pagaría en un reinicio el prefijo en frío completo:
+**~65 s estimado** para 214k con la tasa medida el 20-12 (÷3.300) — **[estimación trasladada de una
+medida anterior, no una medición de esa sesión]**. Lo que
 sí se midió el 21-12 es el caso contrario, con el espejo operativo: la restauración viva más grande
 del día fue `restored 188861 tokens (live) in 171.2 ms` (sesión de las 10:46, **lanzada por el
 usuario al compactar la conversación**, dato que él confirmó; no afirmamos qué hizo el motor por
@@ -509,9 +523,52 @@ GiB libres. Las palancas siguen siendo las mismas: dejar aire en la RAM (menos c
 `--conversation-cache-slots`) o aceptar pagar el prefijo en frío al reiniciar.
 
 Para que no se confundan dos cifras cercanas: los **227.876 tokens** publicados más arriba son la
-medida observacional del 20-12 (otra sesión, con el techo en 236.000); los 214.012 de aquí son el
-máximo vivo de la sesión del asistente del 21-12, sin banco ni auditoría, y se citan solo como
-observación del funcionamiento de la guarda.
+medida observacional de la sesión abierta el **20-12 a las 01:38:46** (con el techo en 236.000); los
+**222.943** de la nota de cierre son el máximo de la sesión del asistente, abierta el **21-12 a las
+20:32:19** tras el relanzamiento. Ninguna de las dos lleva banco ni auditoría: se citan solo como
+observación de cómo se comporta la guarda y el prefijo reaprovechado en uso real.
+
+### Nota de cierre (21-12, misma sesión): la caja llegó a 222.943 tokens sin errores
+
+Pedida expresamente por el autor al cerrar la jornada («estamos con 220k+ de contexto y no ha habido
+errores»), va con sus lecturas, hechas con los mandos de [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) sobre
+el mismo registro, acotando la sesión al último arranque (20:32:19, línea 79919 del fichero). La sesión
+seguía viva mientras se escribía esta nota, así que cada cifra lleva la hora de su sonda y va por debajo
+de la siguiente lectura: la primera pasada daba 220.539; la de cierre, 222.943.
+
+- **Máximo vivo: 222.943 tokens**, por encima del techo con el que trabajó la era anterior (236.000) y
+  dentro del límite del brazo (`--max-context 262.144`). El último request muestra el aprovechamiento
+  funcionando: `222706 reused + 237 read in 929 ms`, y las generaciones de la sesión van a
+  **62–76 tok/s** de decodificación (con especulación aceptada: 356 borradores aceptados en el tramo
+  muestreado).
+- **Cero fallos en la sesión.** Buscados por nombre (`failed N tokens`, `disk index exceeded`,
+  `indexed 0 entries`, `could not`, `prefill failed`, `request failed`, `abort`): **0 coincidencias** en
+  dos pasadas. Las 7 líneas que contienen la palabra «error» son las verificaciones de arranque de la
+  ventana K/V (`upload no error, sync no error`), es decir, lo contrario de un fallo.
+- **La guarda de RAM sigue diciendo que no, y ya pide ~4 GiB**: **191 rechazos** en esta sesión. Su
+  propia curva, leída de principio a fin, va de `skipped 56200 tokens (need 1556 MiB)` a
+  **`skipped 223192 tokens: … (need 3988 MiB)`**, con puntos intermedios en 94.163 → 2.109 MiB,
+  150.833 → 2.935 MiB y 209.410 → 3.788 MiB. La pendiente medida en el tramo alto (de 150.833 a
+  223.192 tokens) es de **~14,2 KB por token**, y en el tramo 140.511 → 202.851, **~15,1 KB/token**:
+  coincide con la pendiente de la sesión del 20-12 abierta a las 01:38:46 (903 MiB para 11.314 tokens
+  hasta 4.060 MiB para 228.101). Son dos sesiones del mismo brazo en días distintos; que las curvas
+  coincidan en pendiente es lo que las hace creíbles.
+- **Lo que sí cuesta es arrancar de cero**: 9 prefijos en frío en la sesión, todos pequeños o medianos
+  (530 → 93.134 tokens, de 1,3 s a 27,7 s). Ningún prefijo grande se quedó en frío porque aún cabía en
+  la memoria del proceso; el coste del escenario peor (perder la conversación y re-procesarla) sigue
+  estimado en unos 67 s a ~223k, con la regla **tokens ÷ 3.300** medida el 20-12, y va marcado como
+  estimación trasladada, no como medida del día.
+- **La máquina sigue en el límite de RAM, no de VRAM**: al cierre quedaban **1,4 GiB disponibles**
+  (`MemAvailable 1359496 kB`, antes 2,0 GiB) y el contador del kernel seguía en `oom_kill 4` (sin
+  nuevos muertos).
+
+Lectura honesta de la nota: a ~220k de contexto una sola conversación larga **funciona bien** (prefijo
+reaprovechado, 62–76 tok/s) y el punto de rotura no es el contexto ni la GPU sino la RAM libre del
+sistema, que decide qué entra al espejo en disco. Subir el techo sin dejar aire en la RAM cambia lo que
+va al disco, no lo que se puede hablar. Y una advertencia de método, porque casi nos pasa escribiendo
+esta nota: los números de esta sesión son de la sesión **abierta a las 20:32:19**, y los de la sección
+anterior, de la de la noche del 20-12. En el mismo fichero, separados solo por la línea
+`engine started`, un `grep` sin acotarlos por línea de arranque mezcla las dos jornadas.
 
 ### Balance del tramo
 

@@ -43,7 +43,8 @@ Cada config sustituido deja además su foto en `terminal/_old/*.pre-*`.
 
 **3. Cuánto llegó a medir una sesión viva.** No vale con el `grep` del mayor número del fichero: hay
 que emparejar cada banner con el arranque más próximo. Es el cálculo del «máximo vivo» que publicamos
-(el valor 214.012 de la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md) salió de aquí):
+(el valor 222.943 de la nota de cierre del 21-12 en [RESULTADOS.md](RESULTADOS.md) salió de aquí, y con
+él la corrección que se explica en el aviso 1 de abajo):
 
 ```sh
 python3 - strata-iq3_s-vision-up.log <<'PY'
@@ -79,12 +80,26 @@ cuánto pide la entrada que rechaza:
 ```sh
 grep -c "RAM floor admission refused" strata-iq3_s-vision-up.log      # cuántos rechazos
 grep -E "RAM floor admission refused" strata-iq3_s-vision-up.log | tail -1
-# 21-12, dos lecturas del mismo rechazo: need 3061 MiB para 159.541 tokens, need 3684 MiB para 202.323
 grep -E "async disk cache: (committed|failed)" strata-iq3_s-vision-up.log | tail -3
 ```
 
-De esos dos números sale la curva que publicamos: **la captura pide ~15,5 KB por token de conversación**
-y crece con el tamaño. Es la lectura que dice por qué una conversación larga deja de ir al disco.
+Ese `grep` pelado es **de todo el fichero**: acumula sesiones y días. Para contar y dibujar la curva de
+**una** sesión, se acota desde su línea de arranque (aquí, la abierta a las 20:32:19, que empieza en la
+línea 79919; se saca con `grep -n "engine started"`):
+
+```sh
+tail -n +79919 strata-iq3_s-vision-up.log | grep -c "RAM floor admission refused"
+tail -n +79919 strata-iq3_s-vision-up.log \
+  | grep -oE "skipped [0-9]+ tokens: RAM floor admission refused \(need [0-9]+ MiB\)" \
+  | sed -E 's/skipped ([0-9]+).*need ([0-9]+).*/\1 \2/' | sort -n
+# 21-12, sesión de las 20:32: 191 rechazos; la curva va de 56200→1556 MiB a 223192→3988 MiB
+```
+
+Ordenando esos pares por tamaño sale la curva que publicamos: **la entrada que la guarda evalúa pide del
+orden de 15 KB por token de conversación** y crece con el tamaño. Es la lectura que dice por qué una
+conversación larga deja de ir al disco. Y si la quieres contrastar, hazla en dos sesiones de días
+distintos: en esta caja las dos dieron la misma pendiente (~14-15 KB/token), que es lo que hace creíble
+el número.
 
 **6. Cuánto costó recuperar una conversación (y su comparación con el frío).** Las restauraciones
 tienen su propia línea, con su tamaño y su tiempo:
@@ -112,8 +127,12 @@ dirimida.
 ## Tres avisos para no leer mal el registro
 
 - **Un fichero, muchas jornadas.** Sin emparejar con `engine started`, el máximo que saques puede ser de
-  otra sesión de otro día. En el propio repo casi nos pasa: el 227.876 publicado del 20-12 y el 214.012
-  del 21-12 son de sesiones distintas y en el mismo fichero.
+  otra sesión de otro día. No es una advertencia teórica: nos pasó escribiendo la entrada del 21-12 de
+  [RESULTADOS.md](RESULTADOS.md). Un `grep` sin acotar mezcló **tres sesiones** del mismo fichero y salió
+  una curva falsa (un primer rechazo que era de la sesión de las 18:49, un último rechazo de la de las
+  20:32 y una cuenta de rechazos que no correspondía a ninguna), y un «máximo vivo de 214.012» resultó ser
+  una **lectura a mitad de sesión**, no el máximo: la misma sesión cerró en 222.943. Los textos están
+  corregidos y cada cifra lleva su sesión y su hora de arranque.
 - **Las cifras del panel de control no son las del banner.** Las capturas de `img/` llevan contadores de
   otra contabilidad; la vara de los textos es la línea del motor.
 - **Los contadores acumulativos son acumulativos.** Hay líneas que suman «desde el inicio del proceso»

@@ -72,8 +72,10 @@ elástica, packs de expertos en RAM), la VRAM está **siempre llena por diseño*
 ven 15.520 de 16.304 MiB en uso (sonda del panel de control el 21-12) y eso no es lo que acota el
 contexto. Lo que acota es la RAM: durante una conversación de ~200k tokens el uso declarado del
 sistema era **59,4 de 62,4 GiB** (sonda del panel de control del MCP, 21-12), y la guarda del espejo
-en disco **pide ~15,5 KB por token de conversación** al capturar —3,0 GiB para una entrada de 159k,
-3,7 GiB para una de 202k— (ver la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md)). El 21-12,
+en disco **pide del orden de 15 KB por token de conversación** al capturar —de 1.556 MiB para una
+entrada de 56.200 tokens a 3.988 MiB para una de 223.192 en la sesión del 21-12, y de 903 MiB para
+11.314 a 4.060 MiB para 228.101 en la del 20-12; dos jornadas, la misma pendiente— (ver la entrada del
+21-12 en [RESULTADOS.md](RESULTADOS.md)). El 21-12,
 con siete sesiones concurrentes sobre el brazo, el kernel mató cuatro procesos. Traducción para quien
 repita esta caja: **el techo de contexto alto se sostiene, pero hay que dejar aire en la RAM y
 saber cuántos clientes van a entrar a la vez.**
