@@ -426,6 +426,14 @@ probar dos ideas externas —una pasó el filtro y la otra no.
 - **Serie publicada**: [series-engine-v0.2.36.patch](patches/era-actual/series-engine-v0.2.36.patch)
   y [series-serve-v0.2.36.patch](patches/era-actual/series-serve-v0.2.36.patch), verificados
   aplicando limpios sobre un árbol desechable del tag `v0.2.36`.
+- **La siguiente base ya existe y queda abierta, sin decidir.** Sondeado el 21-12 con
+  `git ls-remote --tags` y `git log`: **`v0.2.36.1` (motor 0.1.88, 20-12 23:06) no es ancestro de
+  nuestra rama**, y **`v0.2.37` (motor 0.1.89) salió el 21-12 a las 17:24 conteniendo dentro a
+  `.36.1`** (`merge-base --is-ancestor` = sí). Sobre nuestra base son 11 commits: el hotfix del
+  pp-pool de NemoChonk, un repaso del Qwen4-35B-A3B, arreglos de compilación multi-SO y de orden
+  HIP con dos AMD, renovación automática de configs obsoletas y una cuantización BF16 del cabezal
+  MTP blk.40. No lo re-plantamos en este tramo: **la decisión de la micro-era siguiente es del
+  usuario**; aquí queda la sonda hecha y su contenido, no una adopción.
 
 ## Qué NO pasó a estas notas en este tramo
 

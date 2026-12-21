@@ -95,7 +95,10 @@ fallos a 0 en la ejecución de verificación). El agotamiento de RAM del 21-12 c
 concurrentes queda documentado **sin atribución cerrada**. El trabajo vive en `~/Strata-upstream`,
 rama `local/up14-rebase-0236`. Lo abierto: la lista de deseos del capítulo 13 de
 [HISTORIA.md](HISTORIA.md) (la capa caliente estática de expertos), seguir #879 (sin arreglo
-oficial) y decidir qué hacer si se repite la presión de RAM.
+oficial) y decidir qué hacer si se repite la presión de RAM. Y decidir la siguiente base: al cerrar
+estas notas existía **`v0.2.37` (motor `0.1.89`, publicado el 21-12 a las 17:24, incluye el hotfix
+`v0.2.36.1`)** — 11 commits sobre nuestra base, sin re-plantar todavía; la sonda y su contenido, en
+[PASOS.md](PASOS.md).
 
 ### Estado a 20-12 (publicado el 20-12)
 

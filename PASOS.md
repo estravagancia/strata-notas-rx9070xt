@@ -204,7 +204,13 @@ Instalado el componente `0.1.87.1` (la vía es `strata_control.local_engine.add_
 árbol, y se verifica siempre con `ls` + `--version`); alineados 9 configs y 9 launchers, con 18
 backups a `terminal/_old/` con sufijo `.pre-871` y grep de rutas viejas vacío. El swap lo lanzó el
 usuario. También existe un hotfix oficial posterior (`v0.2.36.1`, motor 0.1.88, arreglo del
-pp-pool de NemoChonk): **no es ancestro de nuestra rama**, así que no se hizo micro-era.
+pp-pool de NemoChonk): **no es ancestro de nuestra rama**, así que no se hizo micro-era. Y al cerrar
+estas notas (21-12, sondeado con `git ls-remote --tags` + `git log`) la base oficial ya había vuelto
+a moverse: **`v0.2.37` salió el 21-12 a las 17:24, motor `0.1.89`**, y contiene dentro a `v0.2.36.1`
+(sonda: `merge-base --is-ancestor`). Son 11 commits sobre nuestra base: el hotfix del pp-pool, un
+repaso del Qwen4-35B-A3B, arreglos de compilación multi-SO y de orden HIP con dos AMD, renovación
+automática de configs obsoletas y una cuantización BF16 del cabezal MTP blk.40. **No lo re-plantamos
+todavía**: la decisión de la siguiente micro-era es del usuario, y aquí solo queda la sonda hecha.
 
 ## 21-12 — Un defecto propio encontrado usándolo, dos ideas externas medidas y el techo a 262.144
 

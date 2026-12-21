@@ -377,7 +377,8 @@ del modelo principal (la memoria de conversación crece a demanda cediendo hueco
 de expertos, en lugar de reservarse de golpe) y, con eso, el techo de contexto subido a
 **236.000**. La caja publicó entonces su primera **medida observacional**: no un banco en
 frío, sino el registro completo de una jornada de uso real con una conversación viva de
-casi 228.000 tokens —262 generaciones, **ninguna por debajo de 45 tokens/s**, y el coste de
+casi 228.000 tokens —262 generaciones, **ninguna por debajo de 45 tokens/s en el corte por
+segmentos del pase de 26 días; en esta noche, 1 de 262 (0,38 %)**, y el coste de
 empezar de cero resultó ser una fórmula simple: unos **3.300 tokens por segundo**, medida a
 169.000 y a 222.000, plana hasta donde probamos—. La lección invierte el consejo que se da
 siempre cuando la memoria es el límite: con ventana elástica **se paga por uso, no por
