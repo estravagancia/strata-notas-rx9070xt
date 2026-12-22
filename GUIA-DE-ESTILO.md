@@ -12,7 +12,7 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 | contenido | recurso | límite que lo sostiene |
 |---|---|---|
 | Un dato que importa | **tarjeta de datos**: un bloque citado con el gancho (el número, en grande) y debajo una tabla corta con `valor · fecha · motor · enlace a la ficha` | la procedencia del dato va **dentro de la tabla**; los pies se reservan para avisos de método |
-| Un elemento destacado (portada) | **héroe**: la cifra en una cabecera dentro de un bloque citado, una tabla con tres cifras de apoyo y la letra pequeña en la última línea del bloque | un `n=2` no sube a héroe sin decirlo; un héroe sin letra pequeña es publicidad, no un dato |
+| Un elemento destacado | **héroe**: la cifra en una cabecera dentro de un bloque citado, una tabla con tres cifras de apoyo y la letra pequeña al cierre del bloque | **vive junto al texto del que sale**, no agrupado en la portada (la portada enlaza); un héroe por documento. Un `n=2` no sube a héroe sin decirlo; sin letra pequeña es publicidad |
 | Una cifra de paso (no es el titular del párrafo) | prosa, con su fecha en la misma frase | si una cifra necesita un pie entero para explicarse, merece su propia tarjeta |
 | Comparación A/B | **tabla** con columnas OFF · ON · Δ, y debajo *qué es lo único que differed* | sin gráficos de barras: la tabla se puede re-auditar, la imagen no |
 | Serie larga | tabla de resumen arriba, detalle debajo (plegable si el render está probado) | el resumen hereda el criterio de comparabilidad |

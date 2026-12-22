@@ -19,53 +19,17 @@ que ninguna tabla. Las palabras que aquí significan algo concreto están en
 [GUIA-RAPIDA.md](GUIA-RAPIDA.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
-## Lo que destaca de esta caja: tres anuncios, cada uno con sus hechos
+## Los tres anuncios de esta caja, y dónde están
 
-### 1 · El techo casi no se paga. Lo que se paga es la RAM
+Cada uno vive junto al texto del que sale, no agrupados en la portada:
 
-> # **262.144**
-> ### tokens de contexto admitido, en una caja con 64 GB de RAM y una RX 9070 XT
->
-> | lo que lo sostiene | la cifra |
-> |---|---|
-> | conversación real atendida con ese techo | **222.943 tokens** (máximo vivo, 21-12) |
-> | el límite de verdad | la guarda de RAM: **294 rechazos** al cerrarse el proceso, con una pendiente de **15.279 bytes por token** |
-> | si el espejo en disco no está | relectura en frío ≈ **tokens ÷ 3.300**: 221.955 tokens en **66,9 s** |
->
-> *El anuncio sin su letra pequeña: subir el techo no cuesta nada; lo que cuesta es la RAM y la
-> relectura en frío. La escalera de techos y sus horas, en
-> [RESULTADOS.md](RESULTADOS.md) (21-12).*
-
-### 2 · De reescribir 1,9 GB cada turno a apuntar la jornada
-
-> # **10–35 ms**
-> ### lo que cuesta guardar un turno de una conversación de más de 100.000 tokens
->
-> | antes | después |
-> |---|---|
-> | ~1,9 GB reescritos por turno | **167 escrituras de 10 a 35 ms** en una jornada |
-> | reiniciar y releer todo | **114.693 tokens restaurados en 775,5 ms** |
-> | — | dos deltas grandes rechazados por el tope de diseño: la escritura completa compacta la cadena en **2,1 GB** |
->
-> *Letra pequeña: es trabajo nuestro y está medido en **uso real, no en banco**; no tiene un A/B
-> de velocidad frente a no tenerlo. Ficha:
-> [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).*
-
-### 3 · Un 19 % con una línea de entorno, medido antes de ponerlo
-
-> # **+19,45 %**
-> ### en escritura tipo chat: de 75,41 a 90,08 tokens/s
->
-> | además de ese titular | resultado |
-> |---|---|
-> | tareas de agente | 72,62 → 83,33 tokens/s (**+14,75 %**) |
-> | decodificación en 4K / 16K | +7,68 % / +6,04 %, con primer token **sin empeoramiento** |
-> | el control previo a adoptarlo | perplejidad **4,086 con el knob frente a 4,135 sin él**; acierto top-1 90,05 %, KL medio 0,081 |
->
-> *Letra pequeña: el knob lo trae el propio motor y la pista de un tercero; lo nuestro fue medirlo.
-> Un control de distribuciones no es una comparación de respuestas generadas: esa cuenta sigue
-> abierta. Pareja del 21-12, motor `0.1.87.1`, run2 válido, con una sola variable cambiada:
-> [benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/).*
+- **262.144 tokens admitidos, y lo que de verdad acota** → [HARDWARE.md](HARDWARE.md)
+  («el límite de esta caja es la RAM, no la VRAM»): 222.943 tokens vivos, 294 rechazos de la
+  guarda y ~15.279 bytes por token.
+- **10–35 ms por turno, antes 1,9 GB** → [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11, la entrada
+  del journal KV: 167 escrituras en una jornada y 114.693 tokens restaurados en 775,5 ms.
+- **+19,45 % en chat con una línea de entorno** → [RESULTADOS.md](RESULTADOS.md), la pareja del
+  `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
 
 ### Lo que no sacamos como anuncio
 

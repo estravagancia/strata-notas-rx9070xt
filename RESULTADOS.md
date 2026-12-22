@@ -486,6 +486,20 @@ slots (4.127), y la activación aparece solo en la cara ON (`route tail skip: 34
 skipped`). Muestra completa y su `audit-tailskip.txt` en
 [benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/).
 
+> # **+19,45 %**
+> ### es lo que dio el knob en escritura tipo chat: de 75,41 a 90,08 tokens/s, con una sola
+> ### variable cambiada
+>
+> | además del titular | resultado |
+> |---|---|
+> | tareas de agente | 72,62 → 83,33 tokens/s (**+14,75 %**; mediana de turnos +14,03 %) |
+> | decodificación 4K / 16K | +7,68 % / +6,04 %, con primer token **sin empeoramiento** |
+> | control previo a adoptarlo | perplejidad **4,086 con el knob frente a 4,135 sin él**; top-1 90,05 %, KL medio 0,081 |
+>
+> *Letra pequeña: par del 21-12, motor `0.1.87.1`, run2 válido, n=2 por brazo con orden alternado.
+> El control es de distribuciones, no de respuestas generadas: esa cuenta sigue abierta. La tabla
+> completa, campo a campo, debajo.*
+
 | métrica (run2 = válida) | OFF | ON | Δ |
 |---|---|---|---|
 | chat media de 9 (tok/s) | 75,41 | 90,08 | **+19,45 %** |

@@ -67,6 +67,19 @@ prácticas:
 
 ### El límite de esta caja es la RAM, no la VRAM
 
+> # **262.144**
+> ### tokens de contexto admitido en una caja con 64 GB de RAM, y el techo no es lo que acota
+>
+> | lo que aguanta | la cifra |
+> |---|---|
+> | conversación real atendida | **222.943 tokens** (máximo vivo, 21-12) |
+> | lo que sí acota | la guarda del espejo: **294 rechazos** al cerrarse el proceso, del orden de **15.279 bytes por token** |
+> | si el espejo no está | relectura en frío ≈ **tokens ÷ 3.300**: 221.955 tokens en **66,9 s** |
+>
+> *Letra pequeña: el techo alto se sostiene; lo que hay que medir es el aire en la RAM y cuántos
+> clientes entran a la vez. Y esto va de hardware, no de banco: las cifras son el registro de la
+> caja, acotado por sus líneas de `engine started` → [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md).*
+
 Con la configuración actual (contexto 262.144, K/V en int8 con 16.384 celdas residentes y ventana
 elástica, packs de expertos en RAM), la VRAM está **siempre llena por diseño**: a plena sesión se
 ven 15.520 de 16.304 MiB en uso (sonda del panel de control el 21-12) y eso no es lo que acota el

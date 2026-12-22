@@ -117,10 +117,23 @@ recuperación; diseño **fail-closed** (un delta que no encaja se rechaza y cae 
 completo — nunca se guarda nada sospechoso). Seis fases en rama aparte, opt-in por env
 `STRATA_JOURNAL_KV=1`, camino por defecto byte-idéntico.
 
+> # **10–35 ms**
+> ### lo que cuesta ahora guardar el turno de una conversación de más de 100.000 tokens
+>
+> | antes | después |
+> |---|---|
+> | ~1,9 GB reescritos por turno | **167 escrituras de 10 a 35 ms** en una jornada |
+> | reiniciar y releer la conversación entera | **114.693 tokens restaurados en 775,5 ms** |
+> | — | dos deltas grandes rechazados por el tope de diseño: la escritura completa compacta la cadena en **2,1 GB** |
+>
+> *Letra pequeña: medida en **uso real de la caja, no en banco** (18-12, brazo experimental con el
+> ejecutable del árbol `build-rocm103d-0233-journal`); no tiene A/B de velocidad frente a no
+> tenerlo, y así queda declarado. Ficha:
+> [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).*
+
 **Verificación:** gates por fase (suitas de engine y del servidor verdes); A/B sin regresión
-en suite corta; y la prueba dura, uso real con sesión viva de >105.000 tokens: 167 añadidos
-de 10–35 ms en la jornada, restauración tras reinicio de 114.693 tokens en 775 ms por
-segmentos, y los rechazos del log funcionando como diseño. Evidencia cruda y greps de
+en suite corta; y la prueba dura, uso real con sesión viva de >105.000 tokens (sus cifras, en la
+tarjeta de arriba), con los rechazos del log funcionando como diseño. Evidencia cruda y greps de
 re-auditoría: [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/).
 
 **Cierre y promoción (18-12 noche):** dos fases más, F5 (gates de era + A/B off/on) y **F6**,
