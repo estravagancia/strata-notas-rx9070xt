@@ -1,0 +1,96 @@
+# Guía de estilo: qué tipo de contenido lleva qué formato
+
+Este repo se lee en GitHub, así que sus documentos usan los recursos que GitHub renderiza de
+verdad. La regla general: **el formato no añade verdad**. Si un envoltorio hace que un
+texto parezca más seguro de lo que está medido, el envoltorio miente y va en texto plano.
+
+Aquí está el mapa. Al escribir o revisar un documento, se pregunta primero *qué es* el
+contenido (dato, método, estructura o voz) y se le aplica su recurso.
+
+## A. Datos (lo que se midió)
+
+| contenido | recurso | límite que lo sostiene |
+|---|---|---|
+| Una cifra suelta | prosa limpia + **nota al pie** con fecha, motor, suite y enlace a la ficha | la cifra no va en un título ni dentro de un aviso |
+| Comparación A/B | **tabla** con columnas OFF · ON · Δ, y debajo *qué es lo único que differed* | sin gráficos de barras: la tabla se puede re-auditar, la imagen no |
+| Serie larga | tabla de resumen arriba, detalle debajo (plegable si el render está probado) | el resumen hereda el criterio de comparabilidad |
+| Corrección propia | `~~dato viejo~~` + la enmienda fechada al lado | no borrar la cifra errónea sin dejarla tachada |
+| Instantánea de estado vivo | texto fechado + el mando para comprobarlo | sin escudos con números «al día»: caducan y se leen como verdad |
+
+## B. Método (cómo se mide y cómo no)
+
+| contenido | recurso | límite |
+|---|---|---|
+| Riesgo que rompe la lectura de un dato | `[!WARNING]` o `[!IMPORTANT]` | **uno o dos por documento**, nunca seguidos (lo pide la propia documentación de GitHub) |
+| Trampa de método | bloque plegable con el caso real que la produjo | el caso va con sus números y su ventana, no como anécdota suelta |
+| Laguna abierta | **lista de tareas** sin marcar + qué haría falta para cerrarla | escapar el paréntesis si el ítem empieza por `(` |
+| Receta para ejecutar | lista numerada + bloque de código con la **versión en una línea de comentario** | `127.0.0.1`, nunca la IP de la red local |
+
+## C. Estructura (qué es y cómo encaja)
+
+| contenido | recurso | límite |
+|---|---|---|
+| La pila y dónde cae cada mejora | diagrama **mermaid** | el pie del diagrama dice **qué no muestra** |
+| Antes/después de un subsistema | mermaid de flujo **con la rama de rechazo dibujada** | si el camino de fallo no está en el gráfico, el gráfico miente |
+| Qué omite un knob y qué cambia | diagrama + una línea con la advertencia del fuente | la advertencia del fuente va siempre |
+| Decisiones en el tiempo | grafo de decisiones enlazado a su entrada de decisión | fechas absolutas, nunca «hace dos semanas» |
+| Definición de término | entrada de [GLOSARIO.md](GLOSARIO.md): una línea + enlace al uso real | sin cifras en el glosario |
+
+## D. Voz (quien aprende, pregunta)
+
+| contenido | recurso | límite |
+|---|---|---|
+| Pregunta de quien llega nuevo | **título con la pregunta literal**; la respuesta empieza en la primera línea | GitHub indexa los títulos solos, no hace falta un índice propio |
+| Metáfora | texto normal + una línea con **lo que la metáfora no dice** | una metáfora sin su frontera es donde un texto miente sin afirmar nada |
+| Descartes y fracasos | párrafo de bitácora, **no** un aviso | marcado como aviso parece un pendiente, no un resultado |
+| Nota para el autor | comentario HTML (no se renderiza) | solo recordatorios; lo accionable va a la lista visible |
+| Atribución ajena | enlace + nota «consultado el dd-mm» | la documentación externa cambia bajo la cifra citada |
+
+## Decisiones de estilo tomadas en esta rama
+
+- **Sin emoticonos.** Ni en los documentos de datos ni en la crónica.
+- Los pies de nota son el sitio de las fronteras de una cifra: la frase queda legible y el
+  pie lleva fecha, motor, suite y enlace. Documentado en la
+  [sintaxis básica de GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes);
+  no funciona en wikis.
+- Los avisos (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) se reservan
+  para lo que puede hundir la lectura del dato. La propia documentación pide no abusar:
+  uno o dos por artículo y nunca consecutivos
+  ([sección Alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)).
+- Los diagramas van en mermaid porque son texto y se pueden releer en el fuente. **Pero el
+  auditor del repo no los ve:** sondeo hecho el 22-12 — un ideograma y una palabra sin tilde
+  dentro de un bloque `mermaid` no aparecieron en ninguna de las dos pasadas de
+  `tools/audit-texto.py`, porque el guion excluye los bloques de código. Para auditar los
+  rótulos de los diagramas hay que usar el `grep` directo, que sí los ve:
+
+  ```bash
+  # ideogramas dentro de los rótulos de los diagramas (el rango explícito, no \p{Han})
+  grep -nP '[\x{4E00}-\x{9FFF}\x{3040}-\x{30FF}\x{AC00}-\x{D7AF}]' *.md
+  ```
+- Enlaces relativos entre ficheros del repo: GitHub los reescribe según la rama, así que la
+  capa de entrada funciona igual aquí que en `master`.
+- **Nombres de fichero sin palabras con tilde.** Trampa encontrada al escribir esta capa: la
+  pasada `--tildes` del auditor toma la palabra en mayúsculas del nombre enlazado como una tilde
+  caída — un fichero llamado `EMPEZA-AQUI.md` daba tres falsos positivos `aqui→aquí`. Los
+  nombres del repo ya seguían esa costumbre (por eso `CREDITOS.md`, no `CRÉDITOS.md`); se mantiene.
+
+## Dos cosas del mapa que aún no están comprobadas
+
+No las damos por ciertas; son sondas pendientes:
+
+1. **El plegado `<details>` / `<summary>`.** No aparece en la página de sintaxis que usamos
+   como referencia. Está usado una sola vez, en [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md),
+   como sonda: al empujar la rama hay que mirar ese bloque en GitHub y, si no pliega,
+   sustituirlo por un subtítulo normal.
+2. **La versión de mermaid que sirve GitHub.** Sonda: un bloque mermaid con la palabra `info`
+   (lo indica la [documentación de diagramas](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)).
+
+## La regla de las tres preguntas
+
+Antes de elegir un recurso:
+
+1. ¿Esto es un **dato**, un **método**, una **estructura** o una **voz**?
+2. ¿El lector tiene que poder re-auditarlo sin abrir otro fichero? (si no, enlazar)
+3. ¿El envoltorio está añadiendo una certeza que el contenido no tiene?
+
+Si la respuesta a la tercera es «sí», va en texto plano.
