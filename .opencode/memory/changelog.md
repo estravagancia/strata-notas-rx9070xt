@@ -305,6 +305,10 @@ Tenía razón: la receta estaba en la skill y la apliqué después del fallo, no
   cuando la jornada del 22-12 abra changelog o el índice pase de forma sostenida; ahí el vuelco va a
   `archive/2026-12.md` (ya existe) en vez de recortar texto.
 
+- **Pendiente del usuario (nuevo, 22-12)**: restaurar o no la regla de no commitear la memoria —`CONTEXT.md`,
+  `SESSION.md` y `changelog.md` están versionados en git desde hace pasadas (`git ls-files .opencode/`), en
+  contradicción con la regla declarada. Ver detalle en changelog.md (2026-12-22 II).
+
 ## 2026-12-22 (II) — Sync de las tres entradas del 22-12 que habían quedado fuera + una sonda sobre el stamp de ref872
 
 - **Encargo**: el usuario avisó de que la fuente había traído datos nuevos y pidió comprobar
@@ -344,6 +348,13 @@ Tenía razón: la receta estaba en la skill y la apliqué después del fallo, no
 - **Contadores**: brazos-run publicados de la era siguen siendo **28** (el A/B del dvocab va declarado
   como NO publicado). Enlaces: **317 internos, 0 rotos**. Auditor de texto: **0 ideogramas / 0 tildes**.
   Vocabulario: gate de «corrida» sin restos nuevos.
+- **Excepción de hecho en el commit `cf7bffa` (registrada 22-12)**: al hacer `git add -f .opencode/memory/changelog.md`
+  se colaron también `CONTEXT.md` y `SESSION.md` en el commit — ya estaban en el índice desde una pasada
+  anterior, por eso aparecían como modificados pese a la exclusión. Verificado con `git ls-files .opencode/`:
+  **los tres ficheros están versionados** (contradice la regla de no commitear `.opencode/`);
+  `contexto-index.md` y `decisiones.md` siguen fuera. No se des-hizo el commit (no hay orden para reescribir
+  historia). Si se quiere restaurar la regla: `git rm --cached` de esos tres, o dejarlo como está y corregir
+  la regla en AGENTS/CONTEXT. **Pendiente de decisión del usuario.**
 - **Errores de herramienta corregidos en el turno** (regla 17): un `edit` fallido en `PASOS.md` por
   anclar un `---` que no existía ahí (releído el tramo y corregido con el encabezado real); otro `edit`
   que se comió una línea en blanco de `LO-QUE-NO-FUNCIONO.md` (reintegrada en el siguiente); y dos

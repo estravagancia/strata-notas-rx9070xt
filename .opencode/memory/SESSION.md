@@ -15,7 +15,5 @@
 - **Sonda extra**: el `stamp ff7e150f` que cita la ficha de ref872 es texto del banco; el motor ejecutado
   fue `0.1.87.2` por la ruta del exe y su log, y el árbol coincide con el del stamp `52ff5940d` (0 commits
   de `engine/`+`terminal/` entre ambos). Añadida una nota en esa ficha. Ninguna cifra tocada.
-- **Cierre**: commits locales hechos; **push NO ejecutado** (no hubo orden en esta sesión) → queda
-  `adelante N` sobre `origin/master = b74c225`, comprobar con `git status -sb` al retomar. Pendientes del
-  usuario sin cambio: la IP LAN en los títulos de `img/`; la auditoría con visión + lector de imágenes
-  (declarada, no pedida). Próxima sync: entrada posterior a la de cierre del 22-12 en la fuente.
+- **Pendientes**: el push (sin orden en esta sesión) y, nuevo, decidir si se restaura la regla de no
+  commitear la memoria (`CONTEXT.md`/`SESSION.md`/`changelog.md` están versionados desde hace pasadas).
