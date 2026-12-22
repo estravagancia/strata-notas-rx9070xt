@@ -214,6 +214,25 @@ repaso del Qwen4-35B-A3B, arreglos de compilación multi-SO y de orden HIP con d
 automática de configs obsoletas y una cuantización BF16 del cabezal MTP blk.40. **No lo re-plantamos
 todavía**: la decisión de la siguiente micro-era es del usuario, y aquí solo queda la sonda hecha.
 
+**Actualizado el 22-12 (sonda de tags y linaje; no es una adopción).** La escalera oficial siguió:
+`v0.2.36.1` → `v0.2.37` → **`v0.2.38` (motor `0.1.90`)**, con linaje lineal verificado mediante
+`git merge-base --is-ancestor` en todos los pares; `origin/main` solo va 2 commits de documentación
+y docker por delante de `.38`. Aclarado queda un matiz nuestro: «no es ancestro de nuestra rama»
+seguía siendo cierto para `.36.1`, pero **sí es ancestro de `.37` y `.38`**, así que está absorbido
+y la candidata única, si algún día se avanza, es **`.38`**. Su contenido relevante: el monolito
+`642d27b6a` «Qwen4-35B-A3B engine overhaul» (756 ficheros, 136k inserciones), la cuantización BF16
+del cabezal MTP blk.40 y, en `.38`, el motor limpio de Muse-Glimmer más un repaquetado sin pérdidas
+para HIP. **No se abre era de captura (decisión del usuario, 22-12)**: el beneficio medido hoy para
+IQ3_S es cero; los gatillos son un pack de la sucesora de Flash-Next en el catálogo oficial o
+mejoras medibles para los modelos actuales. Lo que sí deja la sonda es **el coste de esperar**: una
+reconstrucción en seco sobre `.37`/`.38` se detuvo en el commit 2/262 de nuestra serie con
+conflictos en `conversation_cache.hpp` (±459 líneas), `native_mmvq.cu` (±1458) y `generate.cpp`
+(±7661), todo atribuible al monolito. Trampa de sonda registrada: los *pathspecs* de git con un
+nombre suelto (`q4_main.cpp`) dan falsos negativos sin el glob `*ruta*`, y el `range-diff` después
+de un `rebase --abort` es degenerado — lo que cubre la sonda es el punto de parada y la lista de
+conflictos, no el range-diff. La vigilancia de deriva y su mando, en el sexto addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
 ## 21-12 — Un defecto propio encontrado usándolo, dos ideas externas medidas y el techo a 262.144
 
 **El defecto y su arreglo** (lo contamos entero en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A15 y

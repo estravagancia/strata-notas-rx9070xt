@@ -4,7 +4,9 @@ Dos ficheros aquí, ambos arrays `int32` de ids del tokenizador **sin cabecera**
 motor cuenta las entradas dividiendo el tamaño del fichero entre 4):
 
 - **`draft_vocab_es-modern.bin`** (instalado en producción el 15-11; la decisión de
-  mantenerlo se registró el 16-11 tras medirlo): sha256
+  mantenerlo se registró el 16-11 tras medirlo y **se volvió a confirmar el 22-12** con un
+  candidato re-rankeado que mejoraba la aceptación sin dar velocidad — ver A16 en
+  [../LO-QUE-FUNCIONO.md](../LO-QUE-FUNCIONO.md)): sha256
   `0841873dd9e4fe670ecefe3c94e75edc4e3f9fbcfdb27fce2fda39321a5b1c5e` — 47.047 entradas,
   188.188 bytes.
 - `draft_vocab_es.bin` (el original del 26-10, conservado como referencia): sha256

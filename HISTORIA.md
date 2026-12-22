@@ -583,3 +583,56 @@ ajenos: el motor y el servidor son de [Strata](https://github.com/Niko1221/Strat
 Niko1221 y contribuidores), y el modelo y el borrador los instala su propio setup —su procedencia
 pieza por pieza, en [CREDITOS.md](CREDITOS.md). Si quieres repetir el camino:
 [PASOS.md](PASOS.md) y [RESULTADOS.md](RESULTADOS.md).*
+
+### 22 de diciembre: una referencia con lo que usamos hoy, y dos puertas que cerramos sin abrirlas
+
+El día empezó pidiendo una cosa práctica: la tabla del README llevaba desde el 14-12 con cifras de
+otra configuración. Se corrió una pasada de **referencia** con la configuración actual —el brazo de
+producción menos visión y menos vector de control, para que fuera comparable con la serie histórica—
+con OpenCode parado y la producción parada: **88,6 tokens/s de media en chat (mediana 82,8), 86,6 en
+tareas de agente, relectura de 4.000 a 2.372 tokens/s**. Su muestra está publicada en
+[benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/) y la tabla de la
+portada es esa desde hoy. La comparación contra el 14-12 **no es un A/B**: cambiaron a la vez motor,
+drafter, interruptores y techo.
+
+Al hacerla salió una corrección que afectaba a todas las tablas del repo: decíamos que el banco
+muestreaba a temperatura 0,7. Falso — la herramienta de banco **fija temperatura 0 en cada request**;
+el campo `temperature` de los ficheros de configuración del brazo es decorativo y nunca se usó. Son
+notas que dábamos por ciertas porque estaban escritas: corregidas en PASOS y RESULTADOS, con su
+historial a la vista. Y con ello cayó otra frase obsoleta: la producción no usa el pack de borradores
+`strata1` desde hace eras, produce con el cabezal MTP (verificado en la línea de mandos del motor en
+marcha).
+
+Después, dos puertas que se cierran **sin** gastar una prueba cara:
+
+- **Un modelo nuevo, no.** Apareció Muse-Glimmer-1.5-30B con el aliciente justo para esta caja:
+  cabe entero en la tarjeta (8,30-10,75 GB «On GPU») y su motor ya estaba dentro de Strata en la rama
+  principal. No abrió brazo: es un modelo **denso** de 29,6 B, y lo que decide la velocidad al
+  escribir no es cuánto ocupa sino cuántos parámetros se leen por token — unos 10 GB frente a los ~1,5
+  GB de nuestro MoE [nuestra aritmética, no una medida]. Su calidad tampoco se puede cruzar con la
+  nuestra: sus recuperaciones están medidas sobre otra base y él mismo declara que un par de sus
+  números es ruido. Queda como recuerdo, con la postura del usuario por escrito: «lo probaría una vez
+  y volvería a lo que tengo».
+- **Actualizar a la base nueva, no.** La escalera oficial llegó hasta `v0.2.38` (motor `0.1.90`). La
+  revisión en seco devolvió dos datos que deciden solos: **ningún parche nuestro fue absorbido** (el
+  journal KV y el interruptor de ruteo del capítulo anterior seguirían siendo nuestros) y una
+  reconstrucción de nuestra serie sobre esas bases **se detiene en el commit 2 de 262** con tres
+  conflictos gordos, todos atribuibles a un único cambio ajeno de 136.000 líneas. La regla que
+  queda: el coste de actualizar no depende de cuántos commits haya por delante, sino de si tocaron
+  **nuestro territorio**. Se espera, con dos condiciones explícitas para cambiar de opinión y una
+  sonda para vigilar que ese territorio no se mueva.
+
+Y una tercera cosa, esta sí medida de principio a fin: probamos la idea de **re-ranquear el
+vocabulario de los borradores con nuestras propias conversaciones** en vez de texto genérico (viene
+de un paper y de un hilo donde reportan +9 % con este mismo modelo en otra máquina). Funcionó en lo
+que prometía: **los borradores aceptados subieron 2,75 puntos, consistente en las cuatro parejas del
+A/B**. Y no dio ni un token por segundo más: en esta caja el cuello está en traer expertos por el
+PCIe, no en el cabezal que propone los borradores. Veredicto: se queda como está. Vale la pena
+escribirlo así porque es el tipo de resultado que no deja de ser útil por ser negativo —una mejora
+real y reproducible en un subsistema que no es el cuello no llega al usuario final—, y ahí queda su
+medida y su candidato guardado para el día que cambie el modelo.
+
+Lo que **no** pasó a estas notas: cuatro deslizamientos de caracteres sueltos en una sesión larga del
+asistente (con su recuento, su reproductor y un resultado limpio), el orden interno de sus ficheros
+de memoria y un barrido de proyectos ajenos sin consecuencia para esta caja. Nada de eso es una
+afirmación sobre esta máquina.

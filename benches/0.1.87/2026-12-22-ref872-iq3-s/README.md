@@ -23,8 +23,11 @@ Ejecución: `bench/run-bench.sh ref872-iq3-s --config bench/bench-iq3_s-872-ref.
 válida. Fuente: `bench/runs/2026-12-22-1252-ref872-iq3-s`.
 
 Saneamiento del motor desde su propio log (`meta.txt` + `audit-ref872.txt`): componente
-instalado `0.1.87.2-linux-x86_64-hip-local` (serie `local/up14-rebase-0236`, stamp
-`ff7e150f`); línea del log confirmando MTP (`strata mtp: draft layer loaded`, cero dflash2),
+instalado `0.1.87.2-linux-x86_64-hip-local` (el ejecutable usado es el de esa carpeta, y la
+auditoría lo confirma con `engine=0.1.87.2-…`; serie `local/up14-rebase-0236`, stamp de build
+`ff7e150f` — nota del 22-12: ese campo del `meta.txt` es texto de la herramienta, y el árbol
+coincide con el del stamp `52ff5940d` salvo el número de versión: hay **0** commits de `engine/` o
+`terminal/` entre ambos); línea del log confirmando MTP (`strata mtp: draft layer loaded`, cero dflash2),
 chunk 16.384, ring 96, slots 4082, `dlopen=0`, `FATAL=0`, cero requests ajenos.
 
 ## Resultados (run2; medias tal como las publica `bench/audit-bench.py`)
@@ -65,6 +68,6 @@ chunk 16.384, ring 96, slots 4082, `dlopen=0`, `FATAL=0`, cero requests ajenos.
   agent +14,8 %) pero no dirimido aquí.
 
 Artefactos: `results-ref872.json` (run2 crudo), `meta.txt` (procedencia y args reales),
-`audit-ref872.txt` (salida de `bench/audit-bench.py` sobre la corrida completa). Saneado: la
+`audit-ref872.txt` (salida de `bench/audit-bench.py` sobre la ejecución completa). Saneado: la
 IP LAN de la caja se sustituye por `127.0.0.1` en las copias publicadas en
 `~/strata-notas-rx9070xt`; aquí queda cruda.

@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.36)
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.38 sondeada; en uso `0.1.87.2` sobre v0.2.36)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -109,6 +109,35 @@ ambos. El factor «contexto largo» deja de ser necesario; encaja con el reporte
 del 15-12 (prefills frescos de ~32K en otra gfx12). Sigue sin acción posible nuestra: solo
 monitor pasivo sobre el log EN USO.
 
+**Actualizado (22-12, sondeado hasta `v0.2.38` y hasta la cabecera de `origin/main`):** sigue sin
+fix. Los negativos con método: `git log v0.2.36..v0.2.38 --grep '#879' -i`, `--grep non-finite -i`
+en ese rango, y `git log v0.2.38..origin/main --grep non-finite -i` → los tres vacíos. Lo que sí
+lleva `.37` es refuerzo del manejo (no conservar caché al terminar ante un `nonfinite`), que es
+contención, no arreglo [atribución abierta: inferencia sobre el contenido del commit monolítico].
+
+## Un vocabulario de borradores re-rankeado con tráfico real de agente → aceptación +2,75 puntos reales, velocidad sin ganancia (22-12, `0.1.87.2`)
+
+La idea venía de fuera y parecía barata: rankear el subset del cabezal MTP con generaciones
+propias y trazas de agente en vez de texto humano (paper FR-Spec arXiv:2502.14856; en el hilo
+abierto llama.cpp #25187 alguien reporta +9 % «caliente» con este mismo modelo en una Strix). Con
+nuestro corpus real de noviembre-diciembre (40,8 MB) generamos un candidato de 55.789 ids que
+cubría el 99,9 % del tráfico: las ocurrencias fuera del subset caían del 1,67 % al 0,06 %.
+
+**Medido con protocolo limpio (n=4 por brazo, orden alternado, flags verificados desde `/proc`,
+producción y OpenCode parados):** la hipótesis era cierta en su mecanismo y falsa en su beneficio.
+Aceptación de borradores **58,0 → 60,75 (+2,75 puntos), consistente 4/4**. Y la velocidad no se
+mueve: chat +1,97 % (3+/1−), decodificación a 4K **−1,98 % en las 4 parejas**, 16K +3,74 % con
+dispersión del control mayor que el Δ, agente sin ganancia. El veredicto del usuario tras ver la
+tabla: **sin cambio**.
+
+**La lección (vale más que la cifra):** una mejora de aceptación real y reproducible puede no
+convertirse en tokens por segundo si el cuello de la máquina está en otro sitio —aquí, traer
+expertos por PCIe, no el cabezal del borrador [nuestra lectura, inferencia]. El propio hilo
+externo avisa de «where it stops paying»: contextos largos o verificación dominante. Antes de
+invertir en un subsistema, localizar el cuello. Artefactos conservados fuera de este repo para el
+día que cambie el modelo: `~/Strata-data/mtp/dv-candidates/` y el corpus versionado. El detalle
+completo, con sus números por pareja, en A16 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
+
 ## Portar los PRs abiertos del fork de las guardas (#9857 etc.) → no: esperar a v0.2.35+ (18-12, ADR-U12)
 
 El fork ajeno que nos dio las guardas de bucle del agente tiene PRs nuevos aún abiertos
@@ -117,6 +146,42 @@ preserva el prefijo KV; sus medidas: 3–5 fallos de caché de 24 → 0). No los
 beneficio está orientado al brazo Qwen4 y el uso principal de la caja es IQ3_S; además están
 abiertos y «dirty» contra main. Si upstream los absorbe en v0.2.35+, el rebase los trae sin
 trabajo nuestro. Descarte documentado, no olvido.
+
+**Re-sondeado el 22-12 hasta `v0.2.38` (motor `0.1.90`) y la cabecera de `origin/main`:** siguen
+sin absorberlos. La sonda: `git ls-tree -r --name-only v0.2.38 | grep -iE 'conversation_disk|journal'`
+→ solo un fichero ajeno del panel de control; `STRATA_JOURNAL_KV` y `STRATA_DISK_CACHE_ASYNC`
+ausentes en `.37` y `.38` (`git grep -c`, sin salida). Nuestro trabajo de espejo/journal **sigue
+siendo nuestro** en cualquier base hasta la `.38`: los env que lo activan harían falta también
+después de una adopción. El descarte se mantiene, ahora con la comprobación hecha sobre las bases
+nuevas.
+
+## Un modelo nuevo y llamativo: Muse-Glimmer-1.5-30B (ISTA GSQ-RCO) → descartado por aritmética, sin brazo abierto (22-12)
+
+Apareció el 21-12 en el catálogo de Hugging Face (38.854 descargas al mes) y trae un detalle que
+lo hacía interesante para esta caja: **reside entero en GPU** — los builds GSQ-RCO ocupan 8,30 a
+10,75 GB «On GPU», con la embedding de tokens (2,69 GB) siempre en RAM. Es decir, evitaría justo
+nuestro cuello de PCIe, por el que cayeron NemoChonk y el brazo Qwen4. El motor limpio de ese
+modelo ya existe dentro de Strata: grepeando `origin/main` aparece un motor propio (`engine/src/
+glimmer/hip/muse_q4_hip.cuh`, conversor, dialecto y visión) fusionado en `a722845c7`. Con sonda:
+`git tag --contains dcdffb052` (el commit que lo anuncia) → **vacío**: no está en ningún tag,
+tampoco en `.38`. Hoy no se puede instalar desde una release.
+
+**Por qué no abre una prueba (razonamiento explícito, no medición):** es un modelo **denso** de
+29,6 B. La aritmética de parámetros activos decide el decode: nuestro Qwen3.8-Flash-Next activa
+~3 B y lee del orden de 1,5 GB por token; un denso a ~3 bpw leería unos 10 GB por token, techo
+teórico de **50-60 tok/s** en esta tarjeta frente a los 90+ medidos con especulación. Su ventaja
+de residencia no compensa multiplicar por ~7 la lectura por token [inferencia propia, etiquetada].
+
+Y **no hay evidencia cruzada de calidad posible**: las recuperaciones de cuantización que publica
+su ficha (98,8 % en IQ3_S frente a 99,7 % en IQ3_XXS, con su propia admisión de que invertir esa
+pareja es ruido) se miden sobre bases distintas a las nuestras; restarlas no vale. Su DeepSWE es
+de una pasada y él mismo lo declara poco fiable. Para que un modelo entre aquí pasa por nuestra
+batería (top-1/KLD, Divergence-300, MMLU/Aider/LCB, aguja en pajar), el trámite con el que
+cayeron Inkling, Hy4 y NemoChonk.
+
+**Postura del usuario, fijada el 22-12:** «lo probaría una vez y volvería a Qwen3.8-Flash-Next».
+Queda como recuerdo, sin brazo ni prueba. Lo único accionable difuso: si alguna release empaqueta
+el motor glimmer, eso sería contenido para una fase de modelos — no un motivo por sí solo.
 
 ## NemoChonk-Nano-95B-A7B Ultra como modelo interactivo → descartado con la medición en la mano (20-12)
 

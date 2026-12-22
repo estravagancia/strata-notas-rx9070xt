@@ -144,7 +144,12 @@
   MTP a DFlash2 fue una elección propia medida (A/B del 17-12, en [RESULTADOS.md](RESULTADOS.md)).
 - **Vocabularios de borradores** (`data/draft_vocab_es.bin` y
   `data/draft_vocab_es-modern.bin`): propios, generados en esta caja a partir de corpus de
-  chats reales en español; cómo se generan, en [data/README.md](data/README.md).
+  chats reales en español; cómo se generan, en [data/README.md](data/README.md). El candidato
+  re-rankeado con tráfico real de agente que medimos y descartamos el 22-12 (55.789 ids) también
+  es propio: su idea sí viene de fuera — el paper **FR-Spec** ([arXiv:2502.14856](https://arxiv.org/abs/2502.14856))
+  y el hilo abierto de llama.cpp [#25187](https://github.com/ggml-org/llama.cpp/pull/25187), que
+  reporta +9 % «caliente» con este mismo modelo en otra máquina; nosotros no reprodujimos esa
+  cifra. Su descarte, medido, en A16 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
 - **Herramienta de bench**: `tools/strata_bench.py` del propio Strata; el protocolo en
   frío y el script son propios (documentados aquí).
 - Los docs de Strata [AMD_HIP.md](https://github.com/Niko1221/Strata/blob/main/docs/AMD_HIP.md)

@@ -5,6 +5,12 @@
 | [`era-anterior/`](era-anterior/) | los 6 ficheros de la época 0.1.49–0.1.57.x (incluido el parche CacheKV del fork ajeno kinoyu-ai, que sigue vivo en los motores nuevos) con su tabla de estado |
 | [`era-actual/`](era-actual/) | seis generaciones de ficheros, una por base: las 5 divergencias sobre v0.2.16 (motores `0.1.62.9x`, publicadas el 20-11), los 4 parches propios sobre v0.2.31 (motores `0.1.80`/`0.1.80.1`, añadidos el 15-12), la serie sobre v0.2.33 con el journal KV propio fase a fase (añadida el 18-12), el diff acumulado sobre v0.2.34 (18-12 noche), la serie sobre v0.2.35 (añadida el 20-12) y **la serie actual sobre v0.2.36, motores `0.1.87.x`** (añadida el 21-12) |
 
+**Actualizado el 22-12 con la sonda de las bases nuevas:** ninguna de estas series fue absorbida
+por upstream hasta `v0.2.38` (motor `0.1.90`). La comprobación, con su mando, en el sexto addendum
+de [../CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md): no existe `conversation_disk*` en `.37`/`.38`, y
+`STRATA_JOURNAL_KV` y `STRATA_DISK_CACHE_ASYNC` están ausentes en ambos. Cualquier adopción futura
+seguiría necesitando nuestros `env`.
+
 Contexto del corte: [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 
 ## era-actual/ — divergencias sobre v0.2.16

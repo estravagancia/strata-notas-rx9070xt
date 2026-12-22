@@ -4,7 +4,7 @@ Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.36, motore
 … `0.1.87.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
 contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.36)
+# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.36; `v0.2.38` sondeada sin adoptar)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto
 
@@ -223,6 +223,36 @@ material real, acotar la frontera, arreglar mínimo, verificar en dos niveles—
 conversación antes de parar la producción merece la pena: el corpus de ese fallo quedó versionado
 para futuros ensayos.
 
+## A16. Re-rankear el vocabulario de borradores con nuestras propias generaciones: la aceptación mejora y no se traduce en velocidad (22-12, `0.1.87.2`) → **sin cambio**
+
+**Qué:** una idea externa medida hasta el final. El debate llama FR-Spec (paper arXiv:2502.14856;
+en el hilo llama.cpp #25187 alguien replica con este mismo modelo en una Strix y un +9 % «caliente»
+rankeando el subset del cabezal con trazas de agente, no con texto humano). Reproducido aquí:
+generar el subset con **nuestro propio tráfico real** (40,8 MB del registro de conversaciones de
+noviembre-diciembre: texto del modelo ×3, 19.491 bloques de razonamiento y mensajes de usuario;
+11,48 M de ocurrencias) en vez de texto humano moderno. El candidato B quedó en **55.789 ids**
+frente a los 47.047 vigentes del §11 (`es-modern`), con una cobertura del 99,9 %: lo que quedaba
+fuera pasó de representar el 1,67 % de las ocurrencias reales al 0,06 %.
+
+**Cuánto (protocolo limpio, n=4 por brazo, orden alternado, `audit-bench.py` conforme):** la
+aceptación de borradores sube **de 58,0 a 60,75 (+2,75 puntos), consistente en 4 de 4 parejas**.
+Es una mejora real y reproducible. Y no se convierte en velocidad: chat +1,97 % con señales
+3+/1− (no consistente), decodificación a 4K **−1,98 % negativa en las 4 parejas**, 16K +3,74 %
+con dispersión del control mayor que la diferencia, agente −0,67 %/−2,43 %. Veredicto: **sin
+cambio**; el `rt/draft_vocab.bin` vigente sigue siendo el `es-modern` de 47.047 (verificado en el
+arranque de producción posterior).
+
+**Por qué no paga (nuestra lectura, etiquetada como inferencia):** encaja con el aviso externo del
+propio hilo («where it stops paying»: contextos largos o verificación dominante) y con la economía
+de esta caja, cuyo cuello es traer expertos por PCIe, no el cabezal del borrador. Aceptar más
+borradores que además se verifican contra un cuello que no se mueve no añade tokens por segundo.
+
+**Qué queda accionable:** el candidato B está versionado en `~/Strata-data/mtp/dv-candidates/`
+(sha `29a18193…`) junto al corpus (`~/Strata-data/es-corpus/agent-202611-12/`) y el par de brazos
+de bench. El día que mande un modelo sucesor o un contexto corto, el A/B ya está montado. Muestras
+del banco: ejecutadas en `~/Strata-upstream/bench/runs/` (8 válidas), **no publicadas** en este
+repo por ser una pareja descartada; su recuento completo, en la memoria de la fuente.
+
 ---
 
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)
@@ -259,6 +289,12 @@ entre 4. Nuestro `draft_vocab_es.bin` mide 203.388 bytes = 4 × 50.847.
 
 **Actualizado (16-11):** desde el drafter DFlash2 este vocabulario es también el del drafter,
 y lo sustituimos por uno nuevo generado con criterios modernizados — ver §11.
+
+**Re-medido y sin cambio (22-12, `0.1.87.2`):** un candidato re-rankeado con nuestro propio
+tráfico de agente (55.789 ids) mejoró la aceptación de borradores **+2,75 puntos, consistente
+4/4**, pero no dio ganancia de velocidad (dec 4K incluso −1,98 % en las cuatro parejas). La
+producción conserva `es-modern`. El detalle y el porqué se descartó, en A16 de
+[LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md); el candidato queda versionado fuera de este repo.
 
 ## 3. Ajustes de la config final (26-10)
 

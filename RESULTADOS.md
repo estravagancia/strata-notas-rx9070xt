@@ -323,6 +323,44 @@ Lecturas honestas:
   22-11→14-12 y 15-18/12 (drafter antiguo). La auditoría con visión y lector de imágenes sigue
   pendiente.
 
+### El vocabulario de borradores re-rankeado: A/B cerrado **sin cambio** (22-12, motor `0.1.87.2`)
+
+Un A/B de una sola variable, ejecutado con el protocolo de la skill `bench-limpio` (OpenCode y
+producción parados, siembra de perfil idéntica antes de cada pasada, flags verificados desde
+`/proc/<pid>/cmdline`, orden de brazo alternado). Control A: el vocabulario vigente de 47.047 ids.
+Brazo B: un candidato de **55.789 ids** generado con nuestro propio tráfico real de agente (40,8 MB
+de noviembre-diciembre: texto del modelo ×3, 19.491 bloques de razonamiento y mensajes de usuario;
+11,48 M de ocurrencias), con cobertura del 99,9 % — lo que quedaba fuera pasó del 1,67 % de las
+ocurrencias reales al 0,06 %.
+
+**n=4 por brazo, las 8 ejecutaciones válidas y comparables** (chunk 19.456, anillo 96 y tabla
+100500 idénticos, 0 FATAL, `audit-bench.py` conforme). Medianas con su dispersión
+±(máx−mín)/2:
+
+| índice | A (vigente) | B (re-rankeado) | Δ por pareja | lectura |
+|---|---|---|---|---|
+| borradores aceptados (%) | 58,0 ±0,5 | **60,75 ±0,65** | **+2,75 puntos** (+1,7/+2,5/+3,6/+3,4) | **consistente 4/4: el mecanismo funciona** |
+| chat media (n=9) | 91,0 ±0,4 | 92,8 ±2,45 | +1,97 % | señales 3+/1− — no consistente |
+| decodificación 4K | 68,1 ±1,6 | 66,75 ±2,25 | **−1,98 %** | **negativo en las 4 parejas** |
+| decodificación 16K | 70,85 ±3,4 | 73,5 ±0,65 | +3,74 % | la dispersión de A es mayor que el Δ |
+| agente (media / mediana) | — | — | −0,67 % / −2,43 % | sin ganancia |
+
+**Decisión del usuario tras ver la tabla: sin cambio.** El `rt/draft_vocab.bin` de producción sigue
+siendo el vigente (verificado en el arranque de producción posterior a las 11:36). La aceptación
+extra no se traduce en velocidad en esta caja; [I] encaja con el aviso externo «where it stops
+paying» (contexto largo o verificación dominante) y con la economía de esta máquina, cuyo cuello es
+traer expertos por PCIe, no el cabezal del borrador.
+
+**Muestras NO publicadas** en este repo por ser una pareja descartada: quedan en
+`~/Strata-upstream/bench/runs/2026-12-22-1100-dvocab-cur`, `-1104-dvocab-new`, `-1114-dvocab-new`,
+`-1118-dvocab-cur`, `-1122-dvocab-cur`, `-1125-dvocab-new`, `-1129-dvocab-new`, `-1133-dvocab-cur`.
+El candidato y el corpus sí están versionados (`~/Strata-data/mtp/dv-candidates/`, sha del B
+`29a18193…`; `~/Strata-data/es-corpus/agent-202611-12/`) para el día que cambie el modelo o mande
+un contexto corto. Trampas de herramienta registradas al hacerlo: una extracción de corpus con un
+`except` que tragaba un `TypeError` de tuplas sqlite (los 19.492 bloques de razonamiento
+desaparecían sin error), y un presupuesto de duración mal estimado —la carga por mapa de memoria
+tarda ~3 min, no 40—.
+
 ## Medida observacional de producción: una conversación viva de 227.000 tokens (20-12, IQ3_S con visión, motor `0.1.85.1`, base v0.2.35)
 
 **No es una consola fría: es una medida observacional sobre el log EN USO** de la noche del 19

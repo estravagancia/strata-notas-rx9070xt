@@ -8,7 +8,7 @@ Repo público de notas en español sobre montar Strata en una RX 9070 XT (Linux)
 - La memoria del workspace (`.opencode/`) está excluida del git vía `.git/info/exclude`: NUNCA se commitea al remoto.
 - Alcance: este workspace es aparte de `~/Strata` (cuya tarea es evaluar mejoras upstream aplicables a la caja). Su gestión no se vuelca en la memoria de ~/Strata; allí solo queda un vínculo de sync.
 
-## Estado del repo (2026-12-22, tras la pasada de referencia ref872)
+## Estado del repo (2026-12-22, tras la segunda pasada del 22-12: referencia ref872 + sync de las tres entradas de la mañana)
 - HEAD local = **`b74c225`** = `origin/master` (empujado el 22-12 con orden expresa del usuario; verificado
   con `git status -sb` sin ahead/behind). Cadena del 22-12: `336e789` **referencia de la era con la
   configuración actual** (muestra `benches/0.1.87/2026-12-22-ref872-iq3-s/`, tablas nuevas en README y
@@ -17,9 +17,20 @@ Repo público de notas en español sobre montar Strata en una RX 9070 XT (Linux)
   store devolvía la cuenta equivocada y daba 403). Excepción a la regla de no commitear la memoria:
   `changelog.md` ya estaba versionado a la fuerza en el índice (via `.git/info/exclude` + `git add -f`);
   el resto de `.opencode/` sigue fuera del git.
-- **Puntero de sync (22-12)**: traducido el changelog de la fuente (`~/Strata-upstream`) hasta su entrada
-  `2026-12-22 (noche-4)` incluida, y el tip de `local/up14-rebase-0236` con el fix del disk index
-  (`52ff5940d`, componente `0.1.87.2`). Próxima sync: desde la entrada posterior a noche-4.
+- **Puntero de sync (22-12, segunda pasada)**: traducido el changelog de la fuente (`~/Strata-upstream`)
+  hasta su entrada `2026-12-22 (noche-4)` y las tres anteriores del mismo día que habían quedado fuera
+  (`2026-12-22` upstream-check, `noche-2` dvocab, `noche-3` Muse), todas portadas. Tip de
+  `local/up14-rebase-0236` traducido: **`657dd036e`** (memoria del 22-12). Próxima sync: desde la entrada
+  posterior a la de cierre del 22-12.
+- **Sonda hecha al revisar el puntero (22-12) — la ficha de ref872 no desmiente nada**: su
+  `meta.txt:6` cita la rama en `d0f6dbca8`, que es el **stamp `0.1.87.1`** (20-12 22:18), y el campo
+  «promo stamp 0.1.87.2 HEAD `ff7e150f`» es texto de la herramienta de banco, no una comprobación.
+  Aun así el motor ejecutado sí fue `0.1.87.2`: su `meta.txt:4` apunta al exe instalado
+  (`~/.local/share/strata/components/engine/0.1.87.2-linux-x86_64-hip-local/strata`) y la auditoría lo
+  confirma (`engine=0.1.87.2-…`). La cadena es coherente: el stamp `52ff5940d` solo toca
+  `engine/CMakeLists.txt` (1 línea) y `git rev-list --count 52ff5940d..657dd036e -- engine/ terminal/`
+  = **0**, así que el árbol construido es idéntico salvo el número de versión. Las menciones a `.87.2`
+  quedan bien; no se cambió ninguna cifra.
 
 ## Estado del repo (2026-12-21, tras la sync de la era .36, su doble revisión, la nota de cierre, la segunda corrección de las cifras y la corrección del inventario de modelos)
 - HEAD local = **`38d0440`** = `origin/master` (empujado el 21-12 con orden expresa del usuario; verificado

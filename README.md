@@ -119,6 +119,16 @@ estas notas existía **`v0.2.37` (motor `0.1.89`, publicado el 21-12 a las 17:24
 `v0.2.36.1`)** — 11 commits sobre nuestra base, sin re-plantar todavía; la sonda y su contenido, en
 [PASOS.md](PASOS.md).
 
+**Actualizado el 22-12 con la sonda de las bases nuevas:** la escalera oficial llegó hasta
+**`v0.2.38` (motor `0.1.90`)** — linaje lineal `.36 → .36.1 → .37 → .38`, verificado con
+`merge-base --is-ancestor`. Aclaramos lo que decíamos arriba: `.36.1` no es ancestro de nuestra
+rama, pero **sí lo es de `.37` y `.38`**, así que las tres quedan absorbidas y la candidata única
+es `.38`. **Decidido por el usuario (22-12): no se avanza.** El beneficio medido hoy para IQ3_S es
+cero, y una reconstrucción en seco sobre esas bases se detiene en el commit 2/262 de nuestra serie
+con tres conflictos gordos. Ningún parche nuestro fue absorbido: el journal KV y el interruptor de
+ruteo seguirían siendo nuestros hasta la `.38`, y #879 sigue sin arreglo (los tres negativos, con su
+mando, en el sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+
 ### Estado a 20-12 (publicado el 20-12)
 
 Motor **propio `0.1.85.1`** = tag oficial v0.2.35 + nuestra serie re-plantada (journal KV

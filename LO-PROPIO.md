@@ -279,6 +279,40 @@ lo que no transfers fue su forma de usar la máquina (ellos escriben y leen espe
 RTX 3090 con ~52 GiB de expertos en RAM; aquí, con 16 GiB, midió **2,7 tok/s**. Ninguna cifra
 cruza el perímetro: es el punto 1 de este fichero, otra vez, en formato de ficha comercial.
 
+### El filtro al día: tres casos más (22-12)
+
+**No, sin gastar un brazo: Muse-Glimmer-1.5-30B.** Llegaba con el aliciente justo que esta caja
+necesita —reside entero en GPU (8,30-10,75 GB «On GPU»), o sea, no paga PCIe— y hasta su motor ya
+está dentro de Strata en la rama principal. Aun así no abrió prueba, y conviene ver por qué: decide
+la **aritmética de parámetros activos**, no el tamaño del modelo residente. Un denso de 29,6 B a
+~3 bpw lee unos 10 GB por token; nuestro MoE activa ~3 B y lee del orden de 1,5 GB. Ese factor ~7
+de lectura por token da un techo teórico de 50-60 tok/s frente a los 90+ medidos [inferencia
+propia]. Y la calidad no se puede cruzar: las recuperaciones de su ficha están medidas sobre otra
+base, y él mismo admite que invertir IQ3_S/IQ3_XXS es ruido. **El filtro funciona sin banco**: hay
+descartes que se cierran con aritmética y una ficha leída entera, y así no se gastan los ~30 GB de
+un brazo. La postura la fijó el usuario: «lo probaría una vez y volvería a Qwen3.8-Flash-Next».
+
+**Sí medimos y dijimos que no: el vocabulario de borradores re-rankeado.** Una idea externa con
+pista concreta (el paper FR-Spec y un hilo abierto de llama.cpp donde reportan +9 % «caliente» con
+**este mismo modelo** en otra máquina). La reproducimos con nuestro propio tráfico real de agente y
+obtuvimos la mejora que prometía en su mecanismo: **+2,75 puntos de aceptación, consistente 4/4**. Y
+no se convirtió en velocidad: el cuello de esta caja está en traer expertos por PCIe, no en el
+cabezal del borrador. El propio hilo avisa de dónde deja de pagar. **La lección para la frontera:
+aceptar una idea externa hasta su medición y aun así no adoptarla es un resultado**, y la cifra
+ajena que «coincide con el mismo modelo» tampoco transfiere —otra máquina, otro cuello—. Descarte
+completo en A16 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
+
+**No a actualizar: la revisión de las bases nuevas (`.37`/`.38`).** Podría parecer lo contrario —
+más funciones, más knobs nuevos— pero aquí sí aplica el perímetro propio. La sonda devolvió dos
+datos que deciden sin construir nada: **ningún parche nuestro fue absorbido** hasta `.38` (el
+journal KV y el interruptor de ruteo seguirían siendo nuestros) y una reconstrucción en seco sobre
+esas bases **se detiene en el commit 2/262** de nuestra serie con tres conflictos gordos, todos
+atribuibles a un único monolito ajeno. La regla que sale es la contraria a la de «actualizar por
+si acaso»: el coste de una era de captura no depende de cuántos commits haya por delante sino de si
+upstream tocó **nuestro territorio**; acumular releases que no lo reescriben solo añade trabajo
+mecánico. Decisión del usuario: esperar, con dos gatillos explícitos y una sonda de vigilancia de
+deriva escrita en el sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
 ### Qué hacen otros, y qué toca esto de lo que afirmamos (sondas propias, 21-12)
 
 - **`ik_llama.cpp` #3215** (fusionado 21-12): «add 'lcp' context checkpoint eviction strategy for

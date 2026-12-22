@@ -1,20 +1,21 @@
-# SESSION — 2026-12-22 (CERRADA): pasada de referencia con la configuración actual
+# SESSION — 2026-12-22 (II, CERRADA): sync de las tres entradas del 22-12 que faltaban
 
-- **Encargo**: actualizar los datos de la «configuración de validación» del README con cifras actuales.
-  Precisiones del usuario: sin cvec ni visión (para comparar con la serie histórica), solo para obtener
-  datos, no para producción.
-- **Hecho**: ejecución `2026-12-22-1252-ref872-iq3-s` (motor `0.1.87.2`, brazo = config de producción
-  menos visión/cvec, chunk 16.384, suite larga, MTP verificado en log). run2 válido auditado: chat 88,56 /
-  agente 86,56 / prefill 2.372-3.322-3.302 / TTFT máx 1,75-4,90-9,75 s. Muestra publicada en
-  `benches/0.1.87/2026-12-22-ref872-iq3-s/`; tablas de README y RESULTADOS actualizadas; HISTORIA con la
-  columna «receta de producción (21-22/12)»; contexto máximo publicado = 262.144.
-- **Corrección de método**: el banco SIEMPRE midió a temperature 0 (`strata_bench.py:146`; campo
-  `temperature` de los configs de brazo = decorativo). Las notas «temperature 0,7 del banco» corregidas en
-  PASOS y RESULTADOS. Y: IQ3_S produce con MTP, no con el pack strata1 (esa frase del README era obsoleta;
-  verificada en la cmdline viva).
-- **Cierre**: push hecho con orden expresa — `origin/master` = `b74c225` (verificado `git status -sb` sin
-  ahead/behind). Nada queda abierto en este workspace. Sigue declarada pendiente (no pedida) la auditoría
-  con visión + lector de imágenes.
-- **Puntero de sync a la fuente**: changelog de `~/Strata-upstream` traducido hasta `2026-12-22 (noche-4)`
-  inclusive; rama `local/up14-rebase-0236` tip con el fix del disk index (`52ff5940d`, componente
-  `0.1.87.2`). Próxima sync desde la entrada posterior.
+- **Encargo**: «desde Strata-upstream han actualizado datos aquí… Comprueba que no haya incoherencias tras
+  leer la memoria» → y «si» a portar lo que faltaba.
+- **Hallazgo de la comprobación**: el puntero de sync decía «hasta `2026-12-22 (noche-4)` incluida» y la
+  fuente tiene **cuatro** entradas del 22-12; las tres anteriores no estaban traducidas en ninguna parte
+  (`grep -rn "noche-2|Muse-Glimmer|v0\.2\.38|P17"` fuera de `.opencode/` → 0). El resto de lo ya publicado
+  (cifras ref872 campo a campo, restos de «temperature 0,7» como notas fechadas, texto 0/0) salió correcto.
+- **Portado**: A16 del dvocab re-rankeado (+2,75 pp de aceptación, sin velocidad → SIN cambio) en
+  LO-QUE-FUNCIONO/RESULTADOS/LO-QUE-NO/data/CREDITOS/benches-README; descarte de Muse-Glimmer por
+  aritmética; **sexto addendum** de CAMBIO-DE-ERA con la revisión de `.37`/`.38` y la decisión del usuario
+  de NO avanzar (con gatillos y sonda de deriva); capítulo del 22-12 en HISTORIA; avisos coherentes en
+  README, PASOS, LO-PROPIO y patches/README. Contadores: **28 brazos-run** sin cambio (el A/B va declarado
+  NO publicado).
+- **Sonda extra**: el `stamp ff7e150f` que cita la ficha de ref872 es texto del banco; el motor ejecutado
+  fue `0.1.87.2` por la ruta del exe y su log, y el árbol coincide con el del stamp `52ff5940d` (0 commits
+  de `engine/`+`terminal/` entre ambos). Añadida una nota en esa ficha. Ninguna cifra tocada.
+- **Cierre**: commits locales hechos; **push NO ejecutado** (no hubo orden en esta sesión) → queda
+  `adelante N` sobre `origin/master = b74c225`, comprobar con `git status -sb` al retomar. Pendientes del
+  usuario sin cambio: la IP LAN en los títulos de `img/`; la auditoría con visión + lector de imágenes
+  (declarada, no pedida). Próxima sync: entrada posterior a la de cierre del 22-12 en la fuente.

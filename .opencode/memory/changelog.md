@@ -305,6 +305,56 @@ Tenía razón: la receta estaba en la skill y la apliqué después del fallo, no
   cuando la jornada del 22-12 abra changelog o el índice pase de forma sostenida; ahí el vuelco va a
   `archive/2026-12.md` (ya existe) en vez de recortar texto.
 
+## 2026-12-22 (II) — Sync de las tres entradas del 22-12 que habían quedado fuera + una sonda sobre el stamp de ref872
+
+- **Encargo**: el usuario avisó de que la fuente había traído datos nuevos y pidió comprobar
+  incoherencias tras leer la memoria. Hallado y corregido el puntero: decía «hasta noche-4 incluida»
+  cuando el changelog de la fuente tiene **cuatro** entradas del 22-12; las tres anteriores
+  (`upstream-check` matutino, `noche-2` dvocab, `noche-3` Muse) no estaban traducidas en ninguna parte
+  (sonda: `grep -rn "noche-2|Muse-Glimmer|v0\.2\.38|P17" --include="*.md" .` sin `.opencode/` → 0).
+  Con orden «si» se portaron.
+- **Publicado en los textos** (commits locales de esta pasada):
+  - **A16 en `LO-QUE-FUNCIONO.md`**: re-rankeo del vocabulario de borradores con tráfico propio →
+    aceptación **+2,75 puntos consistente 4/4**, velocidad sin ganancia (dec 4K −1,98 % en las 4
+    parejas) → **sin cambio**. Ficha propia en `RESULTADOS.md` con la tabla por pareja y las 8 rutas de
+    `runs/`; entrada de descarte en `LO-QUE-NO-FUNCIONO.md`; aviso fechado en `LO-QUE-FUNCIONO.md` §2,
+    `data/README.md` (el `es-modern` sigue vigente) y `CREDITOS.md` (FR-Spec arXiv:2502.14856 + PR
+    llama.cpp #25187). Muestras **NO publicadas** y declarado en `benches/0.1.87/README.md`.
+  - **Descarte sin brazo: Muse-Glimmer-1.5-30B** (`LO-QUE-NO-FUNCIONO.md`) — reside en GPU pero es un
+    denso de 29,6 B: ~10 GB leídos por token frente a ~1,5 GB de nuestro MoE [inferencia etiquetada];
+    sin evidencia cruzable de calidad. Postura del usuario citada: «lo probaría una vez y volvería».
+  - **Sexto addendum en `CAMBIO-DE-ERA.md`**: escalera `.36 → .36.1 → .37 → .38` (motores 0.1.88/0.1.89/
+    **0.1.90**), linaje lineal; **ningún parche nuestro absorbido** hasta `.38`; #879 sigue sin fix
+    (tres negativos con mando); el tail-skip sigue OFF de fábrica en `.38` (cita de su fuente,
+    `generate.cpp:19660`); la reconstrucción en seco **para en el commit 2/262** con tres conflictos
+    (±459/±1458/±7661 líneas) atribuibles al monolito `642d27b6a`; `.38` no agrava. **Decisión del
+    usuario: no se abre era de captura**, con dos gatillos y la sonda de vigilancia de deriva. Regla
+    escrita: el coste es proporcional a lo que upstream toque en territorio propio.
+  - Actualizaciones coherentes: `README.md` (añadido tras el párrafo de v0.2.37), `PASOS.md` (entrada
+    del 21-12 ampliada con la actualización del 22-12), `LO-PROPIO.md` (apartado nuevo «El filtro al
+    día: tres casos más»), `HISTORIA.md` (capítulo del 22-12), `patches/README.md` (series no absorbidas).
+- **Aclarado un matiz propio publicado el 21-12**: decir que `.36.1` «no es ancestro de nuestra rama»
+  seguía siendo cierto, pero **sí lo es de `.37` y `.38`** → queda absorbido; la candidata única es `.38`.
+- **Sonda sobre el stamp de ref872 (no desmiente nada)**: su `meta.txt:6` cita `d0f6dbca8` = stamp
+  `0.1.87.1` y el campo «promo stamp … HEAD ff7e150f» es texto de la herramienta. El motor ejecutado sí
+  fue `0.1.87.2`: `meta.txt:4` apunta al exe instalado en esa carpeta y `audit-ref872.txt:2` lo confirma.
+  Coherente: `52ff5940d` solo toca `engine/CMakeLists.txt` y hay **0** commits de `engine/`+`terminal/`
+  entre el stamp y el tip actual. Añadida una nota en la ficha de la muestra para que el `ff7e150f` no se
+  lea como el árbol usado.
+- **Contadores**: brazos-run publicados de la era siguen siendo **28** (el A/B del dvocab va declarado
+  como NO publicado). Enlaces: **317 internos, 0 rotos**. Auditor de texto: **0 ideogramas / 0 tildes**.
+  Vocabulario: gate de «corrida» sin restos nuevos.
+- **Errores de herramienta corregidos en el turno** (regla 17): un `edit` fallido en `PASOS.md` por
+  anclar un `---` que no existía ahí (releído el tramo y corregido con el encabezado real); otro `edit`
+  que se comió una línea en blanco de `LO-QUE-NO-FUNCIONO.md` (reintegrada en el siguiente); y dos
+  cifras mal escritas al citar rutas de `runs/` (las escribí como `-1100-…`; corregido tras listar los
+  directorios reales con `ls bench/runs/`).
+- **Patrones registrados**: (a) un puntero de sync «hasta la entrada X» no basta con nombrar la última:
+  hay que grepear la lista completa de encabezados de la fuente y comprobar que ninguna intermedia quedó
+  sin portar —el disparador era una orden del usuario («no te sorprendas»), no mi propio repaso—; (b) un
+  campo `stamp`/`HEAD` escrito por una herramienta es texto, no una comprobación: el motor que corrió se
+  prueba por la ruta del ejecutable y la línea de su log.
+
 ## 2026-12-22 (I) — Pasada de referencia con la configuración actual: la tabla del README deja de ser «configuración de validación»
 
 - **Encargo del usuario**: «ejecutar unas pruebas para actualizar los datos de la configuración de

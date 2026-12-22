@@ -23,3 +23,14 @@ expertos, mismo chunk y mismos slots; la única diferencia es el env auditado.
 
 **Saneado:** en las copias publicadas se sustituyó la IP LAN de la caja por `127.0.0.1`; todo
 lo demás queda crudo para que se pueda auditar.
+
+**Ejecuciones de esta era NO publicadas**: el A/B del vocabulario de borradores re-rankeado del
+22-12 (8 ejecutaciones válidas y auditadas conforme, en `~/Strata-upstream/bench/runs/2026-12-22-*
+-dvocab-{cur,new}`) quedó **sin cambio**, así que sus muestras no entran en este índice. Su medida
+completa está escrita en A16 de [../../LO-QUE-FUNCIONO.md](../../LO-QUE-FUNCIONO.md) y su descarte,
+en [../../LO-QUE-NO-FUNCIONO.md](../../LO-QUE-NO-FUNCIONO.md); los artefactos del candidato (el
+fichero de 55.789 ids y su corpus) viven fuera de este repo, en `~/Strata-data/mtp/dv-candidates/`
+y `~/Strata-data/es-corpus/agent-202611-12/`. Las ocho carpetas están en
+`~/Strata-upstream/bench/runs/` con el prefijo `2026-12-22-` y sufijo `-dvocab-cur` o
+`-dvocab-new`; sus rutas exactas, en [../../RESULTADOS.md](../../RESULTADOS.md). El contador
+publicado de la era sigue siendo **28 brazos-run**.
