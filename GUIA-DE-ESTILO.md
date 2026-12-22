@@ -11,7 +11,8 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 
 | contenido | recurso | límite que lo sostiene |
 |---|---|---|
-| Una cifra suelta | prosa limpia + **nota al pie** con fecha, motor, suite y enlace a la ficha | la cifra no va en un título ni dentro de un aviso |
+| Un dato que importa | **tarjeta de datos**: un bloque citado con el gancho (el número, en grande) y debajo una tabla corta con `valor · fecha · motor · enlace a la ficha` | la procedencia del dato va **dentro de la tabla**; los pies se reservan para avisos de método |
+| Una cifra de paso (no es el titular del párrafo) | prosa, con su fecha en la misma frase | si una cifra necesita un pie entero para explicarse, merece su propia tarjeta |
 | Comparación A/B | **tabla** con columnas OFF · ON · Δ, y debajo *qué es lo único que differed* | sin gráficos de barras: la tabla se puede re-auditar, la imagen no |
 | Serie larga | tabla de resumen arriba, detalle debajo (plegable si el render está probado) | el resumen hereda el criterio de comparabilidad |
 | Corrección propia | `~~dato viejo~~` + la enmienda fechada al lado | no borrar la cifra errónea sin dejarla tachada |
@@ -46,6 +47,37 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 | Nota para el autor | comentario HTML (no se renderiza) | solo recordatorios; lo accionable va a la lista visible |
 | Atribución ajena | enlace + nota «consultado el dd-mm» | la documentación externa cambia bajo la cifra citada |
 
+## E. La voz de cada documento
+
+La capa de entrada tiene una sola narradora y varios registros. Si el registro informal se
+filtra en un documento de datos, contamina la afirmación; si la crónica no tiene registro, no
+se lee.
+
+| documento | voz | lo que la sostiene |
+|---|---|---|
+| `COMO-EMPEZO-ESTO.md` | primera persona del usuario; la pluma es de la asistente | frases cortas en los golpes, una sola imagen, los datos en tarjetas y no en pies |
+| `COMO-LEER-UNA-TABLA.md` | segunda persona, dirigida a quien lee | listas, tablas y ejemplos con su ficha |
+| `ARQUITECTURA.md` | impersonal, en presente | diagramas y tablas; sin figuras retóricas |
+| `GLOSARIO.md`, `GUIA-RAPIDA.md`, `GUIA-DE-ESTILO.md` | neutra, frase corta | definiciones y mandos, sin adornos |
+
+Tres reglas de ritmo, solo para la crónica:
+
+- alternar la frase larga con la corta; la corta lleva el golpe y va al final del párrafo
+  («Ahí empezó todo.»).
+- un párrafo, una idea. El detalle y las fronteras de una cifra van al pie.
+- no abrir párrafos seguidos con la misma construcción.
+
+El control de los tics de mi propia prosa, con mandos probados en esta caja:
+
+```bash
+grep -cE '^(Y |Pero |Así |Porque |Con )' COMO-EMPEZO-ESTO.md   # aperturas repetidas
+grep -oE ' — ' COMO-EMPEZO-ESTO.md | wc -l                      # incisos entre rayas
+grep -oE '\bno es\b|\bno son\b' COMO-EMPEZO-ESTO.md | wc -l     # antítesis de relleno
+```
+
+No publico un umbral: no está medido. Se usan como comparación entre pasadas de la misma
+revista.
+
 ## Decisiones de estilo tomadas en esta rama
 
 - **Sin emoticonos.** Ni en los documentos de datos ni en la crónica.
@@ -53,8 +85,11 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
   ~~una línea con lo que la metáfora no dice~~. La primera pasada de la crónica metió tres
   imágenes, cada una con su bloque «Lo que la metáfora no dice:», y el remedio se había comido
   al remedio. Se quedó la del journal y las otras dos se cuentan en llano.
-- Los pies de nota son el sitio de las fronteras de una cifra: la frase queda legible y el
-  pie lleva fecha, motor, suite y enlace. Documentado en la
+- ~~Los pies de nota son el sitio de las fronteras de una cifra.~~ **Corregido el 22-12 por
+  indicación del usuario: los datos van en tablas.** A la gente le gustan los datos;
+  esconderlos en un pie al final del documento los pierde. La regla nueva es la tarjeta de
+  datos de la tabla A: gancho visible y procedencia dentro de la tabla. Los pies quedan solo
+  para avisos de método. La sintaxis de pies sigue documentada en la
   [sintaxis básica de GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes);
   no funciona en wikis.
 - Los avisos (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) se reservan
