@@ -146,6 +146,25 @@ parte de `0.1.83.2` y de `0.1.84.1`, y está activado en los siete brazos por de
 usuario. Las fases completas, como parches por fase, en
 [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/).
 
+**La restauración más grande medida en la caja, por tokens recuperados (22-12, uso real).** Con el
+journal ya promovido a los siete brazos y el escritor asíncrono en producción, el registro dejó la comparación más clara del subsistema:
+una conversación entera vuelve del espejo en disco en menos de un segundo, frente a los casi 67 s que
+cuesta volver a procesar un prefijo de ese tamaño:
+
+> **0,73 s: lo que tardó en volver una conversación de 209.242 tokens**
+>
+> | valor | fecha | motor | ficha |
+> |---|---|---|---|
+> | **209.242 tokens restaurados en 727,8 ms** (`parked=1 bytes=1019422684`: 1,02 GB) | 22-12 | `0.1.87.2` en producción | `strata-iq3_s-vision-up.log`, línea 107110; el mando está en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §6 |
+> | procesar desde cero un prefijo comparable: **221.955 tokens en 66,9 s** | 20-12 | `0.1.85.1` | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 |
+> | la lectura vecina más lenta del mismo subsistema: **208.778 tokens en 1.017,8 ms** | 22-12 | `0.1.87.2` | mismo registro |
+>
+> *Letra pequeña: **una sola lectura de uso real**, no una media ni un tiempo garantizado — ahí va la
+> vecina de 1,02 s, y el titular de la portada («200k+ tokens restaurados en 0,73 s») describe este hecho
+> puntual, no una cota. El proceso está acotado por su arranque (`2026-12-22 14:49:27`) y su banner de
+> salida; la comparación con el prefijo en frío usa la tasa medida en otro motor y otra fecha, y así queda
+> declarada.*
+
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
 **Qué:** el descarte de diciembre («Qwen4 35B no entra») sigue siendo cierto para la vía que
