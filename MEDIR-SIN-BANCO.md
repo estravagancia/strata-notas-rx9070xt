@@ -66,8 +66,12 @@ PY
 de lo que hubo que procesar:
 
 ```
-strata serve: prompt 221955 tokens = 0 reused + 221955 read in 66902 ms (3317.7 tok/s)
+strata serve: prompt 221955 tokens = 0 reused + 221955 read in 66888 ms (3318.3 tok/s)
 ```
+
+**Corrección (22-12):** esta cita decía `66902 ms (3317.7 tok/s)`. La única línea del registro con ese
+prompt (`grep -c 'prompt 221955 tokens'` → 1) dice `66888 ms (3318.3 tok/s)`; la cifra publicada era una
+transcripción desviada. No cambia ninguna conclusión: la tasa sigue siendo ~3.300 tokens/s.
 
 En esta caja esa tasa resultó **plana** hasta 222k de contexto (50,2 s a 169.414; 66,9 s a 221.955), de
 ahí la regla práctica **segundos ≈ tokens ÷ 3.300** que usamos en los textos. Es una medida de la noche
