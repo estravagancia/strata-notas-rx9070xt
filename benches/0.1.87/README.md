@@ -1,7 +1,7 @@
-# Muestras publicadas — era v0.2.36 (motores `0.1.87.1` y `0.1.87.2`, 21-12)
+# Muestras publicadas — era v0.2.36 (motores `0.1.87.1` y `0.1.87.2`, 21-12 y 22-12)
 
 Ejecuciones completas del mismo formato (`results.json` «schema 1» de `tools/strata_bench.py`)
-con su auditoría. Las dos series se corrieron con el protocolo de la skill `bench-limpio`:
+con su auditoría. Las tres series se corrieron con el protocolo de la skill `bench-limpio`:
 **un solo engine residente, brazo de bench con puerto propio, y la medición lejos de cualquier
 consumo del motor**. En el control de copias largas el relanzamiento de la producción queda
 además registrado en los artefactos (`production.argv`, `production.cwd`, `serve-restart.log`).
@@ -10,6 +10,7 @@ además registrado en los artefactos (`production.argv`, `production.cwd`, `serv
 |---|---|
 | [`2026-12-21-tailskip-iq3-s/`](2026-12-21-tailskip-iq3-s/) | A/B del knob `STRATA_ROUTE_TAIL_SKIP` (idea de un fork externo) sobre el motor `0.1.87.1`: **chat +19,5 %, agente +14,8 %** sin regresión en prefill ni TTFT. Incluye su gate de calidad (top-1, KL, PPL) en `calidad/` |
 | [`2026-12-21-longcopy-ab/`](2026-12-21-longcopy-ab/) | El mismo par de brazos usado como control negativo: **copias literales largas (13k y 20k tokens)** — 16/16 exactas con el knob y sin él. Exonera al tail-skip del fenómeno que se le atribuía |
+| [`2026-12-22-ref872-iq3-s/`](2026-12-22-ref872-iq3-s/) | **Pasada de referencia** (no A/B): motor `0.1.87.2` con la configuración del brazo de producción menos visión y vector de control, chunk 16.384 — chat 88,6 tok/s, agente 86,6, relecturas 2.372/3.322/3.302. Es la muestra que quita a la tabla del README la etiqueta «configuración de validación» |
 
 Reglas de siempre: dentro de cada pareja solo son comparables las ejecuciones de la **misma
 suite y el mismo chunk**; `run1` es warm-up y `run2` la válida. Los `audit-*.txt` son la salida

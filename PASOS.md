@@ -39,7 +39,8 @@ los dos (chunk 16.384 forzado): paridad bit a bit del IL entre ambos motores y s
 sistemática; decisión de quedarse con el `.91` —el entorno real de la caja ya era ROCm 10.3—
 conservando el `.90` como vuelta atrás (allí ADR-U02). Tablas en [RESULTADOS.md](RESULTADOS.md),
 serie del 19-11. También ese día cambiaron decisiones de uso ajenas al motor: servir en la red
-local, muestreo explícito (temperature 0,7) y el pack del borrador a `strata1.q4_0-selq4`.
+local, muestreo explícito del cliente (temperature 0,7; nota del 22-12: el banco siempre midió a
+temperature 0, que es lo que fija su herramienta) y el pack del borrador a `strata1.q4_0-selq4`.
 
 ## 20-11 — Este repositorio se separa por eras
 
@@ -131,8 +132,9 @@ serie sobre `v0.2.34` (187 commits) tuvo exactamente los 4 conflictos anunciados
 conocidos —**compararlos por nombre, los ids cambian entre árboles**—, paridad mmvq propia
 passed, y py-serve **2971 OK / 0 defectos**: los 2 defectos `qwen4_kind` que heredamos de
 `.33` los arregló upstream en `.34` (nuevo baseline). Componente `0.1.84.1` instalado y
-A/B de era contra `.83.2` **sin regresión** — y esta vez con la configuración de producción
-(mismo pack y drafter, temperature 0,7), publicado en [benches/0.1.84/](benches/0.1.84/).
+A/B de era contra `.83.2` **sin regresión** — y esta vez con los argumentos y el entorno del engine de
+producción (mismo pack y drafter; la nota «temperature 0,7» que se escribió entonces no aplicaba al banco:
+la herramienta fija temperature 0 desde siempre), publicado en [benches/0.1.84/](benches/0.1.84/).
 Los 7 brazos alineados (backups `*.pre-841`) y swap lanzado por el usuario a las 14:05.
 
 El journal KV se cerró con **F6**: el presupuesto del delta debe comprobarse con los bytes

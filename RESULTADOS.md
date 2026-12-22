@@ -96,8 +96,13 @@ el mismo día, la misma suite larga y el mismo chunk de 16.384, y **solo es comp
 consigo misma** — no comparar filas de parejas distintas ni con la serie del 19-11 (cambia
 la base del motor). Los brazos de todo el tramo siguieron usando el pack de borrador
 antiguo (`dflash2.q4_0.pack`) y temperature 0, como en el 19-11: **la auditoría con la
-configuración de producción actual (pack `strata1.q4_0-selq4`, temperature 0,7) sigue
-pendiente**. Las cifras son las medianas o medias que publica el README de cada serie.
+configuración de producción actual quedó pendiente en aquel tramo** (llegó el 22-12 con la
+pasada de referencia `0.1.87.2`, más abajo: mismo motor y drafter actuales, sin visión ni vector
+de control). Nota de método añadida al hacer esa pasada: donde algunas notas decían «muestreo
+temperature 0,7» del banco, no era exacto — la herramienta `strata_bench.py` fija temperature 0
+en cada request (línea 146 de su fuente) y siempre lo ha fijado; el campo `temperature` de los
+configs de brazo antiguos es decorativo. Todas las tablas de este repo miden a temperature 0.
+Las cifras son las medianas o medias que publica el README de cada serie.
 
 ### `0.1.65` vs `0.1.62.90` (22-11) — base v0.2.19: ganancia pequeña, adoptado como mantenimiento
 
@@ -236,8 +241,9 @@ decodificación sin cambio (63–79 tok/s). [Serie](benches/0.1.81-0.1.83/2026-1
 ### Cierre de era: `0.1.84.1` vs `0.1.83.2` (18-12, base v0.2.34) — sin regresión
 
 Primera pareja de la caja ejecutada **con la configuración de producción**: ambos brazos con el
-mismo pack y el mismo drafter que los brazos vivos (`strata1.q4_0-selq4`) y muestreo
-temperature 0,7 en la suite (verificado en sus `strata-bench.json`); siguen sin visión ni
+mismo pack y el mismo drafter que los brazos vivos (`strata1.q4_0-selq4`); la nota «temperature 0,7»
+que entonces se escribió sobre el banco no era exacta — la herramienta de banco fija temperature 0 en
+todas sus muestras (lo verificamos el 22-12 en su fuente, línea 146); siguen sin visión ni
 vector de control, y la suite es corta. Brazos byte-idénticos salvo exe/log/port; ambos con
 journal+async ON y chunk forzado 16. Run2 válido; las medias por métrica están en los `audit-*.txt` publicados con la serie.
 
@@ -275,6 +281,47 @@ El journal KV se promovió a todos los brazos tras F6 (tercer addendum de
 - **Trampa del pase de era**: cambiar solo el serve también descarta la caché en disco (el
   serve nuevo inyecta env nuevas al engine y la clave de compatibilidad incluye argv+env) →
   un prefill en frío por brazo y por pase, ya pagado.
+
+## Referencia de la era con la configuración actual: IQ3_S sin visión ni vector de control (22-12, motor `0.1.87.2`)
+
+No es un A/B: es una **pasada de referencia** para responder a la pregunta que las tablas de esta
+era dejaban abierta («¿qué rinde hoy esta caja con su configuración actual?»). El brazo era el
+config de producción en uso con **dos exclusiones y solo dos**: fuera `--vision` y fuera todo el
+vector de control, para que la serie sea comparable con la serie histórica IQ3_S (todas sus
+ejecuciones fueron sin visión ni cvec). Lo demás, intacto: `--spec 5` con el cabezal borrador MTP
+vigente, `--max-context 262.144`, K/V int8 con 16.384 celdas residentes y ventana elástica, y el
+env completo de la era (tail-skip 7, journal KV, escritor asíncrono, ADAPT_MID, route-win). Chunk
+de prompt fijado a 16.384 por env, como en toda la serie. Muestra completa y auditoría en
+[`benches/0.1.87/2026-12-22-ref872-iq3-s/`](benches/0.1.87/2026-12-22-ref872-iq3-s/) (run1 =
+calentamiento, run2 = la válida; `dlopen=0`, `FATAL=0`, cero prompts ajenos).
+
+| Métrica (run2) | Valor | Comparado con la pareja del 14-12 (`0.1.80`, pack antiguo) — NO es un A/B |
+|---|---|---|
+| chat decode tok/s (media de n=9) | **88,56** (mediana 82,8; rango 78,6-110,1) | +11,8 % |
+| agente media tok/s (n=18 turnos) | **86,56** (mediana de turnos 86,1; hit caché 71,52 %) | +13,4 % |
+| relectura 4K prompt tok/s (mediana n=3) | 2.372 (primer token máx 1,75 s) | −7,0 % |
+| relectura 16K prompt tok/s | 3.322 (primer token máx 4,90 s) | −7,0 % |
+| relectura 32K prompt tok/s | 3.302 (primer token máx 9,75 s) | −7,4 % |
+| decodificación sobre 4K / 16K / 32K | 81,0 / 69,4 / 67,4 | +34 % / +4,3 % / +14,4 % |
+
+Lecturas honestas:
+
+- **No es una pareja**: entre el 14-12 y hoy cambian a la vez el motor (siete eras), el drafter
+  (dflash2 con pack antiguo → MTP con vocabulario vigente), los knobs adoptados (tail-skip,
+  ADAPT_MID) y el techo de contexto. El porcentaje de borradores aceptados no es comparable entre
+  drafteres distintos y por eso no se publica junto al del 14-12. Lo que esta tabla responde es:
+  «esto es lo que rinde hoy la máquina con su configuración, sin visión ni vector de control».
+- run1→run2 quedó dentro de ±4 % en chat y agente, con signo cambiante en las decodificaciones
+  (4K +12,7 % y 32K +8,9 % entre pasadas): consistente con la dispersión ya documentada para esos
+  índices (CV declarado del chat 8,9 %, del dec 4K 14,5 %). Las cifras se publican como referencia
+  puntual, no como medida de precisión.
+- El prefill —el índice estable— bajó ~7 % respecto al 14-12 en las tres longitudes, la misma
+  dirección en todas. [I] Coincide con el cambio de drafter/knobs; sin A/B no se atribuye. La
+  ganancia de chat/agente va en la dirección del tail-skip (su A/B del 21-12: +19,5 % / +14,8 %),
+  pero aquí también queda **sin atribuir**.
+- Con esto, la etiqueta «configuración de validación» queda solo para las series del tramo
+  22-11→14-12 y 15-18/12 (drafter antiguo). La auditoría con visión y lector de imágenes sigue
+  pendiente.
 
 ## Medida observacional de producción: una conversación viva de 227.000 tokens (20-12, IQ3_S con visión, motor `0.1.85.1`, base v0.2.35)
 

@@ -48,13 +48,32 @@ cerca de ella sigue siendo la **medida observacional del 20-12** —uso real a 2
 viva, no banco en frío—, publicada con su método y sus avisos en la entrada del 20-12 de
 [RESULTADOS.md](RESULTADOS.md).
 
-Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La pareja del
-14-12 (motor `0.1.80` vs `0.1.77`, IQ3_S, chunk 16.384) sigue marcada como **configuración
-de validación** porque el bench usaba el pack de borrador antiguo (`dflash2.q4_0.pack`) y
-temperature 0, mientras la producción usa `strata1.q4_0-selq4` y temperature 0,7, y los
-brazos del bench iban sin visión ni vector de control. Motor `0.1.80`, valores del run2
-válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
-reportadas por `audit-bench.py` —:
+Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). Desde el 22-12 hay una
+**pasada de referencia con la configuración actual** (motor `0.1.87.2`, los mismos argumentos y
+entorno del brazo de producción menos visión y vector de control, chunk 16.384; muestra en
+[benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/)):
+
+| Métrica | Valor (medida 22-12, `0.1.87.2`, configuración de producción sin visión ni vector de control) |
+|---|---|
+| Escritura tipo chat | **88,6 tokens/s** (media de los 9 requests; mediana 82,8; rango 78,6-110,1) |
+| Relectura de un texto de 4.000 tokens | **2.372 tokens/s** (primer token en ~1,75 s) |
+| Relectura de 16.000 tokens | **3.322 tokens/s** (primer token en ~4,9 s) |
+| Relectura de 32.000 tokens | **3.302 tokens/s** (primer token en ~9,7 s) |
+| Contexto máximo | 262.144 tokens en IQ3_S |
+| Tareas de agente | **86,6 tokens/s** de media (mediana de turnos 86,1; acierto de caché de expertos 71,5 %) |
+| Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (coste medido: ≈ tokens ÷ 3.300 — 169.414 tokens en 50,2 s tras un reinicio real del 20-12); con el espejo en disco activo el relevo es directo: **152.351 tokens restaurados en 929,5 ms** (reinicio real del 21-12) |
+
+Dos avisos de comparabilidad: la columna anterior del banco (la pareja del 14-12, motor `0.1.80`
+vs `0.1.77`) seguía marcada como **configuración de validación** porque usaba el pack de borrador
+antiguo (`dflash2.q4_0.pack`) y un drafter distinto; la pasada del 22-12 usa el motor y el drafter
+actuales (MTP) con los knobs adoptados. Y una corrección: donde esas notas decían que «la
+producción usa temperature 0,7» en el banco, no era exacto — **la herramienta de banco fija
+temperature 0 en todas sus muestras desde siempre**; el muestreo 0,7 es del uso con clientes, y
+todas las tablas de este repo miden a temperature 0. Sigue sin haber una ejecución auditada con
+visión y vector de control (lo más cerca sigue siendo la medida observacional del 20-12).
+
+Motor `0.1.80`, valores del run2 válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
+reportadas por `audit-bench.py` — (instantánea histórica, ya no es el estado del arte):
 
 | Métrica | Valor (medida 14-12, configuración de validación) |
 |---|---|
@@ -62,7 +81,7 @@ reportadas por `audit-bench.py` —:
 | Relectura de un texto de 4.000 tokens | **2.564 tokens/s** (primer token en ~1,6 s) |
 | Relectura de 16.000 tokens | **3.575 tokens/s** (primer token en ~4,5 s) |
 | Relectura de 32.000 tokens | **3.568 tokens/s** (primer token en ~9,1 s) |
-| Contexto máximo | 94.000 tokens en IQ3_S |
+| Contexto máximo | 94.000 tokens en IQ3_S (el techo actual es 262.144; esta fila describe la instantánea del 14-12) |
 | Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (71.577 tokens en 21,6 s, incidente real del 14-12); la caché en disco (`--conversation-cache-persist` + `STRATA_DISK_CACHE_ASYNC`) da el relevo desde el request siguiente |
 
 Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
