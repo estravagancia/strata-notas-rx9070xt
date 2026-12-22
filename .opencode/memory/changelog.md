@@ -307,7 +307,8 @@ Tenía razón: la receta estaba en la skill y la apliqué después del fallo, no
 
 - **Pendiente del usuario (nuevo, 22-12)**: restaurar o no la regla de no commitear la memoria —`CONTEXT.md`,
   `SESSION.md` y `changelog.md` están versionados en git desde hace pasadas (`git ls-files .opencode/`), en
-  contradicción con la regla declarada. Ver detalle en changelog.md (2026-12-22 II).
+  contradicción con la regla declarada. Ver detalle en changelog.md (2026-12-22 II). **Hecho en esta sesión**:
+  se registró la excepción y quedó commit `85d4bf3`.
 
 ## 2026-12-22 (II) — Sync de las tres entradas del 22-12 que habían quedado fuera + una sonda sobre el stamp de ref872
 
