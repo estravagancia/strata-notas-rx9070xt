@@ -98,7 +98,10 @@ la base del motor). Los brazos de todo el tramo siguieron usando el pack de borr
 antiguo (`dflash2.q4_0.pack`) y temperature 0, como en el 19-11: **la auditoría con la
 configuración de producción actual quedó pendiente en aquel tramo** (llegó el 22-12 con la
 pasada de referencia `0.1.87.2`, más abajo: mismo motor y drafter actuales, sin visión ni vector
-de control). Nota de método añadida al hacer esa pasada: donde algunas notas decían «muestreo
+de control; y esa exclusión se cerró el mismo 22-12 con la pareja de auditoría con la
+configuración completa — visión + lector + vector de control — en
+[`benches/0.1.87/2026-12-22-audvision-iq3-s/`](benches/0.1.87/2026-12-22-audvision-iq3-s/),
+más abajo). Nota de método añadida al hacer esa pasada: donde algunas notas decían «muestreo
 temperature 0,7» del banco, no era exacto — la herramienta `strata_bench.py` fija temperature 0
 en cada request (línea 146 de su fuente) y siempre lo ha fijado; el campo `temperature` de los
 configs de brazo antiguos es decorativo. Todas las tablas de este repo miden a temperature 0.
@@ -320,8 +323,33 @@ Lecturas honestas:
   ganancia de chat/agente va en la dirección del tail-skip (su A/B del 21-12: +19,5 % / +14,8 %),
   pero aquí también queda **sin atribuir**.
 - Con esto, la etiqueta «configuración de validación» queda solo para las series del tramo
-  22-11→14-12 y 15-18/12 (drafter antiguo). La auditoría con visión y lector de imágenes sigue
-  pendiente.
+  22-11→14-12 y 15-18/12 (drafter antiguo). La auditoría con visión y lector de imágenes se
+  cerró el mismo 22-12, más abajo.
+
+### Auditoría con la configuración completa de producción: visión + lector + vector de control (22-12, motor `0.1.87.2`)
+
+La pareja que faltaba: un A/B de una sola variable entre el config de producción tal cual
+(`--vision` + lector de imágenes en CPU + vector de control) y ese mismo config sin visión ni
+cvec, con el lector presente en ambos brazos. Protocolo `bench-limpio`, orden alternado,
+semilla de perfil idéntica antes de cada ejecución, flags verificados desde
+`/proc/<pid>/cmdline`. **n=2 por brazo (4 ejecuciones válidas y auditadas; slots de expertos
+idénticos 4072: el lector en CPU no resta VRAM).** Muestra completa y auditoría en
+[`benches/0.1.87/2026-12-22-audvision-iq3-s/`](benches/0.1.87/2026-12-22-audvision-iq3-s/).
+
+| índice | Δ pareja 1 | Δ pareja 2 | lectura |
+|---|---|---|---|
+| chat media (n=9) | **+2,6 %** | **+2,7 %** | **positivo 2/2**: la producción real rinde ~93 tok/s de chat, por encima de los 88,6 de la referencia sin visión ni cvec |
+| borradores aceptados | +3,6 pp | +3,2 pp | positivo 2/2 |
+| agente media (n=18) | **−4,6 %** | **−4,5 %** | **negativo 2/2**, causa no dirimida |
+| decodificación sobre 4K | **−6,9 %** | **−7,1 %** | **negativo 2/2**, causa no dirimida |
+| decodificación sobre 16K | +7,0 % | −6,6 % | signo cambiante: sin señal |
+| prefill y primer token | planos | planos | sin efecto |
+
+Lecturas: el coste de VRAM temido (la nota del lector en GPU) **no aplica a esta configuración**
+— el lector va en CPU y la caché de expertos no se reduce. La atribución entre cvec y vía de
+visión queda **no dirimida**: separarla requeriría un tercer brazo (`--vision` sin cvec), no
+corrido. No hay decisión de cambio: la producción sigue con su configuración, ahora con su
+rendimiento auditado.
 
 ### El vocabulario de borradores re-rankeado: A/B cerrado **sin cambio** (22-12, motor `0.1.87.2`)
 

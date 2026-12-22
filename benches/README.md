@@ -11,7 +11,7 @@ ejecución:
 | [`0.1.65-0.1.80/`](0.1.65-0.1.80/) | 10 ejecuciones de la era actual, tramo 22-11 → 14-12 (la cadena de rebases v0.2.19 → v0.2.31 y el A/B del escritor asíncrono) |
 | [`0.1.81-0.1.83/`](0.1.81-0.1.83/) | 9 ejecuciones de la era actual, tramo 15-12 → 18-12 (bases v0.2.32/v0.2.33: A/B largo del escritor asíncrono, perfil aprendido en Qwen4, drafter DFlash2 en Qwen4 y el A/B + evidencia en vivo del journal KV propio) |
 | [`0.1.84/`](0.1.84/) | 2 ejecuciones de la era actual, cierre de la era v0.2.34 (18-12: pareja `.841` vs `.832`, por primera vez con la configuración de producción) |
-| [`0.1.87/`](0.1.87/) | 2 ejecuciones (la pareja del A/B del knob externo `STRATA_ROUTE_TAIL_SKIP`, con su gate de calidad) y una serie de sondas de copia larga con payloads versionados, en la era actual v0.2.36 (21-12). En esta era **no se corrió A/B de cierre** — la regla del espacio de trabajo es hacerlo solo si el usuario lo pide |
+| [`0.1.87/`](0.1.87/) | 6 ejecuciones en la era actual v0.2.36 (21-12 y 22-12): la pareja del A/B del knob externo `STRATA_ROUTE_TAIL_SKIP` (con su gate de calidad), una serie de sondas de copia larga con payloads versionados, la pasada de referencia sin visión ni vector de control, y la **pareja de auditoría con la configuración completa de producción** (visión + lector + cvec). En esta era **no se corrió A/B de cierre** — la regla del espacio de trabajo es hacerlo solo si el usuario lo pide |
 
 **No comparar entre eras.** Son motores construidos sobre bases distintas, con otro servidor
 y controles propios. Dentro de cada carpeta vale la regla de siempre: solo son comparables

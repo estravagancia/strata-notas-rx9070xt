@@ -42,9 +42,11 @@ control, `--spec 5` con 16.384 celdas K/V residentes, mismo suelo de RAM libre�
 diferenciaban en el techo del banco (200.000 frente a 262.144), el fichero del perfil de expertos,
 el directorio del espejo y que el banco no usa el lector de visión del servidor; el muestreo es el
 de la herramienta de banco, no el de un cliente. En esa pareja **chat 90,08 tok/s y agente 83,33
-tok/s** con el knob puesto (run2 válido; medias de `audit-bench.py`). Sigue sin haber una
-ejecución auditada con la configuración de producción completa (con visión y cliente real); lo más
-cerca de ella sigue siendo la **medida observacional del 20-12** —uso real a 228k de conversación
+tok/s** con el knob puesto (run2 válido; medias de `audit-bench.py`). La ejecución auditada con la
+configuración de producción completa (con visión y vector de control; sigue sin haber una con
+cliente real) llegó el mismo 22-12: ver más abajo y en
+[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/). Lo más
+cerca de un cliente real sigue siendo la **medida observacional del 20-12** —uso real a 228k de conversación
 viva, no banco en frío—, publicada con su método y sus avisos en la entrada del 20-12 de
 [RESULTADOS.md](RESULTADOS.md).
 
@@ -69,8 +71,14 @@ antiguo (`dflash2.q4_0.pack`) y un drafter distinto; la pasada del 22-12 usa el 
 actuales (MTP) con los knobs adoptados. Y una corrección: donde esas notas decían que «la
 producción usa temperature 0,7» en el banco, no era exacto — **la herramienta de banco fija
 temperature 0 en todas sus muestras desde siempre**; el muestreo 0,7 es del uso con clientes, y
-todas las tablas de este repo miden a temperature 0. Sigue sin haber una ejecución auditada con
-visión y vector de control (lo más cerca sigue siendo la medida observacional del 20-12).
+todas las tablas de este repo miden a temperature 0. La ejecución auditada con visión y vector de
+control (la configuración completa tal cual la lleva la producción) llegó el mismo 22-12: es una
+pareja A/B con el lector de imágenes presente en ambos brazos, y deja el chat real en ~93 tok/s
+(+2,6/+2,7 % sobre la tabla de arriba, que sigue siendo la comparable con la serie histórica);
+agente y decodificación sobre 4K salen algunos puntos por debajo con señal consistente cuya
+atribución (vector de control vs vía de visión) **no está dirimida**. Muestras y detalle en
+[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/) y
+RESULTADOS.
 
 Motor `0.1.80`, valores del run2 válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
 reportadas por `audit-bench.py` — (instantánea histórica, ya no es el estado del arte):

@@ -11,6 +11,7 @@ además registrado en los artefactos (`production.argv`, `production.cwd`, `serv
 | [`2026-12-21-tailskip-iq3-s/`](2026-12-21-tailskip-iq3-s/) | A/B del knob `STRATA_ROUTE_TAIL_SKIP` (idea de un fork externo) sobre el motor `0.1.87.1`: **chat +19,5 %, agente +14,8 %** sin regresión en prefill ni TTFT. Incluye su gate de calidad (top-1, KL, PPL) en `calidad/` |
 | [`2026-12-21-longcopy-ab/`](2026-12-21-longcopy-ab/) | El mismo par de brazos usado como control negativo: **copias literales largas (13k y 20k tokens)** — 16/16 exactas con el knob y sin él. Exonera al tail-skip del fenómeno que se le atribuía |
 | [`2026-12-22-ref872-iq3-s/`](2026-12-22-ref872-iq3-s/) | **Pasada de referencia** (no A/B): motor `0.1.87.2` con la configuración del brazo de producción menos visión y vector de control, chunk 16.384 — chat 88,6 tok/s, agente 86,6, relecturas 2.372/3.322/3.302. Es la muestra que quita a la tabla del README la etiqueta «configuración de validación» |
+| [`2026-12-22-audvision-iq3-s/`](2026-12-22-audvision-iq3-s/) | **A/B de auditoría con la configuración COMPLETA de producción** (el config real tal cual: visión + lector de imágenes en CPU + vector de control) frente al mismo config sin visión ni cvec y con el lector presente: 4 ejecuciones válidas, orden alternado, semilla de perfil idéntica. Chat **+2,6/+2,7 % consistente** con la configuración completa (≈93 tok/s reales), agente −4,5/−4,6 % y dec 4K −6,9/−7,1 % también consistentes; atribución cvec-vs-visión **no dirimida**. Cierra la laguna declarada de «ejecución auditada con la configuración completa» |
 
 Reglas de siempre: dentro de cada pareja solo son comparables las ejecuciones de la **misma
 suite y el mismo chunk**; `run1` es warm-up y `run2` la válida. Los `audit-*.txt` son la salida
@@ -33,4 +34,5 @@ fichero de 55.789 ids y su corpus) viven fuera de este repo, en `~/Strata-data/m
 y `~/Strata-data/es-corpus/agent-202611-12/`. Las ocho carpetas están en
 `~/Strata-upstream/bench/runs/` con el prefijo `2026-12-22-` y sufijo `-dvocab-cur` o
 `-dvocab-new`; sus rutas exactas, en [../../RESULTADOS.md](../../RESULTADOS.md). El contador
-publicado de la era sigue siendo **28 brazos-run**.
+publicado de la era es **32 brazos-run** (28 hasta la referencia del 22-12 + 4 de la pareja de
+auditoría con la configuración completa, publicada el 22-12).

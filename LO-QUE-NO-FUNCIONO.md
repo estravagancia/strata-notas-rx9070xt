@@ -333,6 +333,15 @@ El lector de imágenes en GPU (`strata-vision-hip`) es rápido (1,06 s por image
 16 GiB justos, mejor lector en CPU (el valor por defecto de Strata para tarjetas de
 menos de ~23 GB). Coincide con lo que recomienda upstream.
 
+**Confirmado en la configuración real (22-12)**: la auditoría con la configuración completa de
+producción (visión + lector en CPU + vector de control) dejó **los mismos 4072 slots de
+expertos en ambos brazos** — el lector en CPU no resta VRAM, así que el descarte de arriba
+aplica solo al lector en GPU. Lo que sí apareció en esa pareja fue una señal negativa
+consistente en agente (−4,5 %) y decodificación sobre 4K (−7 %) cuya atribución entre el vector
+de control y la vía de visión queda **no dirimida** (haría falta un brazo `--vision` sin cvec);
+y una señal positiva consistente en chat (+2,6/+2,7 %). Muestras y detalle en
+[`benches/0.1.87/2026-12-22-audvision-iq3-s/`](benches/0.1.87/2026-12-22-audvision-iq3-s/).
+
 ## Borradores "dflash2" → descartado de oídas, adoptado al medirlo
 
 Esta es la historia de un negativo que resultó falso, y por eso va aquí y no en

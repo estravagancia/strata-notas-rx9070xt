@@ -472,9 +472,11 @@ medida observacional del 20-12 (motor `0.1.85.1`). Cada fila dice qué ejecució
 el número, porque las cifras solo son comparables dentro de su era y su configuración: leer
 la tabla de izquierda a derecha tiene trampa (entre columnas cambiaron modelo, configuración
 y protocolo — ver el asterisco), y la última columna lo es aún más: es uso real con métricas
-distintas a propósito. Sigue sin haber una ejecución auditada con la configuración completa de
-producción actual (al banco del 21-12, que es el más parecido a la producción, le faltan la
-visión y el lector de imágenes del servidor, y su muestreo es el de la herramienta de banco). Para quien
+distintas a propósito. La ejecución auditada con la configuración completa de producción actual
+(visión + lector de imágenes + vector de control) llegó el mismo 22-12, después de escribirse
+esta tabla: está en `benches/0.1.87/2026-12-22-audvision-iq3-s/` y su resumen en RESULTADOS;
+sus cifras de chat (~93 tok/s) quedan por encima de las de la columna del banco, que seguía sin
+visión ni cvec. Para quien
 no conozca la unidad: un token es aproximadamente
 media palabra en español; 78–90 tokens por segundo vienen a ser unas 40-45 palabras por segundo,
 más rápido que la mayoría de nosotros tecleamos.

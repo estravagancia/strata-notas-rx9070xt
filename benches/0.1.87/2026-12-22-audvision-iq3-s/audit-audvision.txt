@@ -1,0 +1,36 @@
+== bench/runs/2026-12-22-1400-audvision-with
+  engine=0.1.87.2-linux-x86_64-hip-local cfg=f6dc9761e22f base=bench/bench-iq3_s-audvision-with.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4072 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=0
+  run1: chat media-9 91.81 drafts 59.0% | 4K dec 64.9 TTFTmax 2.373 prompt 2088 | 16K dec 72.8 TTFTmax 5.194 prompt 3330
+       agent n=18 media 85.12 mediana-turnos 85.80 turnmed 87.2 hit 71.50
+  run2: chat media-9 93.03 drafts 59.9% | 4K dec 67.6 TTFTmax 1.809 prompt 2369 | 16K dec 71.4 TTFTmax 5.152 prompt 3313
+       agent n=18 media 83.81 mediana-turnos 86.50 turnmed 87.4 hit 71.47
+
+== bench/runs/2026-12-22-1404-audvision-no
+  engine=0.1.87.2-linux-x86_64-hip-local cfg=5d2aec0f9fae base=bench/bench-iq3_s-audvision-no.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4072 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=20
+  run1: chat media-9 88.38 drafts 56.4% | 4K dec 73.3 TTFTmax 2.442 prompt 2117 | 16K dec 67.7 TTFTmax 4.762 prompt 3414
+       agent n=18 media 85.99 mediana-turnos 84.55 turnmed 87.0 hit 71.48
+  run2: chat media-9 90.69 drafts 56.3% | 4K dec 72.6 TTFTmax 1.776 prompt 2392 | 16K dec 66.7 TTFTmax 4.741 prompt 3421
+       agent n=18 media 87.86 mediana-turnos 87.30 turnmed 88.5 hit 71.49
+
+== bench/runs/2026-12-22-1408-audvision-no
+  engine=0.1.87.2-linux-x86_64-hip-local cfg=5cedee8528c6 base=bench/bench-iq3_s-audvision-no.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4072 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=0
+  run1: chat media-9 88.20 drafts 55.4% | 4K dec 71.8 TTFTmax 2.434 prompt 2089 | 16K dec 70.8 TTFTmax 4.769 prompt 3408
+       agent n=18 media 87.43 mediana-turnos 87.70 turnmed 89.3 hit 71.53
+  run2: chat media-9 90.41 drafts 56.5% | 4K dec 69.4 TTFTmax 1.819 prompt 2368 | 16K dec 77.6 TTFTmax 4.829 prompt 3393
+       agent n=18 media 89.01 mediana-turnos 89.20 turnmed 90.4 hit 71.51
+
+== bench/runs/2026-12-22-1411-audvision-with
+  engine=0.1.87.2-linux-x86_64-hip-local cfg=3158112d57af base=bench/bench-iq3_s-audvision-with.json suite=corta forced_chunk=16
+  chunk=16384 ring=96 tabla=100500 slots=4072 dlopen=0 FATAL=0 +kv-disk park_ram=19
+  disco: 12288 MiB umbral=60001 park_disk=0 discards_init=30
+  run1: chat media-9 91.11 drafts 57.3% | 4K dec 67.1 TTFTmax 1.812 prompt 2320 | 16K dec 71.0 TTFTmax 4.761 prompt 3417
+       agent n=18 media 85.29 mediana-turnos 87.05 turnmed 91.4 hit 71.46
+  run2: chat media-9 92.89 drafts 59.7% | 4K dec 64.5 TTFTmax 1.837 prompt 2347 | 16K dec 72.5 TTFTmax 4.732 prompt 3422
+       agent n=18 media 85.02 mediana-turnos 86.45 turnmed 90.6 hit 71.49
+
