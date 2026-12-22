@@ -1,22 +1,27 @@
-# 200k+ tokens restaurados en 0,73 s: Strata en una RX 9070 XT (Linux) - Contexto: 256k - Historia de una caja
+# Strata en una RX 9070 XT (Linux): la historia de una caja
 
-El brazo en producción trabaja con `--max-context 262.144` y el motor `0.1.87.2`, y con esa ventana
-recupera conversaciones enteras desde el disco en lugar de volver a procesarlas: la restauración más
-grande leída del registro es **209.242 tokens en 727,8 ms** (22-12). Para comparar: procesar un prefijo de ese
-tamaño desde cero cuesta **66,9 s** (221.955 tokens, medidos el 20-12 con el motor `0.1.85.1`). Los
-mandos para leer cada una están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 y §6, y el mecanismo que
-lo hace posible, en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11.
+Esta caja sirve un modelo de 83,6 GB (Qwen3.8-Flash-Next en IQ3_S) con 16 GB de VRAM y una ventana
+de 262.144 tokens, y en lugar de volver a procesar las conversaciones las recupera del disco: la
+restauración más grande leída del registro son **209.242 tokens en 727,8 ms** (22-12, motor
+`0.1.87.2`). Hay dos condiciones que van delante del número, no detrás: el journal KV propio
+encendido y RAM de sobra en la máquina. Sin ellas el número no ocurre, y lo que ocurre en su lugar
+es procesar un prefijo de ese tamaño desde cero, que cuesta **66,9 s** (221.955 tokens, medidos el
+20-12 con el motor `0.1.85.1`). Los mandos para leer cada cifra están en
+[MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 y §6, y el mecanismo que la hace posible, en
+[LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11.
 
 Esto **no es un fork ni un parche oficial**: son las notas de lo que hicimos funcionar (y
 lo que no) para montar [Strata](https://github.com/Niko1221/Strata) en un PC de casa con
-gráfica AMD **Radeon RX 9070 XT** y Linux. Si tienes una tarjeta RDNA 4 o una RDNA 3.5,
-seguramente te sirva tal cual: el caso raro de esta caja (la tarjeta se reporta con el
-nombre de arquitectura "hermana") es más común de lo que parece.
+gráfica AMD **Radeon RX 9070 XT** y Linux. Todos los números son **medidos en esta caja**, con
+la fecha y la versión del motor que los produjo. Donde no hay medida, lo decimos.
 
-Todos los números son **medidos en esta caja**, con la fecha y la versión del motor que
-los produjo. Donde no hay medida, lo decimos.
+Es una sola máquina, y lo dice ella misma. A quien tenga una RDNA 4 o una RDNA 3.5 con Linux
+probablemente le ahorre semanas: el caso raro de esta caja (la tarjeta se reporta con el nombre de
+arquitectura "hermana") es más común de lo que parece. Para cualquiera fuera de ese nicho, lo
+transportable son las decisiones y el método, no los valores. La tabla de abajo dice cuál es cuál,
+y esta portada no necesita que leas ningún otro documento para saber qué estás mirando.
 
-### Si llegas nuevo
+## Si llegas nuevo
 
 Empieza por [COMO-EMPEZO-ESTO.md](COMO-EMPEZO-ESTO.md): el relato de esta caja en lenguaje llano, con sus cuentas
 y sus fracasos. Si vienes a por números, lee antes [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md)
@@ -26,25 +31,53 @@ que ninguna tabla. Las palabras que aquí significan algo concreto están en
 [GUIA-RAPIDA.md](GUIA-RAPIDA.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
-## Los tres anuncios de esta caja, y dónde están
+## Lo que está medido y lo que no
 
-Cada uno vive junto al texto del que sale, no agrupados en la portada:
+| afirmación | estado | dónde está la cuenta |
+|---|---|---|
+| Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco**: pasada de referencia con el run1 de calentamiento descartado y el run2 válido, con su vara declarada | [RESULTADOS.md](RESULTADOS.md), pasada de referencia del 22-12 |
+| Coste por turno y restauraciones del journal KV | **medido en el registro, no en banco**: es una cifra observacional y se lee con otras varas | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 |
+| `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS.md](RESULTADOS.md), pareja del 21-12 |
+| De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidimos no correr | [RESULTADOS.md](RESULTADOS.md), auditoría con visión del 22-12 |
+| Uso con un cliente real | **no medido**. Lo más cerca es la medida observacional del 20-12, publicada con su método y sus avisos | [RESULTADOS.md](RESULTADOS.md), entrada del 20-12 |
+| Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.38` y ninguno enviado todavía**: viven en la rama `local/up14-rebase-0236` | [patches/README.md](patches/README.md) y el sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
+| Que esto valga para tu máquina | **n=1**. Lo que sí podemos decir es qué parte es transportable: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 
-- **262.144 tokens admitidos, y lo que de verdad acota** → [HARDWARE.md](HARDWARE.md)
-  («el límite de esta caja es la RAM, no la VRAM»): 222.943 tokens vivos, 294 rechazos de la
-  guarda y ~15.279 bytes por token.
-- **10–35 ms por turno, antes 1,9 GB** → [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11, la entrada
-  del journal KV: 167 escrituras en una jornada, y la restauración más grande medida en la caja, **209.242
-  tokens en 727,8 ms** (22-12, motor `0.1.87.2`).
-- **+19,45 % en chat con una línea de entorno** → [RESULTADOS.md](RESULTADOS.md), la pareja del
-  `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
-
-### Lo que no sacamos como anuncio
-
+Lo que no está en esa tabla no se afirma. Y una cifra sí medida puede aun así no salir como titular:
 **93,0 tokens/s** con la configuración completa de producción es una medida real del 22-12, pero es
 n=2 con suite corta y su ganancia no está atribuida entre el vector de control y la vía de visión.
 Como titular se leería como una promesa; como fila de tabla, con sus Δ pareados, sirve
 ([RESULTADOS.md](RESULTADOS.md) 22-12).
+
+## Si tienes otra caja: qué se copia y qué no
+
+| qué | se copia | por qué |
+|---|---|---|
+| El método de medir: las dos varas, dos ejecuciones, el control negativo y la frase de «qué era lo único que difería» | **sí**, en cualquier caja | no depende de este hardware; es lo que hace refutables las cifras de abajo |
+| Las decisiones: no aceptar nada porque prometa, no actualizar sin disparador, publicar lo que falló | **sí**, están contadas con su motivo | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
+| Los configs y lanzadores de la era actual | **a medias**: como plantilla, no como receta | llevan rutas y tamaños de esta caja; hay que adaptarlos ([configs/0.1.87.2/](configs/0.1.87.2/)) |
+| La receta de compilación con ROCm `10.3.0a20261030` | **no** | ese paquete no está en ningún índice público ni en el guion de respaldo ([HARDWARE.md](HARDWARE.md)) |
+| Las cifras | **no** | son de esta tarjeta, su RAM y su cuantización; en otra caja son tu primera hipótesis, no tu resultado |
+
+> [!IMPORTANT]
+> El techo de esta caja lo pone la RAM, no la VRAM: unos 15.300 bytes de espejo por token de
+> conversación. Con 64 GB, las conversaciones de 150.000 tokens ya se quedan sin margen. Antes de
+> copiar ningún config, mira tu RAM: la cuenta y sus sondas, en [HARDWARE.md](HARDWARE.md).
+
+## Los tres anuncios de esta caja, y dónde están
+
+Cada uno vive junto al texto del que sale, no agrupados en la portada: aquí solo van los enlaces,
+porque la portada enlaza y no repite cifras.
+
+- **262.144 tokens admitidos, y lo que de verdad acota** → [HARDWARE.md](HARDWARE.md),
+  «el límite de esta caja es la RAM, no la VRAM», con los rechazos de la guarda y la cuenta por token.
+- **El journal KV: escribir cada turno y releer la conversación desde el disco** →
+  [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11, la entrada del mecanismo con las escrituras de una
+  jornada y la restauración más grande medida.
+- **Una línea de entorno que cambia el ruteo de expertos** → [RESULTADOS.md](RESULTADOS.md), la
+  pareja del `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
+
+## Dos eras en un mismo fichero
 
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
@@ -55,6 +88,11 @@ Este README abre con la
 era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
 de [HISTORIA.md](HISTORIA.md).
+
+La regla que hay que respetar con cualquier cifra de este fichero: **no comparar cifras entre eras**.
+Un cambio de base cambia el motor, los flags y a veces el modelo, así que una cifra de la era
+anterior no es un punto de la serie de esta. Los cinco modos de leer mal una fila, con ejemplos de
+esta caja, en [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 
 ## Qué produce hoy esta caja (era actual)
 
@@ -72,85 +110,53 @@ el knob `STRATA_ROUTE_TAIL_SKIP=7`, que dio **+19,45 % en chat** (A/B con su gat
 familia alternativa sirve también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor principal,
 geometría q4_lite, drafter DFlash2 w4); el usuario elige el brazo en cada arranque.
 
-La ejecución auditada **más cercana a la configuración actual** es la pareja del 21-12 del knob
-externo (motor `0.1.87.1`, ver [benches/0.1.87/](benches/0.1.87/)): los dos brazos llevaban los
-mismos argumentos y entorno del engine que el brazo de producción —mismo pack, mismo vector de
-control, `--spec 5` con 16.384 celdas K/V residentes, mismo suelo de RAM libre— y solo se
-diferenciaban en el techo del banco (200.000 frente a 262.144), el fichero del perfil de expertos,
-el directorio del espejo y que el banco no usa el lector de visión del servidor; el muestreo es el
-de la herramienta de banco, no el de un cliente. En esa pareja **chat 90,08 tok/s y agente 83,33
-tok/s** con el knob puesto (run2 válido; medias de `audit-bench.py`). La ejecución auditada con la
-configuración de producción completa (con visión y vector de control; sigue sin haber una con
-cliente real) llegó el mismo 22-12: ver más abajo y en
-[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/). Lo más
-cerca de un cliente real sigue siendo la **medida observacional del 20-12** —uso real a 228k de conversación
-viva, no banco en frío—, publicada con su método y sus avisos en la entrada del 20-12 de
+De las tres pasadas, la que mejor se parece a lo que esta caja está haciendo ahora mismo es la
+pareja del knob del 21-12: los dos brazos llevaban los mismos argumentos y entorno del engine que el
+brazo de producción —mismo pack, mismo vector de control, `--spec 5` con 16.384 celdas K/V
+residentes, mismo suelo de RAM libre—. Lo que hay que leer antes de usar esa pareja es la lista de lo
+único que difería: el techo del banco (200.000 frente a 262.144), el fichero del perfil de expertos,
+el directorio del espejo y que el banco no usa el lector de visión del servidor. Y una cosa que no
+difería pero tampoco es igual: el muestreo es el de la herramienta de banco, no el de un cliente. **No
+existe ninguna ejecución auditada con un cliente real**, ni con la configuración de producción
+completa; lo más cerca sigue siendo la **medida observacional del 20-12** —uso real a 228k de
+conversación viva, no banco en frío—, publicada con su método y sus avisos en la entrada del 20-12 de
 [RESULTADOS.md](RESULTADOS.md).
 
-Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). Desde el 22-12 hay una
-**pasada de referencia con la configuración actual** (motor `0.1.87.2`, los mismos argumentos y
-entorno del brazo de producción menos visión y vector de control, chunk 16.384; muestra en
-[benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/)):
+Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La portada no las copia:
+dos tablas con los mismos números en dos ficheros son dos sitios donde equivocarse, y ya pasó. Lo
+que hace falta saber aquí es qué pasadas existen y hasta dónde llegan:
 
-| Métrica | Valor (medida 22-12, `0.1.87.2`, configuración de producción sin visión ni vector de control) |
-|---|---|
-| Escritura tipo chat | **88,6 tokens/s** (media de los 9 requests; mediana 82,8; rango 78,6-110,1) |
-| Relectura de un texto de 4.000 tokens | **2.372 tokens/s** (primer token en ~1,75 s) |
-| Relectura de 16.000 tokens | **3.322 tokens/s** (primer token en ~4,9 s) |
-| Relectura de 32.000 tokens | **3.302 tokens/s** (primer token en ~9,7 s) |
-| Contexto máximo | 262.144 tokens en IQ3_S |
-| Tareas de agente | **86,6 tokens/s** de media (mediana de turnos 86,1; acierto de caché de expertos 71,5 %) |
-| Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (coste medido: ≈ tokens ÷ 3.300 — 169.414 tokens en 50,2 s tras un reinicio real del 20-12); con el espejo en disco activo el relevo es directo: **152.351 tokens restaurados en 929,5 ms** (reinicio real del 21-12) |
+| pasada | qué era exactamente | qué responde | ficha |
+|---|---|---|---|
+| referencia del 22-12, motor `0.1.87.2` | el config de producción **menos visión y menos vector de control**, y solo esas dos exclusiones; chunk 16.384 | qué rinde hoy la caja con su configuración. Es la comparable con la serie histórica del repo (todas sus ejecuciones fueron sin visión ni cvec) | [benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/) |
+| auditoría con visión del 22-12, mismo motor | A/B de una sola variable: el config real completo frente a ese mismo config sin visión ni cvec, lector presente en ambos brazos, n=2 por brazo, orden alternado | lo que rinde por encima la configuración real de producción, y qué le cuesta. El coste de VRAM temido **no aplica**: el lector corre en CPU y la caché de expertos queda idéntica en los cuatro brazos | [benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/) |
+| pareja del knob del 21-12, motor `0.1.87.1` | los dos brazos con los argumentos y entorno del brazo de producción, y solo se diferenciaban en el techo del banco, el perfil de expertos, el directorio del espejo y el lector de visión del banco | el `+19,45 %` del `STRATA_ROUTE_TAIL_SKIP` con su gate de calidad delante | [benches/0.1.87/](benches/0.1.87/) |
 
-Y la misma medición **con la configuración completa tal cual la lleva la producción** — el config
-real con `--vision`, el lector de imágenes en CPU y el vector de control —: es una pareja A/B de
-una sola variable (el mismo config sin visión ni cvec, lector presente en ambos brazos), n=2 por
-brazo, orden alternado; muestra en
-[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/)):
+Y lo que no está en ninguna de las tres porque no es de banco: **si el motor cae, el cliente reenvía
+la conversación y el motor la relee en frío en segundos**, con un coste medido y predecible de
+≈ tokens ÷ 3.300 (169.414 tokens en 50,2 s tras un reinicio real del 20-12); con el espejo en disco
+activo el relevo es directo: **152.351 tokens restaurados en 929,5 ms** (reinicio real del 21-12).
+Es una cifra observacional del registro, no una pasada del banco; sus varas están en
+[MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md).
 
-| Métrica | Valor (medida 22-12, `0.1.87.2`, configuración completa: visión + lector CPU + vector de control) | Δ sobre la tabla de arriba (suite corta vs larga: no directamente comparable) |
-|---|---|---|
-| Escritura tipo chat | **93,0 tokens/s** (media de los 9 requests; dos ejecuciones válidas 93,03 / 92,89) | **+2,6 % / +2,7 % en el A/B pareado** (señal consistente 2/2; borradores aceptados +3,2/+3,6 puntos) |
-| Tareas de agente | **83,8–85,0 tokens/s** de media (n=18; mediana de turnos 86,5 / 86,5) | **−4,6 % / −4,5 % en el A/B pareado** (consistente 2/2, causa no dirimida) |
-| Relectura de un texto de 4.000 tokens | 2.347–2.369 tokens/s (primer token en ~1,8 s) | plano (−1,9 % / −1,1 %) |
-| Relectura de 16.000 tokens | 3.313–3.422 tokens/s (primer token en ~5,2 s) | plano (−3,1 % / +0,9 %) |
-| Decodificación sobre contexto de 4.000 tokens | 64,5–67,6 tokens/s | **−6,9 % / −7,1 %** (consistente 2/2, causa no dirimida) |
-| Decodificación sobre contexto de 16.000 tokens | 71,4–72,5 tokens/s | signo cambiante (+7,0 % / −6,6 %): sin señal |
-| Coste de VRAM de la visión | **cero en esta configuración**: caché de expertos idéntica (4.072 slots en los cuatro brazos) porque el lector corre en CPU | — |
+Tres avisos de comparabilidad que van pegados a esas tablas, no aparte:
 
-Los valores son las cifras del `run2` válido que publica `audit-bench.py` sobre las cuatro
-ejecuciones (`audit-audvision.txt`); donde hay dos números es porque las dos ejecuciones del brazo
-difieren, y cada Δ es el de una pareja (orden alternado with→no / no→with). La suite de esta
-pareja es la corta, por eso sus relecturas no son directamente comparables con las de la tabla de
-arriba (suite larga): lo comparable es el Δ del A/B. Dos lecturas: la atribución entre el vector de
-control y la vía de visión **no está dirimida** (haría falta un tercer brazo `--vision` sin cvec,
-no corrido), y no hay decisión de cambio: la producción sigue con su configuración, ahora con su
-rendimiento auditado. La tabla anterior sigue siendo la comparable con la serie histórica del repo;
-esta dice lo que rinde por encima la configuración real (~93 de chat).
+- La atribución entre el vector de control y la vía de visión **no está dirimida**: separarla pide un
+  tercer brazo (`--vision` sin cvec) que decidimos no correr el 22-12. No hay decisión de cambio: la
+  producción sigue con su configuración, ahora con su rendimiento auditado.
+- La columna anterior del banco (la pareja del 14-12, motor `0.1.80` frente a `0.1.77`) queda
+  etiquetada como **configuración de validación**: usaba el pack de borrador antiguo
+  (`dflash2.q4_0.pack`) y un drafter distinto. La pasada del 22-12 usa el motor y el drafter
+  actuales (MTP) con los knobs adoptados.
+- Corrección pública: donde esas notas decían que «la producción usa temperature 0,7» en el banco, no
+  era exacto — **la herramienta de banco fija temperature 0 en todas sus muestras desde siempre**; el
+  muestreo 0,7 es del uso con clientes, y todas las tablas de este repo miden a temperature 0.
 
-Dos avisos de comparabilidad: la columna anterior del banco (la pareja del 14-12, motor `0.1.80`
-vs `0.1.77`) seguía marcada como **configuración de validación** porque usaba el pack de borrador
-antiguo (`dflash2.q4_0.pack`) y un drafter distinto; la pasada del 22-12 usa el motor y el drafter
-actuales (MTP) con los knobs adoptados. Y una corrección: donde esas notas decían que «la
-producción usa temperature 0,7» en el banco, no era exacto — **la herramienta de banco fija
-temperature 0 en todas sus muestras desde siempre**; el muestreo 0,7 es del uso con clientes, y
-todas las tablas de este repo miden a temperature 0. La fila y la tabla anteriores son esa
-ejecución auditada con visión y vector de control (la configuración completa tal cual la lleva la
-producción): pareja A/B con el lector de imágenes presente en ambos brazos, muestras y detalle en
-[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/) y en
-RESULTADOS.
-
-Motor `0.1.80`, valores del run2 válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
-reportadas por `audit-bench.py` — (instantánea histórica, ya no es el estado del arte):
-
-| Métrica | Valor (medida 14-12, configuración de validación) |
-|---|---|
-| Escritura tipo chat | **79,2 tokens/s** (media de los 9 requests; borradores aceptados 73,6 %) |
-| Relectura de un texto de 4.000 tokens | **2.564 tokens/s** (primer token en ~1,6 s) |
-| Relectura de 16.000 tokens | **3.575 tokens/s** (primer token en ~4,5 s) |
-| Relectura de 32.000 tokens | **3.568 tokens/s** (primer token en ~9,1 s) |
-| Contexto máximo | 94.000 tokens en IQ3_S (el techo actual es 262.144; esta fila describe la instantánea del 14-12) |
-| Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (71.577 tokens en 21,6 s, incidente real del 14-12); la caché en disco (`--conversation-cache-persist` + `STRATA_DISK_CACHE_ASYNC`) da el relevo desde el request siguiente |
+La instantánea del 14-12 (motor `0.1.80` con la **configuración de validación**: 79,2 de chat, 2.564
+y 3.575 en relectura, techo de 94.000 y un incidente real de 71.577 tokens releídos en 21,6 s tras un
+corte) ya no va en la portada. Está con su run2 válido y sus medias de `audit-bench.py` en la tabla
+comparativa de [RESULTADOS.md](RESULTADOS.md) y en la serie
+[benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/). No es el estado del arte y no debe leerse como tal.
 
 Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
 versión midieron **plano**: esta caja no ha vuelto a ganar velocidad, y las últimas

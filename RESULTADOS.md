@@ -173,6 +173,12 @@ verificación en runtime con visión. [Serie](benches/0.1.65-0.1.80/2026-12-08-e
 | 16K prompt tok/s | 3.571 | 3.575 (±0,1 %) |
 | 32K prompt tok/s | 3.571 | 3.568 (±0,1 %) |
 | chat tok/s | 80,2 | 79,2 (ruido) |
+| borradores aceptados | 72,9 % | 73,6 % |
+
+La fila de borradores aceptados estaba hasta el 22-12 en la portada y no en esta tabla; son los
+valores del `run2` de cada brazo en `audit-ech77c.txt` y `audit-ech80.txt` (el `run1` marcó 72,7 y
+72,3). Con un Δ de 0,7 puntos sobre una diferencia de chat que la propia tabla declara ruido, no
+constituye señal: va como dato de la serie, no como resultado.
 
 Con el contexto de ruido medido ese mismo día (CV prefill 0,56 %): el prefill estable
 (16K/32K) es idéntico; v0.2.31 no trae código de motor sobre v0.2.29, así que el empate es
@@ -347,6 +353,23 @@ idénticos 4072: el lector en CPU no resta VRAM).** Muestra completa y auditorí
 | decodificación sobre 4K | **−6,9 %** | **−7,1 %** | **negativo 2/2**, causa no dirimida |
 | decodificación sobre 16K | +7,0 % | −6,6 % | signo cambiante: sin señal |
 | prefill y primer token | planos | planos | sin efecto |
+
+Los valores absolutos del brazo con la configuración completa, que hasta el 22-12 solo estaban en la
+portada y que la tabla de arriba no publica (allí van las Δ, que es lo que la pareja sostiene):
+
+| índice | las dos ejecuciones válidas del brazo `with` |
+|---|---|
+| chat media (n=9) | 93,03 y 92,89 (la media publicada es **93,0**) |
+| agente media (n=18 turnos) | 83,8 y 85,0 (mediana de turnos 86,5 en las dos) |
+| relectura 4K prompt | 2.347 y 2.369 (primer token en ~1,8 s) |
+| relectura 16K prompt | 3.313 y 3.422 (primer token en ~5,2 s) |
+| decodificación sobre 4K | 64,5 y 67,6 |
+| decodificación sobre 16K | 71,4 y 72,5 |
+| caché de expertos | **4.072 slots en los cuatro brazos**: el lector en CPU no resta VRAM |
+
+Son las dos ejecuciones del mismo brazo, no una pareja: la comparación pareada es la tabla de Δ de
+arriba. La suite de esta pareja es la corta, así que sus relecturas no son comparables con las de la
+pasada de referencia (suite larga); lo comparable de esta ejecución son las Δ.
 
 Lecturas: el coste de VRAM temido (la nota del lector en GPU) **no aplica a esta configuración**
 — el lector va en CPU y la caché de expertos no se reduce. La atribución entre cvec y vía de

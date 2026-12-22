@@ -12,6 +12,8 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 | contenido | recurso | límite que lo sostiene |
 |---|---|---|
 | Un dato que importa | **tarjeta de datos**: un bloque citado con el gancho (el número, en grande) y debajo una tabla corta con `valor · fecha · motor · enlace a la ficha` | la procedencia del dato va **dentro de la tabla**; los pies se reservan para avisos de método |
+| La cifra de un titular | el número, **con sus condiciones delante en la misma frase** (qué hay que tener encendido y qué hace falta en la máquina para que ese número ocurra) | un número sin sus condiciones se lee como una promesa; la condición va antes, no en un párrafo de disculpa después |
+| Cifra que ya tiene su tarjeta en otro documento | **la portada enlaza, no copia**. Como mucho una fila de índice: qué pasada fue, qué era exactamente, qué responde y su ficha | una medida, una tabla. Dos ficheros con los mismos números son dos sitios donde equivocarse: pasó con la instantánea del 14-12 y con la pareja del 22-12, y en los dos hubo que corregir uno |
 | Un elemento destacado | **héroe**: la cifra en una cabecera dentro de un bloque citado, una tabla con tres cifras de apoyo y la letra pequeña al cierre del bloque | **vive junto al texto del que sale**, no agrupado en la portada (la portada enlaza); un héroe por documento. Un `n=2` no sube a héroe sin decirlo; sin letra pequeña es publicidad |
 | Una cifra de paso (no es el titular del párrafo) | prosa, con su fecha en la misma frase | si una cifra necesita un pie entero para explicarse, merece su propia tarjeta |
 | Comparación A/B | **tabla** con columnas OFF · ON · Δ, y debajo *qué es lo único que differed* | sin gráficos de barras: la tabla se puede re-auditar, la imagen no |
@@ -36,6 +38,7 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 | Antes/después de un subsistema | mermaid de flujo **con la rama de rechazo dibujada** | si el camino de fallo no está en el gráfico, el gráfico miente |
 | Qué omite un knob y qué cambia | diagrama + una línea con la advertencia del fuente | la advertencia del fuente va siempre |
 | Decisiones en el tiempo | grafo de decisiones enlazado a su entrada de decisión | fechas absolutas, nunca «hace dos semanas» |
+| Qué es transportable a otra máquina | tabla de tres estados — **sí / a medias / no** — con el porqué en la misma fila, y al lado un aviso con lo que acota la caja (la RAM, no la VRAM) | los estados van en palabras, no en colores ni emoticonos: la tabla se cita y se copia, y un color no se cita. El estado «no» es el que más valor tiene: es lo que evita que alguien copie una receta que no le va a funcionar |
 | Definición de término | entrada de [GLOSARIO.md](GLOSARIO.md): una línea + enlace al uso real | sin cifras en el glosario |
 
 ## D. Voz (quien aprende, pregunta)
@@ -59,6 +62,7 @@ se lee.
 | `COMO-EMPEZO-ESTO.md` | primera persona del usuario; la pluma es de la asistente | frases cortas en los golpes, una sola imagen, los datos en tarjetas y no en pies |
 | `COMO-LEER-UNA-TABLA.md` | segunda persona, dirigida a quien lee | listas, tablas y ejemplos con su ficha |
 | `ARQUITECTURA.md` | impersonal, en presente | diagramas y tablas; sin figuras retóricas |
+| `README.md` (la portada) | descriptiva en la primera pantalla, sin retórica; la voz de la caja a partir de la segunda | un solo gancho y con sus condiciones delante; ni una cifra que ya tenga su tarjeta en otro documento; un aviso como mucho |
 | `GLOSARIO.md`, `GUIA-RAPIDA.md`, `GUIA-DE-ESTILO.md` | neutra, frase corta | definiciones y mandos, sin adornos |
 
 Tres reglas de ritmo, solo para la crónica:
@@ -82,6 +86,15 @@ revista.
 ## Decisiones de estilo tomadas en esta rama
 
 - **Sin emoticonos.** Ni en los documentos de datos ni en la crónica.
+- **La portada es autosuficiente, y por eso no repite cifras.** Regla escrita el 22-12 al reescribir
+  la portada: la primera pantalla tiene que responder sola a qué es esto, qué está medido, qué no está
+  medido y para quién sirve, sin obligar a abrir ningún otro documento. De ahí dos prohibiciones
+  concretas. La primera: ningún número de la portada puede estar ya en una tarjeta de otro documento;
+  se enlaza con lo que responde y su ficha. La segunda: ningún titular sin sus condiciones delante. La
+  portada que había abierto esa fase metía en su primer bloque una restauración, un prefijo en frío,
+  los tres anuncios con su cifra y dos tablas de rendimiento completas; las dos tablas ya existían en
+  [RESULTADOS.md](RESULTADOS.md), que es donde se corrigieron dos veces. Lo que se quitó fueron las
+  copias, no las medidas.
 - **Una metáfora por documento, no tres.** Regla corregida el mismo 22-12 en que se escribió:
   ~~una línea con lo que la metáfora no dice~~. La primera pasada de la crónica metió tres
   imágenes, cada una con su bloque «Lo que la metáfora no dice:», y el remedio se había comido
