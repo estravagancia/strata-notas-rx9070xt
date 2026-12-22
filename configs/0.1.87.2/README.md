@@ -27,11 +27,13 @@ intactos: el puerto de producción es 8081 y los de bench 8094–8103.
   la sesión medida de 227.876 tokens) → **256.000** (20-12 09:15) → **200.000** (21-12 12:20) →
   **262.144** (21-12 19:36). Cada escalón es una decisión del usuario; el log dice
   `KV streaming: 16384 of <techo> cells per QSA` en cada arranque.
-- **`--conversation-cache-min-free-mib 128`**: aparece solo en el brazo spec5kv16. Es el suelo de
+- **`--conversation-cache-min-free-mib 256`**: aparece solo en el brazo spec5kv16 (valor vigente
+  desde el 22-12 23:27; hasta entonces fue 128). Es el suelo de
   RAM libre que admite la captura del espejo en disco; la decisión explícita del usuario fue
   dejarlo solo en ese brazo. Procedencia: **el flag viene del port de la rama `prod/q4dec-readpool`
-  de Vop3p** (no es desarrollo nuestro); lo nuestro fue el valor —bajar el suelo de fábrica 2.560 →
-  1.024 → 128 MiB, porque con el de fábrica el espejo no llegaba a escribir (ver
+  de Vop3p** (no es desarrollo nuestro); lo nuestro fueron los valores —bajar el suelo de fábrica 2.560 →
+  1.024 → 128 MiB, porque con el de fábrica el espejo no llegaba a escribir, y **subirlo a 256 el
+  22-12** tras la presión de RAM de las sesiones largas, otra decisión del usuario (ver
   [CREDITOS.md](../../CREDITOS.md)).
 - **`STRATA_ROUTE_TAIL_SKIP: "7"`**: nuevo en el env de los dos brazos IQ3_S de esta carpeta
   (adoptado tras el A/B y su gate de calidad; muestra publicada en

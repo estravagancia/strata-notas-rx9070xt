@@ -38,7 +38,8 @@ Qué cambió entre la config del 19-11 y la del corte (primer tramo de la era ac
   `0.1.87.2/`), la reserva fija de K/V dio paso a la **ventana elástica** (`--kv-grow`, con
   16.384 residentes solo en el brazo spec5kv16), se activaron por env el journal KV propio y
   el escritor asíncrono, y entraron `STRATA_ADAPT_MID=1`, el suelo de RAM libre del espejo
-  (`--conversation-cache-min-free-mib 128`) y `STRATA_ROUTE_TAIL_SKIP=7`. Cada README interno
+  (`--conversation-cache-min-free-mib`, **128 desde el 21-12 y 256 desde el 22-12 23:27**) y
+  `STRATA_ROUTE_TAIL_SKIP=7`. Cada README interno
   documenta el diff campo a campo con la carpeta anterior.
 
 El diff del tramo final (config `0.1.62.91` → `0.1.80.1`, 20-11 → 14-12) está detallado en

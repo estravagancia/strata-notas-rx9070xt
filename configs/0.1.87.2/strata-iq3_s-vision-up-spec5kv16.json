@@ -48,7 +48,7 @@
     "/home/estravagancia/Strata-data/kv-disk/iq3_s-vision-up-spec5kv16",
     "--conversation-cache-persist",
     "--conversation-cache-min-free-mib",
-    "128",
+    "256",
     "--mtp",
     "/home/estravagancia/Strata-data/mtp/rt",
     "--kv-resident",
