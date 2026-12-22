@@ -155,6 +155,36 @@ siendo nuestro** en cualquier base hasta la `.38`: los env que lo activan haría
 después de una adopción. El descarte se mantiene, ahora con la comprobación hecha sobre las bases
 nuevas.
 
+## El knob de prefill para gfx12 `STRATA_PF_FUSED_IQD` (PR abierto #10909) → no: nuestra quant no entra en su condición (22-12, sonda antes de gastar brazo)
+
+Llegaba en un PR abierto de fuera (rama del autor sobre `origin/main`; 4 ficheros, +44/−2): un
+opt-in de HIP para gfx12 — nuestra arquitectura — que permite que los `down` en i-quant,
+`IQ4_XS` o `Q4_K` tomen el `native_w11_kernel` en **cualquier** gfx12, cuando hoy solo las
+R9700 ≥28 GiB llegan a esas instancias (línea añadida por el diff, dentro de `d_covered_on`:
+`if ((iq_down_format(t) || t == T_IQ4_XS || t == T_Q4_K) && d.w12 && …) return true;`, leída con
+`gh api repos/Niko1221/Strata/pulls/10909/files`). El autor mide en una RX 9060 XT 16 GB (gfx1200,
+Windows) prefill **+9,5 % / +16,3 % / +17,2 % / +17,9 %** en prompts de 1.124 a 24.484 tokens y
+decode de −4,8 % a +6,2 %. Suena a nuestra caja. No la es, y se decide sin encender un brazo:
+
+- **No está en nuestra base**: `git grep -c STRATA_PF_FUSED_IQD HEAD` sobre `v0.2.36` → solo
+  aparece en nuestros propios archivos de memoria, en ninguna línea de `engine/`. No es
+  encendible sin portar (su condición en `d_covered_on` + su entrada en el registro de ajustes).
+- **Ningún `ffn_down` de nuestro modelo cumple la condición.** Sonda propia, leyerendo la
+  cabecera GGUF de las dos partes del artefacto (`python3`, GGUF v3, 1.223 tensors; los ids de
+  tipo son los de `ggml.h:390-432` de este árbol): `ffn_down*` = **86 `IQ4_NL`** (id 20),
+  **48 `BF16`** (id 30), **9 `Q2_0`** (id 42), **1 `Q8_0`** (id 8). La condición del parche es
+  `iq_down_format(t) || IQ4_XS || Q4_K`, y `iq_down_format` en nuestro árbol
+  (`engine/src/prefill/moe_fused_iq.cu:179-181`) es solo `IQ2_XXS | IQ2_XS | IQ2_S | IQ3_XXS | IQ3_S`.
+  Intersección: **vacía**.
+- **Y ya estamos cubiertos por otra vía**: el propio motor lo declara en el registro de
+  producción, en el arranque de las 23:27:44 — `línea 117665`: «chunks of 1024 tokens or more
+  run **48 of 48 layers on the fused kernels**». No hay nada que re-rutear.
+
+**[I] Conclusión**: el port saldría cero; el PR concierne a un brazo con `down` en
+`IQ3_XXS`/`IQ3_S`/`Q4_K` (el del autor), no al nuestro. Se anota y no se gasta brazo. Menor y
+por si acaso: `Q2_0` **sí** aparece entre nuestros `down` (9) y el knob tampoco lo cubre, así
+que no hay un subconjunto aprovechable.
+
 ## Un modelo nuevo y llamativo: Muse-Glimmer-1.5-30B (ISTA GSQ-RCO) → descartado por aritmética, sin brazo abierto (22-12)
 
 Apareció el 21-12 en el catálogo de Hugging Face (38.854 descargas al mes) y trae un detalle que
