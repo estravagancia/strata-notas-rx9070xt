@@ -4,6 +4,9 @@ Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.36, motore
 … `0.1.87.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
 contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
+> Los términos de estas entradas están en [GLOSARIO.md](GLOSARIO.md); el mapa de piezas donde
+> cada una actúa, en [ARQUITECTURA.md](ARQUITECTURA.md).
+
 # ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.36; `v0.2.38` sondeada sin adoptar)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto

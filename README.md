@@ -9,6 +9,16 @@ nombre de arquitectura "hermana") es más común de lo que parece.
 Todos los números son **medidos en esta caja**, con la fecha y la versión del motor que
 los produjo. Donde no hay medida, lo decimos.
 
+### Si llegas nuevo
+
+Empieza por [COMO-EMPEZO-ESTO.md](COMO-EMPEZO-ESTO.md): el relato de esta caja en lenguaje llano, con sus cuentas
+y sus fracasos. Si vienes a por números, lee antes [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md)
+que ninguna tabla. Las palabras que aquí significan algo concreto están en
+[GLOSARIO.md](GLOSARIO.md); el mapa de las piezas y dónde toca cada mejora, en
+[ARQUITECTURA.md](ARQUITECTURA.md); lo que se puede copiar a tu propia caja, en
+[GUIA-RAPIDA.md](GUIA-RAPIDA.md). Y la experiencia del usuario, en su propia voz, en
+[NOTAS.md](NOTAS.md).
+
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
 upstream rebase tras rebase hasta v0.2.36 (hoy motor `0.1.87.2`, adoptado el día que salió cada
@@ -194,8 +204,10 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
 
 ## Por dónde empezar
 
-1. [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) — el corte entre las dos eras: por qué, qué se llevó,
-   qué está medido en cada una. Empieza aquí si llegas ahora.
+1. [COMO-EMPEZO-ESTO.md](COMO-EMPEZO-ESTO.md) — el relato de la caja, en lenguaje llano: cómo empezó, qué
+   falló, qué quedó en marcha. Si llegas ahora, empieza aquí. Después,
+   [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) — el corte entre las dos eras: por qué, qué se llevó,
+   qué está medido en cada una.
 2. [HARDWARE.md](HARDWARE.md) — qué PC es este y la rareza de la arquitectura gfx1200/gfx1201.
 3. [PASOS.md](PASOS.md) — la cronología, con su bloque histórico debajo.
 4. [RESULTADOS.md](RESULTADOS.md) — las tablas de rendimiento y cómo medimos (para que
@@ -220,6 +232,11 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    propia máquina.
 10. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza (incluidas las pistas ajenas que acabaron
     medidas aquí, y lo que es trabajo propio).
+11. [GLOSARIO.md](GLOSARIO.md) y [ARQUITECTURA.md](ARQUITECTURA.md) — las palabras que aquí significan
+    algo concreto, y el mapa de por dónde pasa un token con cada mejora en su sitio.
+12. [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md) — las varas de medida y los cinco modos de leer
+    mal una fila. [GUIA-RAPIDA.md](GUIA-RAPIDA.md) — qué copiar de aquí para intentarlo en tu caja.
+    [GUIA-DE-ESTILO.md](GUIA-DE-ESTILO.md) — la regla de formato de estos documentos.
 
 ### Estado a 15-12 (publicado el 15-12)
 

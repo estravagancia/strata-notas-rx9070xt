@@ -1,5 +1,8 @@
 # Resultados y cómo medimos
 
+> Antes de leer ninguna fila: qué vara usa cada tabla y qué la invalida, en
+> [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md). Los términos, en [GLOSARIO.md](GLOSARIO.md).
+
 Este fichero tiene dos bloques separados, porque la caja cambió de base el 18-11:
 
 - **Era actual** (motores propios `0.1.62.9x` … `0.1.80.1`, bases v0.2.16 → v0.2.31): lo
