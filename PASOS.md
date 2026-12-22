@@ -258,6 +258,20 @@ binario); y sin ficheros `.d`, `ninja` no ve los cambios de cabeceras —da rc=0
 recompilar. Salvaguardia: comprobar la fecha de `generate.cpp.o` después del build, y forzar con
 `touch` del fuente que incluye la cabecera.
 
+**Y la consecuencia de ordenar la carpeta (22-12): árboles «binario válido, sin fuente».** Al cerrar
+el trabajo de la `0.1.87.2` se purgaron los worktrees de la re-plantación (`git worktree remove
+--force` + `git worktree prune`; sonda de hoy: `git worktree list` → **solo el checkout principal**).
+Con sonda propia sobre los árboles de build: `grep -oE '/home[^ ]*/rebase-[0-9]+/engine'
+<árbol>/build.ninja` devuelve `rebase-0233`, `-0234`, `-0235` y `-0236` para los ocho árboles `*-mmb`
+y `*-mmb-q4lite` de esas bases — es decir, **esos árboles ya no tienen fuente y no re-compilan**.
+Los binarios siguen donde estaban (los catorce `build-rocm103d-023*/strata` están en su sitio, de
+72,9 a 117,3 MB con sus fechas de build) y los brazos que los usan **no se enteran**; y las vueltas
+atrás siguen disponibles como componentes instalados. Dos matices con la misma sonda: los árboles
+`-0231*`, `-0232*` y `-0233-journal*` **no** referencian ningún `rebase-02NN` — se configuraron
+contra el checkout principal, así que esos sí re-compilan, pero sobre la rama que esté montada ahora
+**[I]** (binario equivocado en silencio, no error). Receta si algún día hace falta reconstruir una
+era: volver a crear el worktree en el tag de la era **antes** de reutilizar su árbol.
+
 **Las dos ideas externas** (recetas y cifras en [benches/0.1.87/](benches/0.1.87/)): el knob
 `STRATA_ROUTE_TAIL_SKIP` se midió con pareja de brazos derivados de la receta de producción y
 quedó **adoptado** (chat +19,45 %) tras su gate de calidad; la guarda de coste de lectura se
