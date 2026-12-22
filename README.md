@@ -1,4 +1,11 @@
-# Strata en una RX 9070 XT (Linux): notas de una caja real
+# 200k+ tokens restaurados en 0,73 s: Strata en una RX 9070 XT (Linux) - Contexto: 256k - Historia de una caja
+
+El brazo en producción trabaja con `--max-context 262.144` y el motor `0.1.87.2`, y con esa ventana
+recupera conversaciones enteras desde el disco en lugar de volver a procesarlas: la restauración más
+grande leída del registro es **209.242 tokens en 727,8 ms** (22-12). Para comparar: procesar un prefijo de ese
+tamaño desde cero cuesta **66,9 s** (221.955 tokens, medidos el 20-12 con el motor `0.1.85.1`). Los
+mandos para leer cada una están en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 y §6, y el mecanismo que
+lo hace posible, en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11.
 
 Esto **no es un fork ni un parche oficial**: son las notas de lo que hicimos funcionar (y
 lo que no) para montar [Strata](https://github.com/Niko1221/Strata) en un PC de casa con
@@ -27,7 +34,8 @@ Cada uno vive junto al texto del que sale, no agrupados en la portada:
   («el límite de esta caja es la RAM, no la VRAM»): 222.943 tokens vivos, 294 rechazos de la
   guarda y ~15.279 bytes por token.
 - **10–35 ms por turno, antes 1,9 GB** → [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11, la entrada
-  del journal KV: 167 escrituras en una jornada y 114.693 tokens restaurados en 775,5 ms.
+  del journal KV: 167 escrituras en una jornada, y la restauración más grande medida en la caja, **209.242
+  tokens en 727,8 ms** (22-12, motor `0.1.87.2`).
 - **+19,45 % en chat con una línea de entorno** → [RESULTADOS.md](RESULTADOS.md), la pareja del
   `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
 
