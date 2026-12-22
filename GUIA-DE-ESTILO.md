@@ -114,16 +114,41 @@ revista.
   caída — un fichero llamado `EMPEZA-AQUI.md` daba tres falsos positivos `aqui→aquí`. Los
   nombres del repo ya seguían esa costumbre (por eso `CREDITOS.md`, no `CRÉDITOS.md`); se mantiene.
 
-## Dos cosas del mapa que aún no están comprobadas
+## Las dos sondas del mapa: ya comprobadas
 
-No las damos por ciertas; son sondas pendientes:
+Quedaron declaradas como pendientes al escribir la guía y se comprobaron el 22-12, con la rama
+ya publicada. Así se repite cada comprobación:
 
-1. **El plegado `<details>` / `<summary>`.** No aparece en la página de sintaxis que usamos
-   como referencia. Está usado una sola vez, en [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md),
-   como sonda: al empujar la rama hay que mirar ese bloque en GitHub y, si no pliega,
-   sustituirlo por un subtítulo normal.
-2. **La versión de mermaid que sirve GitHub.** Sonda: un bloque mermaid con la palabra `info`
-   (lo indica la [documentación de diagramas](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)).
+1. **El plegado `<details>` / `<summary>`: funciona.** No aparece en la página de sintaxis que
+   usamos como referencia, así que se sondeó al renderizador de GitHub directamente:
+
+   ```bash
+   curl -s -X POST -H 'Content-Type: application/json' \
+     -d '{"text":"<details>\n<summary>prueba plegable</summary>\n\ndentro del bloque\n\n</details>","mode":"markdown"}' \
+     https://api.github.com/markdown
+   ```
+
+   El renderizador devuelve el bloque como HTML sin escapar (`<details>…<summary>…</details>`),
+   que es lo que necesita el navegador para plegarlo. El bloque de ejemplo se queda donde está, en
+   [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
+2. **Mermaid: los bloques se reconocen como diagramas.** Sonda sobre la página publicada del
+   fichero: el marcador `data-type=\"mermaid` aparece tantas veces como diagramas hay en él (en
+   [ARQUITECTURA.md](ARQUITECTURA.md), dos de dos).
+
+   ```bash
+   curl -s "https://github.com/<usuario>/<repo>/blob/<rama>/ARQUITECTURA.md" \
+     | grep -o 'data-type=\\"mermaid' | wc -l
+   ```
+
+   Lo que esta sonda **no** dice: qué versión de mermaid ejecuta GitHub en el navegador. Si algún
+   día un diagrama no renderiza, la comprobación de la versión es un bloque mermaid con la
+   palabra `info` (lo indica la [documentación de diagramas](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams));
+   sigue sin hacer falta.
+
+Nota de método: la primera pasada de esta sección decía «no aparece en la documentación, luego no
+está comprobado». Tenía razón en no afirmarlo, y se quedó corta en buscarlo: había un canal
+directo para preguntar al renderizador. Antes de dar un recurso por no soportado, buscar el canal
+de prueba.
 
 ## La regla de las tres preguntas
 
