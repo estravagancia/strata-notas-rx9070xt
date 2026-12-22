@@ -41,7 +41,7 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 | contenido | recurso | límite |
 |---|---|---|
 | Pregunta de quien llega nuevo | **título con la pregunta literal**; la respuesta empieza en la primera línea | GitHub indexa los títulos solos, no hace falta un índice propio |
-| Metáfora | texto normal + una línea con **lo que la metáfora no dice** | una metáfora sin su frontera es donde un texto miente sin afirmar nada |
+| Metáfora | **una por documento como máximo**, en la propia frase, sin anunciarla | su límite va en la misma frase; el aparato «lo que la metáfora no dice» repetido se vuelve un vicio |
 | Descartes y fracasos | párrafo de bitácora, **no** un aviso | marcado como aviso parece un pendiente, no un resultado |
 | Nota para el autor | comentario HTML (no se renderiza) | solo recordatorios; lo accionable va a la lista visible |
 | Atribución ajena | enlace + nota «consultado el dd-mm» | la documentación externa cambia bajo la cifra citada |
@@ -49,6 +49,10 @@ contenido (dato, método, estructura o voz) y se le aplica su recurso.
 ## Decisiones de estilo tomadas en esta rama
 
 - **Sin emoticonos.** Ni en los documentos de datos ni en la crónica.
+- **Una metáfora por documento, no tres.** Regla corregida el mismo 22-12 en que se escribió:
+  ~~una línea con lo que la metáfora no dice~~. La primera pasada de la crónica metió tres
+  imágenes, cada una con su bloque «Lo que la metáfora no dice:», y el remedio se había comido
+  al remedio. Se quedó la del journal y las otras dos se cuentan en llano.
 - Los pies de nota son el sitio de las fronteras de una cifra: la frase queda legible y el
   pie lleva fecha, motor, suite y enlace. Documentado en la
   [sintaxis básica de GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes);

@@ -16,9 +16,9 @@ cualquiera.
   que parece).
 - **RAM del sistema abundante.** En esta caja el techo lo pone la RAM, no la VRAM: cada token de
   conversación cuesta unos 15.300 bytes de espejo[^1]. Con 64 GB, las conversaciones de
-  150.000 tokens ya rozan la pared.
-- Tiempo para medir. Sin mediciones propias, todo lo que leas aquí — incluido lo nuestro — es
-  folclore.
+  150.000 tokens ya se quedan sin margen.
+- Tiempo para medir. Sin mediciones propias, lo que leas aquí — incluido lo nuestro — es una
+  anécdota, no una medida.
 
 ## Los seis pasos que seguiremos si volviéramos a empezar
 
