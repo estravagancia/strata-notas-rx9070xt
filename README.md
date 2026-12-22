@@ -65,19 +65,42 @@ entorno del brazo de producción menos visión y vector de control, chunk 16.384
 | Tareas de agente | **86,6 tokens/s** de media (mediana de turnos 86,1; acierto de caché de expertos 71,5 %) |
 | Reinicio o corte del motor | El cliente reenvía la conversación y el motor la relee en frío en segundos (coste medido: ≈ tokens ÷ 3.300 — 169.414 tokens en 50,2 s tras un reinicio real del 20-12); con el espejo en disco activo el relevo es directo: **152.351 tokens restaurados en 929,5 ms** (reinicio real del 21-12) |
 
+Y la misma medición **con la configuración completa tal cual la lleva la producción** — el config
+real con `--vision`, el lector de imágenes en CPU y el vector de control —: es una pareja A/B de
+una sola variable (el mismo config sin visión ni cvec, lector presente en ambos brazos), n=2 por
+brazo, orden alternado; muestra en
+[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/)):
+
+| Métrica | Valor (medida 22-12, `0.1.87.2`, configuración completa: visión + lector CPU + vector de control) | Δ sobre la tabla de arriba (suite corta vs larga: no directamente comparable) |
+|---|---|---|
+| Escritura tipo chat | **93,0 tokens/s** (media de los 9 requests; dos ejecuciones válidas 93,03 / 92,89) | **+2,6 % / +2,7 % en el A/B pareado** (señal consistente 2/2; borradores aceptados +3,2/+3,6 puntos) |
+| Tareas de agente | **83,8–85,0 tokens/s** de media (n=18; mediana de turnos 86,5 / 86,5) | **−4,6 % / −4,5 % en el A/B pareado** (consistente 2/2, causa no dirimida) |
+| Relectura de un texto de 4.000 tokens | 2.347–2.369 tokens/s (primer token en ~1,8 s) | plano (−1,9 % / −1,1 %) |
+| Relectura de 16.000 tokens | 3.313–3.422 tokens/s (primer token en ~5,2 s) | plano (−3,1 % / +0,9 %) |
+| Decodificación sobre contexto de 4.000 tokens | 64,5–67,6 tokens/s | **−6,9 % / −7,1 %** (consistente 2/2, causa no dirimida) |
+| Decodificación sobre contexto de 16.000 tokens | 71,4–72,5 tokens/s | signo cambiante (+7,0 % / −6,6 %): sin señal |
+| Coste de VRAM de la visión | **cero en esta configuración**: caché de expertos idéntica (4.072 slots en los cuatro brazos) porque el lector corre en CPU | — |
+
+Los valores son las cifras del `run2` válido que publica `audit-bench.py` sobre las cuatro
+ejecuciones (`audit-audvision.txt`); donde hay dos números es porque las dos ejecuciones del brazo
+difieren, y cada Δ es el de una pareja (orden alternado with→no / no→with). La suite de esta
+pareja es la corta, por eso sus relecturas no son directamente comparables con las de la tabla de
+arriba (suite larga): lo comparable es el Δ del A/B. Dos lecturas: la atribución entre el vector de
+control y la vía de visión **no está dirimida** (haría falta un tercer brazo `--vision` sin cvec,
+no corrido), y no hay decisión de cambio: la producción sigue con su configuración, ahora con su
+rendimiento auditado. La tabla anterior sigue siendo la comparable con la serie histórica del repo;
+esta dice lo que rinde por encima la configuración real (~93 de chat).
+
 Dos avisos de comparabilidad: la columna anterior del banco (la pareja del 14-12, motor `0.1.80`
 vs `0.1.77`) seguía marcada como **configuración de validación** porque usaba el pack de borrador
 antiguo (`dflash2.q4_0.pack`) y un drafter distinto; la pasada del 22-12 usa el motor y el drafter
 actuales (MTP) con los knobs adoptados. Y una corrección: donde esas notas decían que «la
 producción usa temperature 0,7» en el banco, no era exacto — **la herramienta de banco fija
 temperature 0 en todas sus muestras desde siempre**; el muestreo 0,7 es del uso con clientes, y
-todas las tablas de este repo miden a temperature 0. La ejecución auditada con visión y vector de
-control (la configuración completa tal cual la lleva la producción) llegó el mismo 22-12: es una
-pareja A/B con el lector de imágenes presente en ambos brazos, y deja el chat real en ~93 tok/s
-(+2,6/+2,7 % sobre la tabla de arriba, que sigue siendo la comparable con la serie histórica);
-agente y decodificación sobre 4K salen algunos puntos por debajo con señal consistente cuya
-atribución (vector de control vs vía de visión) **no está dirimida**. Muestras y detalle en
-[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/) y
+todas las tablas de este repo miden a temperature 0. La fila y la tabla anteriores son esa
+ejecución auditada con visión y vector de control (la configuración completa tal cual la lleva la
+producción): pareja A/B con el lector de imágenes presente en ambos brazos, muestras y detalle en
+[benches/0.1.87/2026-12-22-audvision-iq3-s/](benches/0.1.87/2026-12-22-audvision-iq3-s/) y en
 RESULTADOS.
 
 Motor `0.1.80`, valores del run2 válido que publica el README de la serie ([benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/)) — medias
