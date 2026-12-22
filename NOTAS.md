@@ -12,3 +12,13 @@ Mi recomendación es lanzar el server desde consola, a mi me da una visión de l
 Y ya que pierdo tiempo con: benchs, compilaciones, ... pues que mejor manera de no perderlo que compartiendo los resultados.
 
 En su momento se me ocurrió preguntar a la IA local como mejorar el software especificamente para el equipo que la estaba sirviendo, ya que la aplicación Strata se había realizado para distintas plataformas y distinto hardware... Y ahí empezó todo, con un git clone.
+
+Y a partir de mis preguntas, al parecer hemos tirado por un camino que no estaba. ¿Quien me iba a decir que tengo puesto en limite de contexto 256k? y con una velocidad estable y bastante buena para ir leyendo lo que hace.
+
+ "Hemos conseguido que un ordenador de casa se pueda tirar el día entero con una conversación de doscientas mil piezas de texto - el tamaño de un libro - sin que se le caiga, y si lo apagas, la conversación vuelve donde estaba, en menos de un segundo."
+
+En Opencode tengo el valor de Verbosity en medium, de esta forma, viendo su razonamiento he ido llevándola por lo que creo era el camino adecuado. También me he ayudado de la IA local para desarrollar un modelo de memoria persistente que ha ido evolucionando un poco, sobre todo para ir recogiendo toda la información que se ha ido acumulando. De hecho, he querido (iba a poner he tenido, pero no, no es la misma situación a la que estaba acostumbrado) reducir el tamaño hoy y de ahí la creación del respositorio. Cargaba 30k+ nada más iniciar en este proyecto... Ahora son 18k+ de contexto al iniciar.
+
+[memoria-persistente-opencode](https://github.com/estravagancia/memoria-persistente-opencode)
+
+El resto del contenido lo ha escrito la IA, poco a poco iré revisándolo y humanizándolo un poco :D ... o no!?
