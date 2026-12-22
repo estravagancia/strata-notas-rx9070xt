@@ -18,8 +18,7 @@ dónde y con qué patrón se buscó.
 
 La idea general **no es nuestra**: la economía de «pagar por uso, no por techo» es
 el fundamento del K/V paginado desde 2023 (vLLM, PagedAttention) y, antes de eso,
-de los sistemas operativos (memoria virtual y paginación, 1962). Un sistema paginado
-con pool fijo ya tiene el techo grande gratis: la frontera de contexto es config, no
+de los sistemas operativos (memoria virtual y paginación, 1962). Un sistema paginado con pool fijo ya tiene el techo grande gratis: la frontera de contexto es config, no
 reserva.
 
 Lo propio, con la cota puesta, son tres cosas acotadas:
@@ -30,15 +29,9 @@ Lo propio, con la cota puesta, son tres cosas acotadas:
    esta familia de tarjetas —que upstream había dejado «until they are tested»— no
    lo trae nadie publicado con nuestros números.
 2. **La experiencia medida que invierte el consejo habitual.** Con ventana elástica,
-   **subir el techo de contexto mejoró la experiencia y no costó memoria por
-   adelantado**; con la ventana estática el consejo contrario («con poca RAM, baja
-   el contexto») era correcto. La inversión está medida el 20-12 y no la publica
-   nadie con esas cifras.
+   **subir el techo de contexto mejoró la experiencia y no costó memoria por adelantado**; con la ventana estática el consejo contrario («con poca RAM, baja el contexto») era correcto. La inversión está medida el 20-12 y no la publica nadie con esas cifras.
 3. **La capa que hace el techo alto asequible.** La caché de conversación en disco
-   (kv-disk, port propio del parche CacheKV) y el journal KV propio, con sus
-   guardas de RAM: la sesión sobrevive al reinicio del motor y se restaura en
-   milisegundos. Sin esa capa, el techo alto se paga con re-computación, y de
-   hecho eso es lo que llama.cpp eligió en diciembre de 2026 para el mismo problema.
+   (kv-disk, port propio del parche CacheKV) y el journal KV propio, con sus guardas de RAM: la sesión sobrevive al reinicio del motor y se restaura en milisegundos. Sin esa capa, el techo alto se paga con re-computación, y de hecho eso es lo que llama.cpp eligió en diciembre de 2026 para el mismo problema.
 
 ## Lo que el mundo hace desde hace tiempo
 
