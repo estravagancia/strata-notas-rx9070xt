@@ -347,9 +347,10 @@ idénticos 4072: el lector en CPU no resta VRAM).** Muestra completa y auditorí
 
 Lecturas: el coste de VRAM temido (la nota del lector en GPU) **no aplica a esta configuración**
 — el lector va en CPU y la caché de expertos no se reduce. La atribución entre cvec y vía de
-visión queda **no dirimida**: separarla requeriría un tercer brazo (`--vision` sin cvec), no
-corrido. No hay decisión de cambio: la producción sigue con su configuración, ahora con su
-rendimiento auditado.
+visión queda **no dirimida**: separarla requeriría un tercer brazo (`--vision` sin cvec). **Decidido
+el 22-12: no se corre** — el orden del usuario fue cerrar ahí la auditoría; la laguna queda abierta de
+forma deliberada y este párrafo es su registro. No hay decisión de cambio: la producción sigue con su
+configuración, ahora con su rendimiento auditado.
 
 ### El vocabulario de borradores re-rankeado: A/B cerrado **sin cambio** (22-12, motor `0.1.87.2`)
 
