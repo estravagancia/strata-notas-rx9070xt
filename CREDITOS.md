@@ -156,6 +156,31 @@
   y [COMMUNITY_BENCHMARKS.md](https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md)
   son la base del estilo "números medidos con lo que fueron medidos" que imita este repo.
 
+## Licencias y créditos por parche (añadido el 23-12, aceptado de una revisión externa)
+
+Lo que se sabe y lo que no; los huecos no se rellenan por suposición:
+
+| Pieza | Procedencia | Licencia |
+|---|---|---|
+| Strata (motor, servidor, utilidades) | Niko1221 y contribuidores | **MIT** (documentada) |
+| Parche CacheKV | fork de kinoyu-ai; el diff publicado lleva el autor original en el commit | no documentada en el repo |
+| IL-mmvq (ruta HIP, variante mmB) | fork de bsorensen110; el porteo y el control de paridad son nuestros | no documentada en el repo |
+| Guardas anti-bucle | fork de AlligatorDan; el porte es nuestro | no documentada en el repo |
+| `STRATA_ROUTE_TAIL_SKIP=7` | opción del propio motor; la pista y el valor, del fork de pemwong | Strata (MIT) |
+| Journal KV, arreglo del índice, series acumuladas | nuestros, de principio a fin | siguen a Strata; sin licencia propia declarada |
+| Pesos de NemoChonk | Mistral | **Mistral 5 Ecosystem** (documentada) |
+| Pack Ultra de NemoChonk y packs IQ3_S/IQ3_XXS | strata-engine / setup de Strata | no documentada en el repo |
+| Qwen4-35B-A3B UD-Q8_K_XL | cuantización de Unsloth; los derivados se prepararon en esta caja | no documentada en el repo |
+| Dirección de negativa (cvec) | pesos de huihui-ai, publicados por alesha-pro | no documentada en el repo |
+| Vocabularios de borradores | nuestros, de corpus de chats en español | nuestros |
+
+**Por parche**: los `.patch` generados con `git format-patch` llevan el autor original en el commit
+(por ejemplo el de CacheKV); las series acumuladas (`series-*.patch`) son nuestras, y el mapa
+«qué hace / estado» de cada generación está en [patches/README.md](patches/README.md) — ojo: un
+`.patch` descargado suelto no se lleva el README encima, así que ahí donde haga falta, el crédito
+que viaja solo es el del commit. **Los huecos de licencia** (marcados arriba como «no documentada»)
+exigen sondear la fuente de cada pieza antes de reutilizarla; este repo todavía no los ha sondado.
+
 Los parches C1/C2 están **preparados pero no enviados** a Strata; si algún día se
 publican arriba, aquí se enlazará el hilo correspondiente. Las notas de los motores
 0.1.52/0.1.54/0.1.55 y del runtime ROCm propio (incluidos los negativos: defaults de

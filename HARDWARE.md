@@ -65,6 +65,12 @@ prácticas:
   (ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
   exige volver a generarla.
 
+**Siguiente paso declarado (23-12, aceptado de [OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md))**:
+escribir una **segunda receta solo con ROCm público** — compilar y medir en el árbol del motor
+(`~/Strata-upstream`) — para que otro pueda reproducir la *arquitectura* aunque no las *cifras*
+exactas de este repo. Sus resultados no serán idénticos y se etiquetarán como tales. Todavía no
+está hecha.
+
 ### El límite de esta caja es la RAM, no la VRAM
 
 > # **262.144**

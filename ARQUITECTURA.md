@@ -127,6 +127,14 @@ otros sí hacen, está en [LO-PROPIO.md](LO-PROPIO.md).
 | arreglo del índice | que el arreglo se applique mal a otra base | la serie se reaplica sobre cada tag con sonda en seco; `v0.2.38` quedó sin avanzar por eso |
 | `STRATA_ROUTE_TAIL_SKIP=7` | que cambie las respuestas y no solo la velocidad | control de distribuciones hecho; comparación de respuestas generadas, **pendiente** |
 
+Y una dirección, dicha como propuesta y no como trabajo hecho (23-12, aceptada de una revisión
+externa — [OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md)): **desacoplar el journal KV del
+motor**. Hoy el journal es nuestro de diseño a gates, pero vive acoplado al árbol del motor; como
+componente independiente —interfaz de almacenamiento estable y pruebas de recuperación propias—
+podría reutilizarlo otros motores de inferencia, no solo Strata en esta máquina. Sería trabajo de
+motor (en `~/Strata-upstream`), no de estas notas: no está medido ni presupuestado, y hasta que se
+mida, esto no cuenta como plan.
+
 Si quieres leer el código: los diffs de nuestra serie están en [patches/era-actual/](patches/era-actual/)
 (series acumuladas sobre la base actual y el journal fase a fase) y el árbol de trabajo es
 `~/Strata-upstream`, rama `local/up14-rebase-0236`.
