@@ -28,7 +28,8 @@ y sus fracasos. Si vienes a por números, lee antes [COMO-LEER-UNA-TABLA.md](COM
 que ninguna tabla. Las palabras que aquí significan algo concreto están en
 [GLOSARIO.md](GLOSARIO.md); el mapa de las piezas y dónde toca cada mejora, en
 [ARQUITECTURA.md](ARQUITECTURA.md); lo que se puede copiar a tu propia caja, en
-[GUIA-RAPIDA.md](GUIA-RAPIDA.md). Y la experiencia del usuario, en su propia voz, en
+[GUIA-RAPIDA.md](GUIA-RAPIDA.md). El subsistema propio más grande —el journal KV— tiene su
+página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
 ## Lo que está medido y lo que no

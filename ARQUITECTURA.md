@@ -44,6 +44,8 @@ configuración y la RAM es la que pone el techo
 
 ## Lo nuestro: por qué el journal KV es un subsistema y no un apaño
 
+(Todo lo del journal KV, en un sitio: [JOURNAL-KV.md](JOURNAL-KV.md).)
+
 Antes, cada turno de una conversación larga reescribía la caché entera en disco
 (alrededor de 1,9 GB en sesiones de más de 100.000 tokens). Ahora se añade el trozo nuevo
 como segmento y se reescribe el índice. La parte importante no es el append: es el **camino
