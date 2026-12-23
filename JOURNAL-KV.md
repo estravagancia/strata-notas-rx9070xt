@@ -1,10 +1,11 @@
-# El journal KV: todo lo de este subsistema en un sitio
+# Journal KV: su historia, dónde se mide y lo que más es nuestro
 
-Esta página es un **mapa**: reúne dónde está documentado y medido el journal KV de K/V, el espejo
-incremental de la caché de conversación, y cuenta **cómo nació**. Las cifras de medida viven en sus
-tarjetas (cada número tiene su ficha en su documento y aquí solo se enlazan); las excepciones son
-citas verbatim de la sesión y la memoria de la época, con su fecha y su fuente, que son el
-material de la crónica.
+Esta página es un **mapa y una crónica**: reúne dónde está documentado y medido el journal KV de
+K/V —el espejo incremental de la caché de conversación—, cómo nació, y qué más de este repo es
+nuestro de principio a fin (el arreglo del índice y las series acumuladas). Las cifras de medida
+viven en sus tarjetas (cada número tiene su ficha en su documento y aquí solo se enlazan); las
+excepciones son citas verbatim de la sesión y la memoria de la época, con su fecha y su fuente,
+que son el material de la crónica.
 
 > [!NOTE]
 > Si vienes a por números, ve a sus tarjetas: A11 y A15 en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md),
@@ -137,6 +138,70 @@ Y una honestidad más: el journal **no** fue la bala de plata contra la lentitud
 curó el shim de mlock, y el journal eliminó la ráfaga de 1,85 GB por turno. Que las caídas
 residuales cayeran después es una inferencia del usuario a partir de su uso ([I]); la comparación
 formal (banco) sigue abierta — véase «Lo que queda abierto» abajo.
+
+## El arreglo del índice: encontrado usándolo nosotros (21-12)
+
+El segundo gran «nuestro» del subsistema nació de un fallo **nuestro** en producción. El 21-12,
+con el brazo de la configuración actual (spec5kv16) y la sesión viva a 163-164k tokens, la captura
+a disco se escribía y fallaba al commitear (`disk index exceeded reservation`); en los dos
+reinicios siguientes el espejo arranque con `indexed 0 entries` → dos prefills en frío de 46-47 s.
+El cable leído en fuente propia lo delató sin ambigüedad: **subsistema 100 % nuestro**, y la causa
+era una asimetría entre nuestras dos rutas de escritura — la del journal reservaba el tamaño real
+del índice y la de la escritura completa sumaba **1 MiB fijos por etapa**, que a ese tamaño de
+entrada reventaba la reserva.
+
+El método fue el de siempre (fuente: el diario de la noche del 21-12 en la memoria de
+`~/Strata-upstream` y la ficha [A15](LO-QUE-FUNCIONO.md)):
+
+1. **Exportar la conversación real antes de parar la producción** (153 mensajes) y extenderla
+   sintéticamente hasta ~170k con un replayer propio, turno a turno, para que los checkpoints
+   salieran solos. El corpus quedó versionado
+   (`bench/data/conv-diskindex-20261221.json`) para futuros ensayos de forma larga.
+2. **Reproducir con material real**: último éxito `committed 130801`, primer fallo `failed
+   133683`, **102 fallos** en esa ejecución.
+3. **Arreglo mínimo** (15 líneas en una cabecera: calcular el tamaño real del índice antes de
+   reservar), commiteado `b4ab5b803` con stamp `52ff5940d` → componente `0.1.87.2`.
+4. **Verificar en dos niveles**: los cinco tests del subsistema, 5/5; y la ejecución dirigida con
+   el binario reconstruido → **0 fallos** (antes 102), 62/62 capturas. En los reinicios del
+   usuario esa tarde: `indexed 5 entries` (antes 0) y restauraciones de 90.424 y 152.351 tokens en
+   menos de un segundo.
+5. **Cerrar el hueco de familia**: los árboles q4lite (Qwen4) no llevaban el fix; se promovió
+   también el 23-12 con un árbol nuevo, validado con el replayer contra un objetivo de 150.000
+   tokens (0 fallos, `indexed 8 entries` tras reinicio). La reutilización efectiva por un turno
+   posterior en Qwen4 **no** se probó — está declarado.
+
+La lección que el propio repo sacó de aquí está en A15: nuestros subsistemas se auditan igual que
+las ideas ajenas — reproducir, acotar la frontera, arreglar mínimo, verificar en dos niveles.
+
+## Las series acumuladas: seis generaciones de divergencia, nada absorbido
+
+El journal no viajó solo: vive dentro de una cadena de re-plantaciones que mantiene nuestro
+trabajo sobre el motor a medida que upstream avanza. El inventario fichero a fichero, con su
+estado, está en [patches/README.md](patches/README.md); el porqué del corte de eras, en
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). Resumen de la cadena (todo lo nuestro; lo tomado de fuera
+está atribuido en [CREDITOS.md](CREDITOS.md)):
+
+| Generación | Base | Qué lleva de nuestro |
+|---|---|---|
+| era anterior | 0.1.49–0.1.57.x | el porte CacheKV (idea del fork de kinoyu-ai) y su tabla de estado |
+| 5 divergencias | v0.2.16 (20-11) | fixes de compilación del porte IL, endurecimiento del servidor con imágenes, build con ROCm 10.3 |
+| 4 parches | v0.2.31 (15-12) | carrera en `close()` del serve, guard de índice en el host q4-lite, guard del test de paridad bf16, re-porte de la caché asíncrona con nuestro cambio «esperar en vez de saltar» |
+| serie journal | v0.2.33 (18-12) | el journal KV fase a fase (F1–F6, la crónica de arriba) |
+| diff acumulado | v0.2.34 (18-12 noche) | la misma cadena re-plantada sobre la base del día |
+| serie | v0.2.35 (20-12) | ventana K/V elástica y techo alto (interruptores del motor; la decisión y la medida, nuestras) |
+| serie actual | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
+
+Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
+**ninguna de estas series fue absorbida por upstream hasta `v0.2.38`** — `conversation_disk*`,
+`STRATA_JOURNAL_KV` y `STRATA_DISK_CACHE_ASYNC` no existen en `.37`/`.38`. Cualquier adopción
+futura seguiría necesitando nuestros `env`.
+
+**Lo que NO es nuestro, dicho en la misma página** (la frontera completa en
+[CREDITOS.md](CREDITOS.md)): el CacheKV original es del fork de kinoyu-ai (lo nuestro fue el
+re-porte y el ajuste «esperar en vez de saltar»); la ruta IL-mmvq es del fork de bsorensen110
+(porteo y control de paridad, nuestros); las guardas anti-bucle son del fork de AlligatorDan; el
+knob `STRATA_ROUTE_TAIL_SKIP` es opción del propio motor con la pista y el valor de un fork de
+pemwong; y la receta `spec5kv16` es de PolyStrata.
 
 ## El mapa: qué vive dónde
 
