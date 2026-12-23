@@ -201,7 +201,8 @@ lleva contexto **262.144**, ventana K/V elástica, `STRATA_ADAPT_MID=1`, journal
 asíncrono, vector de control y el knob `STRATA_ROUTE_TAIL_SKIP=7` adoptado tras su A/B y su gate de
 calidad— y **Qwen4-35B-A3B UD-Q8_K_XL con visión** (geometría q4_lite, drafter DFlash2 w4). Lo
 medido en esta era: el A/B del knob (**chat +19,45 %**, agente +14,75 %, sin regresión) con su
-muestra y su gate de calidad, el control negativo que exoneró al knob de otro fenómeno, la guarda de
+muestra y su gate de calidad, su réplica en los brazos Qwen4 del 23-12 (chat +6,46 %, agente +3,40 %, dec 4K +5,57 %, con el 16K sin consistencia entre pasadas; runs en el clon, no publicados
+aquí) y su adopción como definitiva para las dos familias, el control negativo que exoneró al knob de otro fenómeno, la guarda de
 lectura **archivada** por no tener caso en esta caja y el arreglo del índice del espejo (de 102
 fallos a 0 en la ejecución de verificación). El agotamiento de RAM del 21-12 con siete sesiones
 concurrentes queda documentado **sin atribución cerrada**. El trabajo vive en `~/Strata-upstream`,
@@ -276,7 +277,8 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    v0.2.34, v0.2.35 y v0.2.36).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
    subcarpetas por versión.
-8. [benches/](benches/) — 19 ejecuciones de la era anterior y 28 de la actual (más una serie de
+8. [benches/](benches/) — 19 muestras de la era anterior (0.1.57.x) y las series fechadas con
+   sus runs crudos y audits de las eras de diciembre (`0.1.62.9x` a `0.1.87`; más una serie de
    sondas de copia larga con payloads versionados), para que audites las tablas.
 9. [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) — cómo se leen las **cifras observacionales** (las que no
    salen de un banco) directamente en el registro de tu motor: los mandos exactos de cada lectura y los

@@ -26,7 +26,7 @@ cualquiera.
    arquitectura: en octubre perdimos tiempo buscando fallos que eran el nombre de la tarjeta.
 2. **Anclarse a un tag oficial y no tocar el checkout viejo.** Nuestro clon vive aparte y
    comparte datos, no historia (decisiones ADR-U01 y ADR-U02, en [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-3. **Sonser el rebase en seco antes de compilar.** Un rebase de prueba que solo cuenta
+3. **Sondear el rebase en seco antes de compilar.** Un rebase de prueba que solo cuenta
    conflictos: es lo que nos dijo el 22-12 que `v0.2.38` no valía la pena todavía
    (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
 4. **Compilar y pasar las suites del proyecto, no solo las nuestras.** Un gate verde del

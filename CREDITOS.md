@@ -63,7 +63,7 @@
   Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12, revisada
   el 20-12: `v0.2.35` no los absorbió — grep de los ids en la etiqueta = vacío — y siguen en
   lista de espera): si upstream los absorbe algún día, vendrán del clon sin trabajo nuestro.
-- **Knob `STRATA_ROUTE_TAIL_SKIP` (adoptado el 21-12, A14)**: **no es código nuestro ni de un parche
+- **Knob `STRATA_ROUTE_TAIL_SKIP` (en uso desde el 21-12; adoptado como definitivo para las dos familias el 23-12, A14)**: **no es código nuestro ni de un parche
   nuestro** — es una opción del propio motor, apagada por defecto arriba. Lo que vino de fuera es
   **la pista y la receta del valor**: el fork público **pemwong/2080ti-strata-swift** (el mismo modelo
   en una RTX 2080 Ti) lo pone en 7 y le atribuye su ganancia. Nosotros lo medimos en esta caja con su

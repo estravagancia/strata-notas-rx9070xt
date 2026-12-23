@@ -89,7 +89,8 @@ para poder diseñar el append. Con esa base:
 Del registro de la época (`archive/fase-journal-kv.md`): F1 `389f62dda` (session file v2, v1
 intacto), F2 `887a3e1a8` (captura del delta), F3 `608775f5f` (disk cache segmentado con índice v2
 y recovery fail-closed), F4 `912621910` (restore multi-segmento y activación por
-`STRATA_JOURNAL_KV=1`). Cada fase pasó sus gates (cpu-check 230–231/231 y gate HIP).
+`STRATA_JOURNAL_KV=1`). Cada fase pasó sus gates (cpu-check 230/230 en F1–F2, que sube a 231/231
+desde F3 con el test nuevo, y gate HIP).
 
 La fase 5 era la ventana de producción — y en ella, esa misma tarde, apareció **el defecto**. La
 regla de presupuesto se comprobaba con los bytes mal contados, así que cada turno se
@@ -188,7 +189,7 @@ está atribuido en [CREDITOS.md](CREDITOS.md)):
 | 4 parches | v0.2.31 (15-12) | carrera en `close()` del serve, guard de índice en el host q4-lite, guard del test de paridad bf16, re-porte de la caché asíncrona con nuestro cambio «esperar en vez de saltar» |
 | serie journal | v0.2.33 (18-12) | el journal KV fase a fase (F1–F6, la crónica de arriba) |
 | diff acumulado | v0.2.34 (18-12 noche) | la misma cadena re-plantada sobre la base del día |
-| serie | v0.2.35 (20-12) | la misma serie re-plantada que la generación siguiente, sin el arreglo del índice (la ventana K/V elástica viaja como interruptor del motor, no como parche) |
+| serie | v0.2.35 (19-12 noche) | la misma serie re-plantada que la generación siguiente, sin el arreglo del índice (la ventana K/V elástica viaja como interruptor del motor, no como parche) |
 | serie actual | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
 
 Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):

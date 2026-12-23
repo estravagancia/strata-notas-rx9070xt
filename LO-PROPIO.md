@@ -142,8 +142,9 @@ contexto. Con la ventana elástica se invierte, y lo medimos (entrada del 20-12 
   estrecha medida en esta caja (1 de 262 generaciones por debajo de 45 tok/s).
 - El coste existe, es lineal y solo aparece al reiniciar sin foto: el prefill en
   frío midió plano ≈ **tokens ÷ 3.300** (50,2 s a 169.414; 66,9 s a 221.955), y por
-  encima de ~100k la guarda de RAM rechaza las capturas del disco (335 rechazos
-  «RAM floor admission refused» la noche medida). Decisión de la caja: asumirlo.
+  encima de ~170k (con la RAM libre de aquella noche) la guarda rechaza las capturas del
+  disco (620 rechazos
+  «RAM floor admission refused» en toda la noche; 309 en el proceso largo). Decisión de la caja: asumirlo.
 
 Regla práctica publicada: **techo generoso + vigilar el decode y la guarda de RAM,
 no el número del techo.** Que nosotros sepamos, nadie más documenta esta
@@ -199,9 +200,10 @@ menor prioridad, evacuación LRU entre conversaciones) son políticas **entre**
 requests: existen porque hay varias secuencias compitiendo y alguna se puede
 sacrificar. En esta caja hay un usuario interactivo a la vez: no hay request a la
 que pausar, y la política coherente es la contraria —rechazar escrituras y capturas
-(guarda de RAM, 335 rechazos la noche medida), nunca generaciones. Los números que
-publicamos son decodificación de un solo stream (p5 47–59 tok/s con ~200k de
-contexto) y no son comparables con el throughput agregado que miden vLLM/SGLang;
+(guarda de RAM, 620 rechazos en la noche medida), nunca generaciones. Los números que
+publicamos son decodificación de un solo stream (p5 46,1–52,8 tok/s en los tramos de
+~200k a 228k; 59,2 por debajo de 169k) y no son comparables con el throughput agregado que
+miden vLLM/SGLang;
 tampoco podrían serlo: los despiezamos por mecanismo, no por cifra.
 
 **Cuándo nos ganan fuera**: en tráfico multiusuario concurrente, la preemption con
@@ -255,7 +257,8 @@ transferencia. Estos días hubo dos casos completos, en direcciones opuestas.
 RTX 2080 Ti y atribuye al knob **+18-24 % de decode**. No transferimos esa cifra: primero leímos
 en nuestro fuente qué hace exactamente el knob (omitir el expert no acertado que todos los tokens
 de la ventana enrutarían en puesto ≤ 7 — estaba dentro de nuestro motor desde hacía meses, OFF por
-defecto y sin nota de motivo), y después lo medimos aquí con la receta de producción y la identidad
+defecto; y contra lo que supusimos al encontrarlo, el fuente sí lleva nota del motivo desde el
+19-11: fue decisión del propietario al recibir avisos de menor calidad), y después lo medimos aquí con la receta de producción y la identidad
 de chunk, slots y perfil auditada: **+19,45 % en chat, +14,75 % en agente**, sin regresión en
 prefill ni TTFT. Hubo gate de calidad antes de adoptarlo (top-1 90,05 %, KL medio 0,081, PPL
 levemente mejor) y la adopción quedó acotada por el usuario a los brazos donde había evidencia.

@@ -223,7 +223,7 @@ que antes: cada fila con su sonda, su gate y su decisión — las cifras de rend
 |---|---|---|---|---|
 | 15-12 | v0.2.32 | **0.1.81** → **0.1.81.1** | sonda: 0 parches propios absorbidos; gate completo sobre la variante mmB: build rc=0, suite ctest con solo los 5 fallos conocidos del baseline, suite del servidor 2868 OK | **adoptado**; +0.1 por el re-porte del escritor asíncrono |
 | 16-12 | v0.2.33 | **0.1.83** → **0.1.83.1** | sonda: 2 conflictos (ambos nuestros, no absorbidos); rebase real + gate completo: ctest con solo los 5 conocidos y la suite del servidor verde con 2 defectos nuevos **de upstream** reproducidos en el tag limpio (nuevo conjunto conocido de la era) | **adoptado**; `0.1.83.1` instalado y en producción desde el 16-12 21:43 |
-| 18-12 | v0.2.34 | 0.1.84 (sin construir) | sonda en seco sobre la rama de la era: 111 de 177 commits limpios, conflicto en 4 ficheros nuestros; 0 parches absorbidos; #879 sigue sin fix buscado en el rango | **EN EVALUACIÓN** (fase siguiente) |
+| 18-12 | v0.2.34 | 0.1.84 (sin construir) | sonda en seco de la serie completa (185 commits desde v0.2.33): 181 aplican limpios, 4 paradas — solo los 4 conocidos: SETTINGS.md, CMakeLists (stamp), settings-register.json, server.py; 0 parches absorbidos; #879 sigue sin fix buscado en el rango | **EN EVALUACIÓN** (fase siguiente) |
 
 Lo que este tramo añadió a la historia de la era:
 
@@ -301,7 +301,7 @@ real** y está en la entrada del 20-12 de [RESULTADOS.md](RESULTADOS.md).
 | paso | qué se hizo | gate / sonda | decisión |
 |---|---|---|---|
 | Fase A | sonda en seco sobre `v0.2.35` (595 commits sobre `.34`) | 0 parches propios absorbidos; #879 sigue sin fix; knobs nuevos sin usar (`STRATA_KV_AUTO_RESIDENT`, `SPEC_COST`…) | seguir adelante |
-| Fase B | re-plantar la serie sobre `v0.2.35` (rama `local/up13-rebase-0235`; 177 commits re-plantados) | los 4 conflictos conocidos: stamp (`--ours`), `server.py` (unión de imports), register/SETTINGS (regenerar con la herramienta) | — |
+| Fase B | re-plantar la serie sobre `v0.2.35` (rama `local/up13-rebase-0235`; 206 commits re-plantados) | los 4 conflictos conocidos: stamp (`--ours`), `server.py` (unión de imports), register/SETTINGS (regenerar con la herramienta) | — |
 | builds | dos árboles (mmB estándar y q4_lite para Qwen4) | `ninja` completo rc=0 | — |
 | gates | ctest + suite del servidor | ctest: solo los 5 fallos conocidos del baseline (comparar por nombre); py-serve **3177 OK / 0 defectos** | verdes |
 | componente | `0.1.85.1` instalado; los Qwen4 pasan al árbol `-0235-mmb-q4lite` | `--version` verificado | instalado |

@@ -13,9 +13,9 @@ como una sola cosa. No lo es — ver [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABL
 |---|---|---|
 | **brazo** | una configuración lanzada (motor + config + launcher + directorio propio) y, a la vez, una ejecución de un lado de un A/B. Decimos «brazo ON» y «brazo OFF» | [RESULTADOS.md](RESULTADOS.md) «El método»; `configs/0.1.87.2/` |
 | **era** | cada tramo de la serie con su base oficial y su motor: `v0.2.36` / `0.1.87.2` es la de ahora. Las cifras de una era **no** se comparan con las de otra | [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
-| **run1 / run2** | cada sesión del banco hace dos ejecuciones completas: `run1` es calentamiento y **se descarta**; `run2` es la que publicamos. Cuando una tabla dice «run1 daba la señal contraria», está contando que esa señal no era fiable | [RESULTADOS.md](RESULTADOS.md) «El método», línea 25 |
+| **run1 / run2** | cada sesión del banco hace dos ejecuciones completas: `run1` es calentamiento y **se descarta**; `run2` es la que publicamos. Cuando una tabla dice «run1 daba la señal contraria», está contando que esa señal no era fiable | [RESULTADOS.md](RESULTADOS.md) «El método», línea 28 |
 | **consola fría / bench limpio** | medir con la producción parada y los agentes parados: la sesión del asistente mueve ~10 tokens/s el bench del motor que la sirve | [skills/bench-limpio.md](skills/bench-limpio.md) |
-| **media / mediana** | dos varas distintas sobre los mismos datos. Las tablas de este repo dicen cuál usan; mezclarlas da cifras falsas | [RESULTADOS.md](RESULTADOS.md) línea 28-31 |
+| **media / mediana** | dos varas distintas sobre los mismos datos. Las tablas de este repo dicen cuál usan; mezclarlas da cifras falsas | [RESULTADOS.md](RESULTADOS.md) línea 31-34 |
 | **medida observacional** | lo que hizo el motor mientras trabajaba, leído de su propio registro. No es banco, no es comparable con un banco | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
 | **brazo-run publicado** | la unidad con la que contamos las muestras: una carpeta con su `run1`. Un contador de «series» no dice lo mismo | [benches/README.md](benches/README.md) |
 

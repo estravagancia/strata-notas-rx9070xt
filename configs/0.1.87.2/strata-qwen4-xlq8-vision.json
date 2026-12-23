@@ -1,5 +1,5 @@
 {
- "exe": "/home/estravagancia/Strata-upstream/build-rocm103d-0236-mmb-q4lite/strata",
+ "exe": "/home/estravagancia/Strata-upstream/build-rocm103d-0236b-mmb-q4lite/strata",
  "env": {
   "STRATA_ATTN_LANECELL": "0",
   "STRATA_PREFILL_WARM": "1",
@@ -7,7 +7,9 @@
   "STRATA_HIPBLASLT_TUNING": "/home/estravagancia/Strata-upstream/terminal/data/gfx1200-hipblaslt-100500.txt",
   "STRATA_ROUTE_WIN": "1",
   "STRATA_DISK_CACHE_ASYNC": "1",
-  "STRATA_JOURNAL_KV": "1"
+  "STRATA_JOURNAL_KV": "1",
+  "STRATA_ROUTE_TAIL_SKIP": "7",
+  "STRATA_ADAPT_MID": "1"
  },
  "args": [
   "--pack",
@@ -32,7 +34,7 @@
   "--kv",
   "int8",
   "--max-context",
-  "131072",
+  "262144",
   "--kv-resident",
   "32768",
   "--ple-io",
@@ -62,7 +64,9 @@
   "project",
   "--cvec-dir",
   "per-layer",
-  "--vision"
+  "--vision",
+  "--conversation-cache-min-free-mib",
+  "256"
  ],
  "tokenizer": "/home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl/tokenizer",
  "model_name": "qwen4-35b-a3b-ud-q8_k_xl",

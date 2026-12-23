@@ -240,7 +240,8 @@ ponga a 0». Es falsa para esta versión; la fuente manda sobre el registro.
 
 **Qué:** el espejo en disco dejaba de indexar en sesiones muy largas. Síntoma en producción: la
 captura se escribía y fallaba al commitear (`disk index exceeded reservation`), y el siguiente
-arranque encontraba `indexed 0 entries` → **prefill en frío completo, 46-47 s, dos veces**. La causa
+arranque encontraba `indexed 0 entries` → **prefill en frío completo (47 s una vez y 52 s en otros
+dos arranques)**. La causa
 estaba en nuestro subsistema: la reserva de la escritura completa añadía **1 MiB fijos por etapa** y
 el índice serializado de la entrada lo reventaba; la ruta del journal sí reservaba el tamaño real
 del índice, y esa asimetría delataba el bug.

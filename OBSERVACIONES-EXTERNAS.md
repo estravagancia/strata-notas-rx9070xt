@@ -74,6 +74,7 @@ Y hay algo que me gustaría comprobar con más profundidad: si las optimizacione
 
 
 https://chatgpt.com/s/t_6b2bb9fbdce48191a6a09504a89e1ef0
+
 He leído RESULTADOS.md y, después de entrar en detalle, mi opinión mejora en un aspecto y se vuelve más exigente en otro: el proyecto tiene bastante más rigor experimental del que sugería el README general, pero sus resultados también muestran que no todas las optimizaciones propias producen más velocidad.
 
 De hecho, creo que este documento es el más interesante del repositorio porque permite distinguir tres cosas que suelen mezclarse en proyectos de rendimiento:
@@ -167,9 +168,6 @@ GitHub
 
 4. La otra gran aportación: 220.000 tokens de contexto
 
-Komputronik Ultimate R790 [J02] Ryzen 7 | RX 9070 XT | 32GB | 2TB | W11H - Komputer - Morele.net
-
-Qwen3.8-Flash-NextがゲーミングPCで爆速に動く「Strata」登場 - PC Watch
 
 Para mí, este resultado es incluso más interesante desde el punto de vista de arquitectura.
 
@@ -189,9 +187,9 @@ Sin embargo, aquí aparece el gran enemigo: la RAM.
 
 La documentación registra:
 
-- Capturas que necesitan aproximadamente 15 KB por token.
+- Capturas que necesitan aproximadamente 15 KB por token. *(Nota 23-12: la medición publicada posterior da ~19 KB/token; la cifra única de 15,5 quedó abandonada en el propio registro.)*
 - Rechazos de capturas por falta de memoria libre.
-- Un episodio de OOM con cuatro procesos eliminados.
+- Un episodio de OOM: el contador `oom_kill` del kernel marcaba 4, pero es acumulado desde el arranque de la máquina y la fuente no lo atribuye a ese episodio. *(Corregido el 23-12: la reseña lo presentaba como cuatro procesos eliminados por un solo episodio.)*
 - Problemas de concurrencia cuando se mantienen siete sesiones.
 
 Es decir, la limitación empieza a desplazarse desde la GPU hacia la memoria del sistema y la gestión de sesiones.
@@ -642,6 +640,7 @@ Y hay una pregunta que considero decisiva para la siguiente etapa: ¿puede esta 
 
 
 https://chatgpt.com/s/t_6b2bba60a9e88191b6d230706689aea2
+
 Después de leer LO-QUE-NO-FUNCIONO.md (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/LO-QUE-NO-FUNCIONO.md?utm_source=chatgpt.com), diría algo que quizá sea más importante que todas las valoraciones anteriores:
 
 Este es el documento que más demuestra que el autor está haciendo ingeniería de verdad.
@@ -705,7 +704,7 @@ Resultado medido en la RX 9070 XT
 
 - Aproximadamente 95.000 millones de parámetros.
 - 16 GB de VRAM disponibles.
-- Aproximadamente un tercio de los expertos no residentes.
+- En 16 GiB caben solo 1.810-2.186 de 3.584 expertos (cerca de la mitad queda fuera de VRAM); alrededor de un tercio de los fallos de la caché se sirve por PCIe. *(Corregido el 23-12: la reseña decía «un tercio de los expertos no residentes» y desplazaba el objeto de la fracción.)*
 - Transferencias PCIe de 38–46 GB/s.
 
 Este experimento demuestra una cuestión fundamental: tener solamente 7.000 millones de parámetros activos por token no garantiza que un MoE sea rápido.
@@ -847,6 +846,7 @@ Documento: LO-QUE-NO-FUNCIONO.md (https://github.com/estravagancia/strata-notas-
 
 
 https://chatgpt.com/s/t_6b2bba7219e88191aec8c7ec54a8df5f
+
 He leído GLOSARIO.md (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/GLOSARIO.md?utm_source=chatgpt.com) y me parece una decisión documental muy acertada.
 
 Puede parecer el documento menos técnico de todos, pero cumple una función fundamental: evita que el lector interprete incorrectamente los resultados y las decisiones de ingeniería.
@@ -984,6 +984,7 @@ Eso sería el paso definitivo para pasar de un laboratorio personal muy bien doc
 
 
 https://chatgpt.com/s/t_6b2bba86864c81918e726a701ed30347
+
 Este documento me parece especialmente importante porque introduce algo que faltaba en los anteriores: un protocolo para interpretar correctamente la evidencia experimental.
 
 Después de leer README, RESULTADOS, ARQUITECTURA, LO-PROPIO, LO-QUE-NO-FUNCIONO y GLOSARIO, creo que COMO-LEER-UNA-TABLA.md es el documento que mejor protege al repositorio contra las conclusiones equivocadas.
@@ -1185,6 +1186,7 @@ Mi siguiente recomendación sería crear un REPRODUCIR.md que permita a un terce
 
 
 https://chatgpt.com/s/t_6b2bba9b88a4819182c2351ae09716a6
+
 Este documento es especialmente importante porque permite entender una cuestión que atraviesa prácticamente todo el proyecto: qué rendimiento se consigue gracias a la arquitectura y qué rendimiento depende de las particularidades de esta máquina concreta.
 
 Después de leer HARDWARE.md, creo que es uno de los documentos más útiles para valorar la reproducibilidad del proyecto. También contiene una de las advertencias más serias de todo el repositorio.
@@ -1408,6 +1410,7 @@ Documento original: HARDWARE.md (https://github.com/estravagancia/strata-notas-r
 
 
 https://chatgpt.com/s/t_6b2bbab222c08191bdf30ccfe21faeba
+
 He leído LO-QUE-FUNCIONO.md (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/LO-QUE-FUNCIONO.md?utm_source=chatgpt.com) y creo que este documento completa una pieza que faltaba en el análisis.
 
 Si LO-QUE-NO-FUNCIONO.md muestra la capacidad de descartar hipótesis, este documento muestra algo distinto: la capacidad de convertir experimentos exitosos en componentes estables de producción, manteniendo su procedencia y verificando que no introducen regresiones.
@@ -1708,6 +1711,7 @@ Mi veredicto global: ya no describiría este repositorio simplemente como un pro
 
 
 https://chatgpt.com/s/t_6b2bbac84c008191bdbd9b77aaf61b64
+
 Este documento cambia bastante mi percepción del proyecto. No tanto por sus cifras, sino porque introduce algo que no habíamos visto con tanta claridad: la historia de cómo una necesidad doméstica terminó convirtiéndose en un proyecto de ingeniería experimental.
 
 He leído COMO-EMPEZO-ESTO.md (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/COMO-EMPEZO-ESTO.md?utm_source=chatgpt.com).
@@ -1737,10 +1741,6 @@ Me gusta este origen porque no parte de una investigación académica ni de un p
 2. Tres descubrimientos que cambiaron el proyecto
 
 A. El modelo no necesita caber entero en la GPU
-
-Komputronik Ultimate R790 [J02] Ryzen 7 | RX 9070 XT | 32GB | 2TB | W11H - Komputer - Morele.net
-
-morele.net (https://www.morele.net/komputer-komputronik-ultimate-r790-j02-ryzen-7-rx-9070-xt-32gb-2tb-w11h-15672035/?utm_source=chatgpt.com)
 
 El modelo de 83,6 GB no cabe en los 16 GB de VRAM.
 
@@ -1930,9 +1930,10 @@ Mi recomendación: conservaría este documento prácticamente tal como está. Lo
 
 
 https://chatgpt.com/s/t_6b2bb863a34c8191b9377ad3f8852662
+
 Este documento me parece uno de los más importantes para evaluar la credibilidad del proyecto. De hecho, después de leerlo, creo que es el que mejor demuestra una cualidad del autor: sabe reconocer el trabajo de otros desarrolladores y delimitar con bastante precisión qué ha aportado él mismo.
 
-He revisado las 164 líneas de CREDITOS.md (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/CREDITOS.md?utm_source=chatgpt.com).
+He revisado las 164 líneas de CREDITOS.md (entonces 164; al revisar esta página el 23-12 son 189) (https://github.com/estravagancia/strata-notas-rx9070xt/blob/master/CREDITOS.md?utm_source=chatgpt.com).
 
 Y hay bastante más que una lista de agradecimientos: es prácticamente un registro de procedencia del código, las ideas, los parches y las decisiones técnicas.
 

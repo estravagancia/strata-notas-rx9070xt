@@ -440,8 +440,8 @@ hasta ese momento era 94.000-131.000).
 
 Por segmentos largos: el 00:22→01:08 (n=148, contexto hasta 168.804, varias conversaciones)
 p5 59,2 y p50 73,3 con cero lentas; la conversación principal en dos tramos separados por un
-reinicio — 01:08→01:38 (n=57, de 169k a 222k): p5 52,8, p50 63,2; 01:38→cierre (n=20, de 222k
-a 228k): p5 47,6, p50 65,6; en los tres, cero generaciones por debajo de 45. La única de la
+reinicio — 01:08→01:38 (n=57, de 169k a 222k): p5 52,8, p50 63,2; 01:38→cierre (n=17 turnos
+sobre contexto ≥220k, hasta 227.876): p5 46,1, p50 58,1; en los tres, cero generaciones por debajo de 45. La única de la
 noche (43,7) cayó en el tramo corto de las 00:11. Es la cola más estrecha medida en esta caja, a
 más del doble de contexto que cualquier época anterior; noviembre tuvo colas similares pero a
 ~86.000 tokens y otra configuración.
@@ -450,9 +450,10 @@ más del doble de contexto que cualquier época anterior; noviembre tuvo colas s
 50,2 s (3.373 tok/s) y 221.955 en 66,9 s (3.318). Regla práctica: **segundos ≈ tokens ÷ 3.300**,
 plano hasta 222k. Por debajo de ~100k la caché de conversación en disco seguía funcionando
 (restauraciones de 69.777 tokens en 0,54 s y de 92.159 en 0,70 s); a partir de ~170k la guarda de
-RAM rechaza la foto (335 rechazos «RAM floor admission refused», pide ~3,2 GiB) y cada reinicio
+RAM rechaza la foto (620 rechazos «RAM floor admission refused» en toda la noche; 309 en
+el proceso largo de 01:38:46; pide ~3,2 GiB) y cada reinicio
 paga el prefill entero. Decisión de la caja: **asumirlo** — el coste solo aparece al reiniciar;
-los turnos cálidos a 224k siguen leyendo solo el delta (18-436 tokens) en 0,45-1,6 s.
+los turnos cálidos a 224k siguen leyendo solo el delta (15-436 tokens) en 0,44-1,6 s.
 
 **Y el techo de contexto, para subirlo.** Con el techo anterior de 131.072, la conversación que lo
 cruzaba perdía el prefijo a mitad de sesión («157.790 tokens = 0 reused», 49 s) y cada turno
@@ -460,8 +461,8 @@ extra lo pagaba. Subirlo a 236.000 hizo que el mismo tráfico se sintiera como e
 corta. Lección registrada: con ventana K/V elástica **se paga por uso, no por techo**; techo generoso
 y vigilar el decode y la guarda de RAM, no el número del techo.
 
-**Salud**: cero non-finite (#879) en todos los tramos, cero rechazos del journal KV, `waited` = 11
-(válvula ADR-U10 normal), cero alarmas de crecimiento. La cache de expertos subió del 70-77 % del
+**Salud**: cero non-finite (#879) en todos los tramos, cero rechazos del journal KV, `waited` = 21
+en la noche (11 en el proceso previo al reinicio + 10 en el de 01:38:46; válvula ADR-U10 normal), cero alarmas de crecimiento. La cache de expertos subió del 70-77 % del
 arranque a máximos del 86 % en la sesión larga; las lecturas K/V acertaron VRAM un 84-98 % y el
 resto se sirvió de RAM sin caídas perceptibles de velocidad.
 
@@ -576,7 +577,8 @@ escribía. Autorías completas en [CREDITOS.md](CREDITOS.md).
 
 En la conversación viva de la caja, a ~163k tokens, la captura en disco se escribía y fallaba al
 commitear (`disk index exceeded reservation`); el siguiente arranque encontrabas
-`indexed 0 entries` y **pagabas el prefill en frío completo: 46-47 s, dos veces**. La causa estaba
+`indexed 0 entries` y **pagabas el prefill en frío completo: 47 s una vez y 52 s en otros dos
+arranques**. La causa estaba
 en nuestro propio subsistema: la reserva de la escritura completa usaba **1 MiB fijos por etapa** y
 el índice serializado de la entrada lo reventaba; la ruta del journal sí reservaba el tamaño real
 del índice, y esa asimetría delataba el bug.
@@ -595,7 +597,7 @@ estuviera en producción; `0.1.87.1` queda como vuelta atrás.
 Un MoE de 95 B con ~7 B activos por token, probado como posible modelo de un cliente de código.
 Con prompt corto: **2,7 tok/s estables** (388 tokens en 160 s, desde el token ~10). El prefill del
 contexto residente de ese cliente (**44.318 tokens**) no terminaba en más de 110 s; en el log, cada
-superchunk pedía 1,95 GiB prestados y desalojaba el 32 % del charco caliente. Motivo coherente con
+superchunk desalojaba el 32 % del charco caliente. Motivo coherente con
 sus propios registros: en 16 GiB caben **1.810-2.186 de 3.584 expertos**, así que cerca de un tercio
 de los fallos se sirve por PCIe a los 38-46 GB/s que mide la caja. **La cifra de su documentación no
 transfiere**: el propio motor publicó 58-67 tokens/s para este modelo en una **RTX 3090 (24 GiB)** con
@@ -787,7 +789,7 @@ v0.2.11 + CacheKV + IL-mmvq). **No comparar estas tablas con las de arriba.**
 | `-iqpc0` (24-10) | 0.1.49 | **78,1** | 1.924,1 | 2.375,1 | control A/A del día del popcount |
 | `-iqpc1` (24-10) | 0.1.49 | 76,9 | 1.926,2 | 2.384,3 | + `STRATA_IQ_POPCOUNT=1` → descartado |
 | `-iq3-0150` (25-10) | **0.1.50** | 77,8 | **1.949,3** | **2.385,5** | motor oficial → **neutral, adoptado** |
-| `-iqgather` (25-10) | 0.1.50 | 76,7 | 1.949,9 | 2.385,5 | + `STRATA_IQ_GATHER=1` → descartado |
+| `-iqgather` (25-10) | 0.1.50 | 77,2 | 1.949,7 | 2.383,0 | + `STRATA_IQ_GATHER=1` → descartado |
 
 Lecturas honestas:
 
@@ -1009,7 +1011,7 @@ en otro puerto
 ([benches/0.1.57.x/muestras/long-0.1.57.90-iq3s/](benches/0.1.57.x/muestras/long-0.1.57.90-iq3s/): media
 3.163,4, rango 3.156,7-3.172,5). Ojo con la comparación: en esa ejecución quedaban ~8,8 GiB
 libres de RAM al arrancar (en la del 12-11, ~9,8) y el motor bajó solo el tamaño de chunk
-de prompt de 16.384 a 8.192; en ese mismo run el 16K dio 3.220 tok/s, un 6,7 % por debajo
+de prompt de 16.384 a 8.192; en ese mismo run el 16K dio 3.220 tok/s, un 7 % por debajo
 del valor de la tabla. El 32K hay que leerlo como **cota baja** en esas condiciones de
 memoria. Aun así supera en ~3,4 % al 3.055,5 de la config anterior con IQ3_XXS y anillo
 profundo (05-11). El resto de métricas de esa ejecución cuadra con la tabla: chat 88,4 de

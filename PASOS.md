@@ -74,7 +74,7 @@ caja (no cabe con contexto largo) y se vuelve a IQ3_S.
 
 ## 08–14-12 — Hasta v0.2.31 (motores `0.1.77`, `0.1.80`, `0.1.80.1`)
 
-`.77` (v0.2.29): sonda con 74 de 76 commits sin conflicto y A/B plano. v0.2.30 se sondea en
+`.77` (v0.2.29): sonda: serie de 74 commits, 73 aplicados y 2 paradas; A/B plano. v0.2.30 se sondea en
 seco (101/101 sin conflictos) y **no se promociona**: el motor no aportaba nada. `.80`
 (v0.2.31): rebase real **103 commits, 0 conflictos**, suites verdes, A/B plano → adoptado.
 Sobre él se re-porta el escritor de disco **asíncrono** (`STRATA_DISK_CACHE_ASYNC`, único
@@ -150,7 +150,7 @@ guardas; esperar a v0.2.35+. Detalle completo en el tercer addendum de
 ## 19-12 — v0.2.35, adoptada el día que salió; la ventana K/V elástica encendida
 
 Por primera vez no esperamos: la Fase A sobre `v0.2.35` (595 commits sobre `.34`) no encontró
-ningún parche propio absorbido, y el re-plantado de la serie (177 commits, rama
+ningún parche propio absorbido, y el re-plantado de la serie (206 commits, rama
 `local/up13-rebase-0235`) tropezó solo con los 4 conflictos conocidos (stamp, `server.py`,
 registro y SETTINGS). Gates completos verdes —ctest con solo los 5 fallos conocidos,
 **py-serve 3177 OK / 0 defectos**— y el motor `0.1.85.1` instalado. El A/B de era contra
