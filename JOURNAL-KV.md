@@ -12,6 +12,11 @@ que son el material de la crónica.
 > las tablas en [RESULTADOS.md](RESULTADOS.md) y el método para leer el registro en
 > [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md).
 
+Estado: implementado de diseño a gates (F1–F6), nuestro, y **hoy acoplado al motor del árbol**.
+Lo que existe y cómo se verifica está en [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md); la idea de
+usarlo fuera de Strata (propuesta, no construida) en
+[JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
+
 ## Qué es
 
 Un subsistema nuestro: en vez de reescribir la caché entera en disco cada turno, añade el trozo
@@ -209,6 +214,8 @@ pemwong; y la receta `spec5kv16` es de PolyStrata.
 | Qué | Dónde |
 |---|---|
 | Definición en una línea | [GLOSARIO.md](GLOSARIO.md), entrada «journal KV» |
+| Base verificable de lo que existe (formato, cadena, índice, recuperación, pruebas) | [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md) |
+| Propuesta de usarlo fuera de Strata (no construida, sin medir ni presupuestar) | [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md) |
 | Arquitectura, diagrama con la rama de rechazo y riesgos conocidos | [ARQUITECTURA.md](ARQUITECTURA.md), «por qué el journal KV es un subsistema y no un apaño» |
 | Diseño y plan, en markdown (fases F1–F6) | [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) — los dos primeros parches |
 | Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y la serie [series-engine-v0.2.36.patch](patches/era-actual/) |
@@ -245,6 +252,8 @@ pemwong; y la receta `spec5kv16` es de PolyStrata.
 - [ ] **Identidad por contenido**: la idea transferible nº 1 ([LO-PROPIO.md](LO-PROPIO.md)); exige
   separar «esta entrada no es compatible» de «esta entrada se va»
   ([ARQUITECTURA.md](ARQUITECTURA.md)).
-- [ ] **Desacoplarlo del motor** (dirección del 23-12, en [ARQUITECTURA.md](ARQUITECTURA.md)): una
-  interfaz de almacenamiento estable y pruebas de recuperación propias permitirían reutilizarlo en
-  otros motores de inferencia. Sería trabajo de motor: sin medir y sin presupuestar.
+- [ ] **Desacoplarlo del motor** (dirección del 23-12, en [ARQUITECTURA.md](ARQUITECTURA.md)):
+  una interfaz de almacenamiento estable y pruebas de recuperación propias permitirían reutilizarlo
+  en otros motores de inferencia. Sería trabajo de motor: sin medir y sin presupuestar. La
+  propuesta, sus prerrequisitos y la ficha para portarlo están en
+  [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).

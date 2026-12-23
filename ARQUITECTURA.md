@@ -135,7 +135,9 @@ motor**. Hoy el journal es nuestro de diseño a gates, pero vive acoplado al ár
 componente independiente —interfaz de almacenamiento estable y pruebas de recuperación propias—
 podría reutilizarlo otros motores de inferencia, no solo Strata en esta máquina. Sería trabajo de
 motor (en `~/Strata-upstream`), no de estas notas: no está medido ni presupuestado, y hasta que se
-mida, esto no cuenta como plan.
+mida, esto no cuenta como plan. La propuesta, sus prerrequisitos en esta caja y la ficha para
+portarlo están en [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md); la base de lo que
+existe, en [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md).
 
 Si quieres leer el código: los diffs de nuestra serie están en [patches/era-actual/](patches/era-actual/)
 (series acumuladas sobre la base actual y el journal fase a fase) y el árbol de trabajo es
