@@ -48,7 +48,9 @@
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Nosotros portamos esas mejoras a nuestra base, abrimos las
   familias de kernels a HIP y añadimos el control de paridad; el porteo lo verificamos aquí
-  bit a bit. No está enviado a Strata.
+  bit a bit. Su autor sí lo envió arriba: PR [Niko1221/Strata#4942](https://github.com/Niko1221/Strata/pull/4942)
+  abierta por bsorensen110 el 01-11 (verificado por web el 23-12; estado de merge sin sondear).
+  Nuestro porteo —la variante «mmB»— no está enviado a Strata.
 - **Parche CacheKV** (el motor `0.1.57.90`): es trabajo de **kinoyu-ai**, fork público
   [github.com/kinoyu-ai/Strata-CacheKV-kinoyu](https://github.com/kinoyu-ai/Strata-CacheKV-kinoyu).
   Nosotros solo lo aplicamos sobre una etiqueta concreta y lo medimos; el diff que publicamos
@@ -121,11 +123,22 @@
   (wheels `nightly.repo.amd.com`, instalados aparte y apuntados con `lib_dirs`, sin
   recompilar el motor) y la tabla `gfx1200-hipblaslt-100500.txt` regenerada en esta caja
   con el afinador de Strata (168 filas). Ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
-  Sin ROCm en el sistema.
+  Sin ROCm en el sistema. Actualización 23-12: el wheel `10.3.0a20261030` **ya no existe en
+  ningún índice público de AMD** (los índices nightly se podan: barrido de feeds del 21-12,
+  el máximo vivo era 10.1.0a20260822 en `whl-multi-arch`). La versión no es reproducible
+  desde cero: la única copia es la de disco (`~/Strata-data/rocm-10.3`, 4,4 GB, y el venv
+  `~/Strata/.venv-rocm103`, 7,9 GB), y desde el 23-12 ambas van al respaldo USB
+  (`bench/backup-files.sh` del repo Strata-upstream las cubre). Los builds no descargan
+  ROCm: el CMake apunta directamente al bundle (`…/rocm-10.3/devel/_rocm_sdk_devel/lib/llvm/bin/clang++`).
 - **llama.cpp**: fijado en `3cf03257` (el pin del repositorio Strata de aquella rama).
 - **Modelos**: en la caja hay **dos** modelos, y solo esos dos. En producción,
   **Qwen3.8-Flash-Next** en cuantización **IQ3_S** (lo es desde el 12-11), con los packs
-  `…-GSQ-RCO-…` descargados por el propio setup de Strata. El segundo, como familia
+  `…-GSQ-RCO-…` descargados por el propio setup de Strata. Procedencia exacta de los ficheros
+  (verificada el 23-12 contra la API LFS de HF): son los `IQ3_S/*` de
+  [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
+  (3,50 bpw, método GSQ+RCO, arXiv 2604.18556 / 2605.00649); los tamaños de ambos shards
+  coinciden exactamente. SHA-256 esperados según la API LFS: `4c1eb2ce…` (shard 1) y
+  `316b46f3…` (shard 2); cotejo `sha256sum` local: pendiente. El segundo, como familia
   alternativa, es **Qwen4-35B-A3B** (párrafo más abajo). Lo que **ya no está en la caja**:
   **IQ3_XXS**, la cuantización pequeña, que fue la producción del 20-10 al 12-11 y sirvió como
   brazo de control en las series de octubre y noviembre. Sondeado el 21-12:
@@ -163,14 +176,15 @@ Lo que se sabe y lo que no; los huecos no se rellenan por suposición:
 | Pieza | Procedencia | Licencia |
 |---|---|---|
 | Strata (motor, servidor, utilidades) | Niko1221 y contribuidores | **MIT** (documentada) |
-| Parche CacheKV | fork de kinoyu-ai; el diff publicado lleva el autor original en el commit | no documentada en el repo |
-| IL-mmvq (ruta HIP, variante mmB) | fork de bsorensen110; el porteo y el control de paridad son nuestros | no documentada en el repo |
-| Guardas anti-bucle | fork de AlligatorDan; el porte es nuestro | no documentada en el repo |
+| Parche CacheKV | fork de kinoyu-ai; el diff publicado lleva el autor original en el commit | **MIT** — hereda la de Strata; `gh api repos/kinoyu-ai/Strata-CacheKV-kinoyu` → `MIT` (23-12) |
+| IL-mmvq (ruta HIP, variante mmB) | fork de bsorensen110; el porteo y el control de paridad son nuestros; el autor abrió PR arriba (#4942) | **MIT** — `gh api repos/bsorensen110/Strata` → `MIT` (23-12) |
+| Guardas anti-bucle | fork de AlligatorDan; el porte es nuestro | **MIT** — `gh api repos/AlligatorDan/Strata-7900XTX` → `MIT` (23-12) |
 | `STRATA_ROUTE_TAIL_SKIP=7` | opción del propio motor; la pista y el valor, del fork de pemwong | Strata (MIT) |
 | Journal KV, arreglo del índice, series acumuladas | nuestros, de principio a fin (genealogía exacta, con citas de la sesión donde nació: [JOURNAL-KV.md](JOURNAL-KV.md)) | siguen a Strata; sin licencia propia declarada |
 | Pesos de NemoChonk | Mistral | **Mistral 5 Ecosystem** (documentada) |
-| Pack Ultra de NemoChonk y packs IQ3_S/IQ3_XXS | strata-engine / setup de Strata | no documentada en el repo |
-| Qwen4-35B-A3B UD-Q8_K_XL | cuantización de Unsloth; los derivados se prepararon en esta caja | no documentada en el repo |
+| Pack Ultra de NemoChonk | strata-engine (los mantenedores de Strata en HF) | no documentada en el repo |
+| Packs GSQ-RCO (IQ3_S en uso; IQ3_XXS ya no está en la caja) | ISTA-DASLab — [Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) | **Qwen Community License 1.0** — la ficha dice que los pesos «heredan la licencia de la base» y la base ([Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)) la declara en su cardData. El tag HF del repo GGUF dice `apache-2.0` y **contradice el texto de la ficha**: vale el texto (verificado 23-12) |
+| Qwen4-35B-A3B UD-Q8_K_XL | cuantización de Unsloth; los derivados se prepararon en esta caja | **Apache-2.0** — la declara la base ([Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), HF cardData) y la metadata del GGUF (`general.license=apache-2.0`, `general.quantized_by=Unsloth`) (verificado 23-12) |
 | Dirección de negativa (cvec) | pesos de huihui-ai, publicados por alesha-pro | no documentada en el repo |
 | Vocabularios de borradores | nuestros, de corpus de chats en español | nuestros |
 
@@ -178,8 +192,12 @@ Lo que se sabe y lo que no; los huecos no se rellenan por suposición:
 (por ejemplo el de CacheKV); las series acumuladas (`series-*.patch`) son nuestras, y el mapa
 «qué hace / estado» de cada generación está en [patches/README.md](patches/README.md) — ojo: un
 `.patch` descargado suelto no se lleva el README encima, así que ahí donde haga falta, el crédito
-que viaja solo es el del commit. **Los huecos de licencia** (marcados arriba como «no documentada»)
-exigen sondear la fuente de cada pieza antes de reutilizarla; este repo todavía no los ha sondado.
+que viaja solo es el del commit. **Huecos de licencia sondeados el 23-12**: los tres forks
+(kinoyu-ai, bsorensen110, AlligatorDan) heredan **MIT** de Strata, verificado
+con `gh api repos/<fork>` → `license.spdx_id: MIT`. Las dos familias de pesos en uso tienen
+licencia documentada en su fuente (Qwen Community 1.0 / Apache-2.0, filas arriba).
+**Quedan sin sonda**: el pack Ultra de NemoChonk y la dirección de negativa (huihui-ai a través
+de alesha-pro).
 
 Los parches C1/C2 están **preparados pero no enviados** a Strata; si algún día se
 publican arriba, aquí se enlazará el hilo correspondiente. Las notas de los motores
