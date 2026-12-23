@@ -1,0 +1,102 @@
+{
+ "segments": [
+  {
+   "name": "code",
+   "first_line": 0,
+   "end_line": 999
+  },
+  {
+   "name": "docs",
+   "first_line": 999,
+   "end_line": 1998
+  },
+  {
+   "name": "english",
+   "first_line": 1998,
+   "end_line": 2997
+  },
+  {
+   "name": "multilingual",
+   "first_line": 2997,
+   "end_line": 3996
+  },
+  {
+   "name": "agent",
+   "first_line": 3996,
+   "end_line": 4995
+  }
+ ],
+ "config": "bench/qq-qwen4-tailskip-ref.json",
+ "args": [
+  "/home/estravagancia/Strata-upstream/build-rocm103d-0236b-mmb-q4lite/strata",
+  "--serve",
+  "--pack",
+  "/home/estravagancia/Strata-data/packs/qwen4-35b-a3b-ud-q8_k_xl",
+  "--native",
+  "/home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf",
+  "--native-dense-gguf",
+  "/home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/trunk40.gguf",
+  "--ple-gguf",
+  "/home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/Qwen4-35B-A3B-PLE-Q8_0.gguf",
+  "--expert-profile",
+  "/home/estravagancia/Strata-data/models/Qwen4-35B-A3B-UD-Q8_K_XL/expert-profile-40x256.bin",
+  "--expert-profile-save",
+  "/home/estravagancia/Strata-upstream/bench/qq-20261223/profile-save-ref.bin",
+  "--conversation-cache-dir",
+  "/home/estravagancia/Strata-data/kv-disk/qq-qwen4-tailskip-ref",
+  "--conversation-cache-persist",
+  "--ple-io",
+  "direct",
+  "--vram-reserve-mib",
+  "1280",
+  "--mtp-draft-vocab",
+  "/home/estravagancia/Strata-data/mtp/rt/draft_vocab.bin",
+  "--draft",
+  "dflash2",
+  "--draft-model",
+  "/home/estravagancia/Strata-data/dflash2/qwen4-35b-a3b-dflash2.q4_0-selq4.pack",
+  "--draft-fallback",
+  "none",
+  "--draft-tap",
+  "block-input",
+  "--spec",
+  "4",
+  "--draft-conf",
+  "0.35",
+  "--control-vector-scaled",
+  "/home/estravagancia/Strata-upstream/terminal/data/experimental-speed-projection/qwen4-35b-cvec.gguf:1.0",
+  "--control-vector-layer-range",
+  "8",
+  "33",
+  "--cvec-mode",
+  "project",
+  "--cvec-dir",
+  "per-layer",
+  "--conversation-cache-min-free-mib",
+  "256",
+  "--expert-cache",
+  "1",
+  "--adapt-every",
+  "100000",
+  "--pcie-frac",
+  "0",
+  "--suffix-draft",
+  "0",
+  "--prompt-cache",
+  "0",
+  "--kv",
+  "fp16",
+  "--max-context",
+  "1512",
+  "--short-read",
+  "1064",
+  "--prefill",
+  "512"
+ ],
+ "env": [],
+ "expert_cache_lines": [
+  "strata generate: expert cache 1 slots, 0.00 GiB of VRAM; policy is",
+  "strata serve: decode expert cache hit rate: 0.0% (0 hits / 320 lookups)",
+  "strata serve: decode expert cache hit rate: 0.0% (0 hits / 320 lookups)"
+ ]
+}

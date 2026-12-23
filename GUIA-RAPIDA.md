@@ -62,7 +62,7 @@ propia.
 |---|---|---|
 | Qwen3.8-Flash-Next **IQ3_S** | **producción** desde el 12-11 | referencia del 22-12 (chat 88,6) y A/B del tail-skip del 21-12 (90,1) en [RESULTADOS.md](RESULTADOS.md); medida viva del 20-12 (227.876 tokens) |
 | Qwen3.8-Flash-Next **IQ3_XXS** | producción histórica (20-10 → 12-11) y brazo de control; el `.gguf` ya no está en la caja (sondeado el 21-12) | [CREDITOS.md](CREDITOS.md) (apartado de modelos) y las series de octubre-noviembre en [benches/0.1.57.x/](benches/0.1.57.x/) |
-| **Qwen4-35B-A3B UD-Q8_K_XL** (cuantización de Unsloth) | familia alternativa del usuario; drafter DFlash2 w4 desde el 17-12 | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A12: w4 sobre MTP, chat +3,8 %, agente +2,0 %, relectura 32K +3,3 % |
+| **Qwen4-35B-A3B UD-Q8_K_XL** (cuantización de Unsloth) | familia alternativa del usuario; drafter DFlash2 w4 desde el 17-12; **desde el 23-12 recibe la receta completa de la era** (árbol `0236b` con el arreglo del índice, techo 262.144, tail-skip adoptado para la familia) | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A12 (w4 sobre MTP: chat +3,8 %, agente +2,0 %) y [RESULTADOS.md](RESULTADOS.md) «Qwen4 al día con la receta completa»: par de recetas +6,46 % chat (no es de una sola variable), control de calidad del knob 91,43 %/KL 0,0817 y la serie de restores 25.494→174.162 tokens |
 | **NemoChonk-Nano-95B-A7B** (pack Ultra de strata-engine) | descartado el 20-12 | [RESULTADOS.md](RESULTADOS.md): con prompt corto, 2,7 tok/s estables |
 | **Muse-Glimmer-1.5-30B** (ISTA GSQ-RCO) | descartado el 22-12 por aritmética, sin abrir banco | [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) |
 

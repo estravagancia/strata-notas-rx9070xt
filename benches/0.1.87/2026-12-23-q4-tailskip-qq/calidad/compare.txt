@@ -1,0 +1,8 @@
+reference: /home/estravagancia/Strata-upstream/bench/qq-20261223/ref.tsv
+run                                      segment         pos    top1       KL   KL p99     PPL PPL ref
+run.tsv                                  code            999  97.00%  0.01714      nan   1.936   1.957
+run.tsv                                  docs            999  90.69%  0.03651      nan   8.628   8.632
+run.tsv                                  english         999  87.79%  0.06167      nan   5.610   5.512
+run.tsv                                  multilingual    999  94.59%  0.03434      nan   2.993   3.023
+run.tsv                                  agent           999  87.09%  0.25898      nan  31.490  29.761
+run.tsv                                  all            4995  91.43%  0.08173   1.6186   6.154   6.090

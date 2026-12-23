@@ -77,6 +77,10 @@ porque la portada enlaza y no repite cifras.
   jornada y la restauración más grande medida.
 - **Una línea de entorno que cambia el ruteo de expertos** → [RESULTADOS.md](RESULTADOS.md), la
   pareja del `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
+  Su réplica del 23-12 en la familia alternativa (**+6,46 % en chat**, Qwen4) está en la misma
+  sección y **no la sacamos como anuncio**: esa pareja no es de una sola variable (también
+  cambiaron binario y techo) y la palanca ya está anunciada con su pareja limpia. Lo que sí
+  cambia con la réplica es el estado del knob: adoptado como definitivo para toda la familia.
 
 ## Si alguien retoma esto
 

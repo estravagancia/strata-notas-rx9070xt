@@ -1,0 +1,7 @@
+Extracto exacto de la evidencia del arreglo del índice en la geometría q4_lite. Fuente real: el log del brazo ON de la pareja (el campo `log` del config), no el stdout del serve ni los logs cortos de esta carpeta — esa confusión de canal quedó registrada en la caja de trabajo como defecto a corregir del guion.
+
+bench/bench-qwen4-xl-al-on.log (copia en ../2026-12-23-0009-q4-al-on/ no existe este log: la fuente es la caja de trabajo; re-auditoría con el mando pegado):
+846:strata serve: conversation cache: parked 148575 tokens in 331.0 ms; parked=3 bytes=5381576664 evictions=0 snapshot_bytes=2225766140 reused_kv_bytes=0
+1161:strata serve: persistent disk cache: indexed 8 entries, 12818817320 bytes; payloads validated on reuse
+
+Cero `exceeded reservation`: buscado con grep "exceeded reservation" en los tres logs de esta carpeta (replay-1, serve-1, serve-2) → sin coincidencias; y el progreso del replayer hasta 153.243 está en replay-1.log (línea final: FIN replayer).

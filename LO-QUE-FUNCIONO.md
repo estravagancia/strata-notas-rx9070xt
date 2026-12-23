@@ -164,6 +164,12 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > puntual, no una cota. El proceso está acotado por su arranque (`2026-12-22 14:49:27`) y su banner de
 > salida; la comparación con el prefijo en frío usa la tasa medida en otro motor y otra fecha, y así queda
 > declarada.*
+>
+> **La misma palanca en la familia Qwen4, serie de escala (23-12, árbol `0236b` q4_lite):** cuatro
+> reinicios reales del brazo devolvieron **25.494 tokens en 87,2 ms → 121.658 en 255,6 ms → 141.391 en
+> 361,7 ms → 174.162 en 440,1 ms**: coste lineal con el tamaño, sin saltos, y la generación se mantuvo
+> plana (mediana ~95 tok/s de 25k a 179k de contexto). Su ficha con los registros, en
+> [RESULTADOS.md](RESULTADOS.md) («Qwen4 al día con la receta completa»).
 
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
@@ -236,6 +242,20 @@ para exonerarlo de otro fenómeno (copias literales largas): ver
 **Trampa que costó tiempo:** la nota del registro de knobs decía que el flag está «ON salvo que se
 ponga a 0». Es falsa para esta versión; la fuente manda sobre el registro.
 
+**Ampliado a toda la familia (23-12):** la pregunta «¿podemos aplicar a Qwen4 los extras?» llevó a
+construir el árbol `0236b` de la geometría `q4_lite` (que no llevaba ni el arreglo del índice) y a
+medir allí. El control de calidad del solo knob en Qwen4 reproduce el perfil aceptado: top-1
+**91,43 %** / KL medio **0,0817** / PPL +1,05 % sobre el set fijo de 4.995 posiciones (tabla
+segmento a segmento en [RESULTADOS.md](RESULTADOS.md); `compare.txt` en
+[benches/0.1.87/2026-12-23-q4-tailskip-qq/](benches/0.1.87/2026-12-23-q4-tailskip-qq/)). La
+pareja de velocidad de esa familia **no es de una sola variable** (también cambiaron binario y
+techo), así que su +6,5 % de chat se lee como mejora de la receta completa, no del knob. Con la
+calidad medida y cinco días de uso real en el otro modelo, el usuario adoptó el knob **como
+definitivo para toda la familia**: ya no se trata como experimental. Trampa nueva de
+herramienta: en el control de calidad, el entorno interno de la herramienta pisa el env del config
+y fija el knob a 0 — lo único que lo enciende es su flag `--env`; el primer intento dio dos
+salidas byte-idénticas (top-1 100 %, KL 0) y quedó registrado como intento inválido.
+
 ## A15. Encontrar un fallo nuestro usándolo, y cerrarlo con el mismo método de siempre (21-12, `0.1.87.2`)
 
 **Qué:** el espejo en disco dejaba de indexar en sesiones muy largas. Síntoma en producción: la
@@ -253,6 +273,15 @@ extendida turno a turno hasta ~170k): último éxito `committed 130801`, primer 
 ejecución dirigida con el binario reconstruido → **0 fallos (antes 102)**, `committed 149675` y
 62/62 capturas. Promovido a componente instalado (`0.1.87.2`) para que estuviera en producción, con
 la versión anterior conservada como vuelta atrás.
+
+**Promovido también a la familia Qwen4 (23-12):** la evaluación de esa familia encontró que su
+binario `q4_lite` era **anterior al arreglo** (sonda de `mtime` del ejecutable frente al commit);
+se construyó el árbol `0236b` con el arreglo y se validó en el árbol nuevo con el mismo método:
+replayer extendido hasta `último prompt=153243` — cruza la frontera ~131k donde el binario viejo
+fallaba — y tras reinicio `persistent disk cache: indexed 8 entries, 12.818.817.320 bytes`, con
+**cero** `exceeded reservation`. En esta familia queda por observar la reutilización efectiva en
+una sesión larga posterior (se leerá como línea `reused` en el uso real). Artefactos de la
+validación en [benches/0.1.87/2026-12-23-q4-tailskip-qq/](benches/0.1.87/2026-12-23-q4-tailskip-qq/).
 
 **Qué deja como método:** nuestros subsistemas se auditan igual que las ideas ajenas —reproducir con
 material real, acotar la frontera, arreglar mínimo, verificar en dos niveles— y exportar la
