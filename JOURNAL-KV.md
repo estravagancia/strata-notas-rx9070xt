@@ -217,7 +217,7 @@ pemwong; y la receta `spec5kv16` es de PolyStrata.
 | Base verificable de lo que existe (formato, cadena, índice, recuperación, pruebas) | [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md) |
 | Propuesta de usarlo fuera de Strata (no construida, sin medir ni presupuestar) | [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md) |
 | Arquitectura, diagrama con la rama de rechazo y riesgos conocidos | [ARQUITECTURA.md](ARQUITECTURA.md), «por qué el journal KV es un subsistema y no un apaño» |
-| Diseño y plan, en markdown (fases F1–F6) | [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) — los dos primeros parches |
+| Diseño y plan, en markdown: plan de **5 fases** (F1–F5, siendo F5 el despliegue) | [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) — los dos primeros parches. La F6 no tiene plan en markdown: entró después, como parche adicional (0007 en [journal-kv-0234/](patches/era-actual/journal-kv-0234/)) |
 | Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y la serie [series-engine-v0.2.36.patch](patches/era-actual/) |
 | A/B off/on y evidencia en vivo del 18-12 | [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) |
 | Fichas de medida del mecanismo y del arreglo del índice | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 y A15 |

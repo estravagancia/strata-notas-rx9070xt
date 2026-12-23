@@ -6,10 +6,11 @@ la crónica y la procedencia están en la página de entrada, y la idea de usarl
 construida) en [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
 
 Lo que se afirma aquí se puede re-auditar con los diffs de
-[patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) (fases F1–F4 y F6) y
-[patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/). Las rutas de código
-(`engine/src/core/…`) son del árbol del motor en `~/Strata-upstream`; el código de cada fase está en
-su parche.
+[patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) (diseño, plan y fases F1–F4) y
+[patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) (la misma cadena
+re-plantada sobre v0.2.34, que añade el parche de la fase F6). Los ficheros del motor citados son
+del árbol en `~/Strata-upstream`: los `.cpp` bajo `engine/src/core/` y las cabeceras `.hpp` bajo
+`engine/include/strata/core/`; el código de cada fase está en su parche.
 
 ## Alcance: qué es y qué no es
 

@@ -90,8 +90,12 @@ Todo lo que siguió la implementación de Strata está en este repo; el árbol d
   (`conversation_file.cpp/.hpp`, `conversation_snapshot.cpp/.hpp`, `conversation_cache.hpp`,
   `conversation_disk.hpp`, `conversation_disk_index.hpp`, `conversation_disk_async.hpp`,
   `generate.cpp`).
-- [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/): la fase F6 (plan en
-  dos pasadas) y el fix del índice en la escritura completa.
+- [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/): la cadena completa
+  re-plantada sobre v0.2.34 (diseño, plan, F1–F4) y su parche 0007, la fase F6 (plan en dos
+  pasadas). El arreglo del índice del espejo (A15) **no** está en estos parches: solo la serie
+  acumulada [series-engine-v0.2.36.patch](patches/era-actual/series-engine-v0.2.36.patch) lo
+  contiene (sonda: el comentario `failed here with "disk index exceeded reservation"` aparece
+  únicamente ahí).
 - `generate.cpp` en el árbol del motor: `journal_plan` y `enqueue_disk` muestran el orden
   «estimar → recomprobar → capturar → commit → volver a completo si algo se niega».
 
