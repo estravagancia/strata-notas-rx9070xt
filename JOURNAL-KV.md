@@ -91,8 +91,8 @@ intacto), F2 `887a3e1a8` (captura del delta), F3 `608775f5f` (disk cache segment
 y recovery fail-closed), F4 `912621910` (restore multi-segmento y activación por
 `STRATA_JOURNAL_KV=1`). Cada fase pasó sus gates (cpu-check 230–231/231 y gate HIP).
 
-La fase 5 no se llegó a cerrar en el banco: **el defecto apareció en producción esa misma
-tarde**. La regla de presupuesto se comprobaba con los bytes mal contados, así que cada turno se
+La fase 5 era la ventana de producción — y en ella, esa misma tarde, apareció **el defecto**. La
+regla de presupuesto se comprobaba con los bytes mal contados, así que cada turno se
 aprobaba, se escribía el delta entero a staging y se rechazaba después: la cadena quedó
 **congelada** (176 rechazos «cannot be extended», la entrada fija en 77.515 tokens, ~194
 escrituras condenadas) sin caer nunca al write completo. El arreglo (plan en dos pasadas:
@@ -144,7 +144,7 @@ formal (banco) sigue abierta — véase «Lo que queda abierto» abajo.
 El segundo gran «nuestro» del subsistema nació de un fallo **nuestro** en producción. El 21-12,
 con el brazo de la configuración actual (spec5kv16) y la sesión viva a 163-164k tokens, la captura
 a disco se escribía y fallaba al commitear (`disk index exceeded reservation`); en los dos
-reinicios siguientes el espejo arranque con `indexed 0 entries` → dos prefills en frío de 46-47 s.
+reinicios siguientes el espejo arrancó con `indexed 0 entries` → dos prefills en frío de 46-47 s.
 El cable leído en fuente propia lo delató sin ambigüedad: **subsistema 100 % nuestro**, y la causa
 era una asimetría entre nuestras dos rutas de escritura — la del journal reservaba el tamaño real
 del índice y la de la escritura completa sumaba **1 MiB fijos por etapa**, que a ese tamaño de
@@ -188,7 +188,7 @@ está atribuido en [CREDITOS.md](CREDITOS.md)):
 | 4 parches | v0.2.31 (15-12) | carrera en `close()` del serve, guard de índice en el host q4-lite, guard del test de paridad bf16, re-porte de la caché asíncrona con nuestro cambio «esperar en vez de saltar» |
 | serie journal | v0.2.33 (18-12) | el journal KV fase a fase (F1–F6, la crónica de arriba) |
 | diff acumulado | v0.2.34 (18-12 noche) | la misma cadena re-plantada sobre la base del día |
-| serie | v0.2.35 (20-12) | ventana K/V elástica y techo alto (interruptores del motor; la decisión y la medida, nuestras) |
+| serie | v0.2.35 (20-12) | la misma serie re-plantada que la generación siguiente, sin el arreglo del índice (la ventana K/V elástica viaja como interruptor del motor, no como parche) |
 | serie actual | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
 
 Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
@@ -235,8 +235,9 @@ pemwong; y la receta `spec5kv16` es de PolyStrata.
 - [ ] **Política de compactación**: hoy la decide un tope de diseño y no está medida
   ([ARQUITECTURA.md](ARQUITECTURA.md)). Para cerrarla: medir cuándo conviene consolidar segmentos.
 - [ ] **Aislamiento entre brazos**: la vía de incompatibilidad *borra* la entrada, así que dos brazos
-  que apuntan al mismo directorio se purgan entre sí (su coste está contado en
-  [ARQUITECTURA.md](ARQUITECTURA.md)). Hoy lo esquiva un kv-disk propio por brazo; para cerrarlo hace
+  que apuntan al mismo directorio se purgan entre sí (la descrita en
+  [ARQUITECTURA.md](ARQUITECTURA.md), «la debilidad estructural»). Hoy cada brazo lleva su propio
+  kv-disk (el diagrama de [ARQUITECTURA.md](ARQUITECTURA.md)); para cerrarlo hace
   falta decidir entre directorios por brazo o cambiar el camino del borrado.
 - [ ] **Reanudar transferencias asíncronas interrumpidas**: hoy el resto se limpia al arrancar
   ([ARQUITECTURA.md](ARQUITECTURA.md)). Para cerrarlo: trabajo de motor.
