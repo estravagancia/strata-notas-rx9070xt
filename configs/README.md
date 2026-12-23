@@ -1,5 +1,11 @@
 # Configs reales, separadas por era y tramo
 
+> [!IMPORTANT]
+> Estos configs están calibrados para **esta caja**: rutas, puertos y tamaños son los suyos, y el
+> techo lo pone su RAM, no su VRAM. Antes de copiar ninguno, lee
+> [GUIA-RAPIDA.md](../GUIA-RAPIDA.md) y haz la cuenta de RAM de tu máquina en
+> [HARDWARE.md](../HARDWARE.md).
+
 | carpeta | contenido |
 |---|---|
 | [`0.1.57.90/`](0.1.57.90/) | las dos configs de la era anterior (motor propio `0.1.57.90` = etiqueta v0.2.11 + parche CacheKV): IQ3_S en producción e IQ3_XXS como alternativa |

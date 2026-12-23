@@ -296,6 +296,26 @@ fichero. Quedó un diagnóstico independiente para no perder tiempo otra vez (in
 lanzador → importaciones → re-paración de byte-code → puerto y procesos → últimos errores del
 registro del config).
 
+## 23-12 — Criterios de re-evaluación de la decisión de no avanzar a la `.38`
+
+La decisión del 22-12 (no abrir era de captura sobre `v0.2.38`) es una decisión de mantenimiento,
+y las decisiones de mantenimiento caducan. Esta entrada queda escrita para que su reevaluación no
+dependa del recuerdo de nadie:
+
+- **Gatillos que reabren la decisión** (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
+  (a) que aparezca en el catálogo oficial un pack de la **sucesora** de Flash-Next, o (b) mejoras
+  medibles para los modelos actuales de esta caja.
+- **Vigilancia de deriva**: en cada pase de revisión de upstream, el mando del addendum sobre
+  `generate.cpp`, `native_mmvq.cu` y `conversation_cache.hpp`. Si varios releases seguidos pisan
+  el núcleo propio, se propone era de captura aunque no se haya disparado ningún gatillo.
+- **Ciclo**: no hay recordatorio automático; el pase de revisión de upstream es el ciclo. Lo que
+  sí queda fechado es el **coste de esperar**: la sonda en seco del 22-12 (parada en el commit
+  2/262, tres conflictos gordos) es la foto de ese día, no una constante.
+
+Si pasa un tiempo sin correr el mando, la decisión sigue siendo la registrada, pero su justificación
+(«beneficio medido hoy») habrá caducado: lo primero que se hace es volver a correr la sonda, no
+reabrir la fase.
+
 ---
 
 # HISTÓRICO — era 0.1.57.x (cronología 18-10 → 17-11)

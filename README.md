@@ -77,6 +77,24 @@ porque la portada enlaza y no repite cifras.
 - **Una línea de entorno que cambia el ruteo de expertos** → [RESULTADOS.md](RESULTADOS.md), la
   pareja del `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
 
+## Si alguien retoma esto
+
+El repo es la parte duradera; el trabajo en vivo vive en una sola máquina, y conviene decirlo sin
+rodeos:
+
+- **Este repo** guarda lo que se puede perder: la documentación, los diffs en
+  [patches/](patches/), los configs por era en [configs/](configs/) y las muestras en
+  [benches/](benches/).
+- **El motor** vive en el clon `~/Strata-upstream` de esta caja (rama `local/up14-rebase-0236`
+  para la era actual). Ningún parche está enviado a upstream todavía; el inventario por era está
+  en [patches/README.md](patches/README.md).
+- **Las vueltas atrás** son componentes instalados; si el árbol de una era se purga, la receta
+  para reconstruirlo está en [PASOS.md](PASOS.md) (entrada del 21-12: volver a crear el worktree
+  de la era **antes** de reutilizar su árbol de build).
+- **La decisión de no avanzar a `v0.2.38`** tiene sus criterios de re-evaluación fechados en
+  [PASOS.md](PASOS.md) (entrada del 23-12) y sus sondas en el sexto addendum de
+  [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+
 ## Dos eras en un mismo fichero
 
 La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
