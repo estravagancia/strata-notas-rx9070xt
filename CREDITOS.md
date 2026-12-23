@@ -167,7 +167,7 @@ Lo que se sabe y lo que no; los huecos no se rellenan por suposición:
 | IL-mmvq (ruta HIP, variante mmB) | fork de bsorensen110; el porteo y el control de paridad son nuestros | no documentada en el repo |
 | Guardas anti-bucle | fork de AlligatorDan; el porte es nuestro | no documentada en el repo |
 | `STRATA_ROUTE_TAIL_SKIP=7` | opción del propio motor; la pista y el valor, del fork de pemwong | Strata (MIT) |
-| Journal KV, arreglo del índice, series acumuladas | nuestros, de principio a fin | siguen a Strata; sin licencia propia declarada |
+| Journal KV, arreglo del índice, series acumuladas | nuestros, de principio a fin (genealogía exacta, con citas de la sesión donde nació: [JOURNAL-KV.md](JOURNAL-KV.md)) | siguen a Strata; sin licencia propia declarada |
 | Pesos de NemoChonk | Mistral | **Mistral 5 Ecosystem** (documentada) |
 | Pack Ultra de NemoChonk y packs IQ3_S/IQ3_XXS | strata-engine / setup de Strata | no documentada en el repo |
 | Qwen4-35B-A3B UD-Q8_K_XL | cuantización de Unsloth; los derivados se prepararon en esta caja | no documentada en el repo |
