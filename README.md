@@ -57,7 +57,7 @@ Como titular se leería como una promesa; como fila de tabla, con sus Δ pareado
 | El método de medir: las dos varas, dos ejecuciones, el control negativo y la frase de «qué era lo único que difería» | **sí**, en cualquier caja | no depende de este hardware; es lo que hace refutables las cifras de abajo |
 | Las decisiones: no aceptar nada porque prometa, no actualizar sin disparador, publicar lo que falló | **sí**, están contadas con su motivo | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 | Los configs y lanzadores de la era actual | **a medias**: como plantilla, no como receta | llevan rutas y tamaños de esta caja; hay que adaptarlos ([configs/0.1.87.2/](configs/0.1.87.2/)) |
-| La receta de compilación con ROCm `10.3.0a20261030` | **no** | ese paquete no está en ningún índice público ni en el guion de respaldo ([HARDWARE.md](HARDWARE.md)) |
+| La receta de compilación con ROCm `10.3.0a20261030` | **no** | no hay vía pública garantizada para volver a descargar ese snapshot (los índices nightly se podan): el toolchain está preservado en la caja y en su respaldo USB, pero desde fuera no se obtiene ([HARDWARE.md](HARDWARE.md)) |
 | Las cifras | **no** | son de esta tarjeta, su RAM y su cuantización; en otra caja son tu primera hipótesis, no tu resultado |
 
 > [!IMPORTANT]

@@ -44,26 +44,50 @@ chunked) sí rinden igual aquí con el nombre "hermano".
 
 ## Dos avisos materiales sobre esta caja (21-12)
 
-### El runtime ROCm con el que se compila todo aquí no está en ningún índice público
+### El toolchain ROCm histórico está preservado en la caja; no hay vía pública garantizada para volver a descargarlo
 
 Todos los motores de la era actual se compilan con el **SDK ROCm 10.3** del bundle de la caja: en
 el entorno de la instalación están instalados los cinco paquetes `rocm-sdk-*` en versión
 **`10.3.0a20261030`** (comprobado con `pip list` en el entorno `.venv-rocm103`), y el SDK de
-desarrollo ocupa **4,4 GB** en `~/Strata-data/rocm-10.3` (comprobado con `du -sh`). Consecuencias
-prácticas:
+desarrollo ocupa **4,4 GB** en `~/Strata-data/rocm-10.3` (comprobado con `du -sh`). Los builds no
+pasan por el selector por defecto del instalador del port (`rocm_pick` solo aparece en
+`terminal/setup.py` de Strata y trae una serie 7.x distinta): cada directorio de build fija
+`CMAKE_HIP_COMPILER` apuntando derecho al bundle — los `CMakeCache.txt` de los árboles de build lo
+dejan literal (`…/rocm-10.3/devel/_rocm_sdk_devel/lib/llvm/bin/clang++`) y `build.ninja` lo usa con
+`--rocm-path` en el mismo sitio. Compilar no descarga ningún ROCm: se compila contra lo que hay en
+disco.
 
-- **No es reproducible desde fuera.** El barrido de los índices públicos que hizo la caja de
-  trabajo el 21-12 no encontró ninguna versión `≥ 10.3.0a20261030` en los canales nightly ni en
-  PyPI (los mandos y sus salidas quedan en su registro), y el instalador de Strata trae por defecto
-  una serie 7.x distinta. Quien quiera repetir estas notas en otra máquina no puede limitarse a
-  dejar que el instalador elija el toolchain: tiene que conseguir el bundle o aceptar otro.
-- **La copia única está en un disco.** El guion de respaldo de ficheros de la caja cubre los
-  perfiles de expertos y los packs de borrador de `~/Strata-data`, pero **no** `rocm-10.3`
-  (verificado: cero coincidencias de `rocm` en el guion). Si ese disco muere, la receta exacta de
-  compilación de esta caja se pierde con él.
-- **La tabla de ajuste va pegada al toolchain**: la tabla hipBLASLt 100500 que da velocidad
-  (ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
-  exige volver a generarla.
+Hay tres niveles de reproducibilidad y no conviene mezclarlos (la redacción anterior, «no es
+reproducible desde fuera», era ambigua; corregida el 23-12):
+
+| Qué se quiere hacer | Lo que realmente vale |
+|---|---|
+| Repetir el build en la máquina original | posible mientras sobreviva el bundle en disco |
+| Repetirlo en otra máquina llevando el bundle | técnicamente posible; sujeto a las dependencias del entorno (el árbol del motor con su serie de parches, el venv con los cinco `rocm-sdk-*`, la tabla de ajuste) |
+| Volver a descargar ese snapshot del feed público | no garantizado: el barrido de índices públicos del 21-12 no encontró ninguna versión `≥ 10.3.0a20261030` en los canales nightly ni en PyPI, y los índices nightly se podan (el máximo vivo hallado era `10.1.0a20260822` en `whl-multi-arch`; los mandos y sus salidas quedan en el registro de la caja de trabajo) |
+
+**Identidad exacta de la copia preservada** (para reconocer ese bundle o comprobar la integridad de
+una copia; medido en esta caja el 23-12): **16.878 ficheros**, **4.658.476.313 bytes**, sha256 del
+manifiesto ordenado de ficheros `4851e317ffa5d983d3850d5c02adcb7eeae7fc2f710546f32d95d1beedbe5f79`.
+Se reproduce con:
+
+```sh
+cd ~/Strata-data/rocm-10.3 && find . -type f -print0 | LC_ALL=C sort -z \
+  | xargs -0 sha256sum | sha256sum
+```
+
+**Respaldo: lo que regía al escribir este aviso y lo que rige ahora.** El 21-12, cuando se escribió,
+el guion de respaldo de ficheros de la caja cubría los perfiles de expertos y los packs de borrador
+de `~/Strata-data` pero **no** `rocm-10.3` (verificado: cero coincidencias de `rocm` en el guion),
+así que la copia única vivía en un solo disco. Desde el 23-12 el guion del árbol del motor
+(`bench/backup-files.sh` de `~/Strata-upstream`) sí cubre el bundle `rocm-10.3` y el venv
+`.venv-rocm103`, ambos por `rsync` al respaldo USB (verificado este 23-12 en el propio guion; ver
+también [CREDITOS.md](CREDITOS.md)). Si el disco de la caja muere, el toolchain exacto sobrevive en
+el USB.
+
+**La tabla de ajuste va pegada al toolchain**: la tabla hipBLASLt 100500 que da velocidad
+(ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
+exige volver a generarla.
 
 **Siguiente paso declarado (23-12, aceptado de [OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md))**:
 escribir una **segunda receta solo con ROCm público** — compilar y medir en el árbol del motor
@@ -79,7 +103,7 @@ está hecha.
 > | lo que aguanta | la cifra |
 > |---|---|
 > | conversación real atendida | **222.943 tokens** (máximo vivo, 21-12) |
-> | lo que sí acota | la guarda del espejo: **294 rechazos** al cerrarse el proceso, del orden de **15.279 bytes por token** |
+> | lo que sí acota | la guarda del espejo: **294 rechazos** al cerrarse el proceso; al capturar pide una **pendiente de ~15,3 KB por token** (no la media de un punto: ver el cuerpo) |
 > | si el espejo no está | relectura en frío ≈ **tokens ÷ 3.300**: 221.955 tokens en **66,9 s** |
 >
 > *Letra pequeña: el techo alto se sostiene; lo que hay que medir es el aire en la RAM y cuántos
@@ -91,11 +115,18 @@ elástica, packs de expertos en RAM), la VRAM está **siempre llena por diseño*
 ven 15.520 de 16.304 MiB en uso (sonda del panel de control el 21-12) y eso no es lo que acota el
 contexto. Lo que acota es la RAM: durante una conversación de ~200k tokens el uso declarado del
 sistema era **59,4 de 62,4 GiB** (sonda del panel de control del MCP, 21-12), y la guarda del espejo
-en disco **pide del orden de 15 KB por token de conversación** al capturar —de 1.556 MiB para una
-entrada de 56.200 tokens a 3.988 MiB para una de 223.192 en el proceso del 21-12, y de 1.139 MiB para
-27.534 a 4.060 MiB para 228.101 en el del 20-12; en el tramo comparable de los dos, 15.279 y
-15.268 bytes por token— (ver la entrada del
-21-12 en [RESULTADOS.md](RESULTADOS.md)). El 21-12,
+en disco **pide del orden de 15 KB por token de conversación** al capturar. Nota de lectura, porque
+aquí se mezclan dos cuentas distintas: **15.279 y 15.268 son pendientes de curva**, medidas como
+diferencia entre dos puntos de captura del mismo proceso, no el resultado de dividir los MiB de un
+punto entre sus tokens. Las dos parejas publicadas lo cuadran por diferencia: en el proceso del 21-12
+(de 1.556 MiB para una entrada de 56.200 tokens a 3.988 MiB para una de 223.192) da
+(3.988 − 1.556) × 1.048.576 ÷ (223.192 − 56.200) ≈ **15.271 bytes por token**, y en el del 20-12
+(de 1.139 MiB para 27.534 a 4.060 MiB para 228.101) da la misma cifra; los valores exactos 15.279 y
+15.268 salen de tramos comparables más estrechos dentro de cada proceso. Lo que no cuadra es la
+**media** de cada punto suelto: 29,0 KB/token en el de 56.200 y 18,7 en el de 223.192, porque la
+recta de esos dos puntos arranca con un intercepto de unos 740 MiB propios del proceso (aritmética
+sobre las mismas cifras publicadas). Ver la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md).
+El 21-12,
 con siete sesiones concurrentes sobre el brazo, la cadena entera murió y volvió a arrancar sola; el
 contador de muertes por memoria del kernel marcaba 4 (`oom_kill 4`, acumulado desde que la máquina está
 encendida: no sabemos repartirlo entre esa noche y lo anterior). Traducción para quien

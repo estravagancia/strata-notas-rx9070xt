@@ -5,10 +5,13 @@ de esta máquina concreta, con su tarjeta, su RAM y su cuantización; las decisi
 cualquiera.
 
 > [!IMPORTANT]
-> Si vienes a por la receta exacta: **no es reproducible desde fuera tal cual.** El paquete de
-> ROCm con el que compila esta caja (`10.3.0a20261030`) no está en ningún índice público ni en
-> el guion de respaldo, y la tarjeta se reporta con el nombre de una arquitectura «hermana». Los
-> dos detalles, con sus sondas, en [HARDWARE.md](HARDWARE.md).
+> Si vienes a por la receta exacta: **el toolchain histórico está preservado en la caja de
+> origen, pero no hay una vía pública garantizada para volver a descargarlo.** El paquete de
+> ROCm con el que compila esta caja (`10.3.0a20261030`) ya no está en ningún índice público (los
+> índices nightly se podan) y no viaja en este repo: quien no sea esa máquina tiene que aceptar
+> otro toolchain o conseguir ese bundle. Y la tarjeta se reporta con el nombre de una
+> arquitectura «hermana». Los tres niveles de reproducibilidad, con sus sondas, en
+> [HARDWARE.md](HARDWARE.md).
 
 ## Qué hace falta, dicho sin rodeos
 

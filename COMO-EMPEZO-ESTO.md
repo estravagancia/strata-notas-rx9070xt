@@ -11,10 +11,12 @@ Lo que hay aquí abajo es el relato. Los números, todos, están en
 interesa de verdad, búscala ahí antes de fiarte de mí.
 
 > [!WARNING]
-> Antes de ilusionarte: **esta caja no es fácilmente reproducible**. El paquete de ROCm con el
-> que compilamos (`10.3.0a20261030`) no está en ningún índice público ni en el guion de
-> respaldo, así que la receta exacta no se puede repetir desde fuera tal cual. Lo que sí se
-> puede repetir es el método y el criterio. Está dicho en [HARDWARE.md](HARDWARE.md).
+> Antes de ilusionarte: **la receta exacta no se puede repetir desde fuera tal cual**. El paquete
+> de ROCm con el que compilamos (`10.3.0a20261030`) ya no está en ningún índice público: lo
+> conservamos aquí (y desde el 23-12 también en el respaldo USB), pero no hay vía pública
+> garantizada para volver a descargarlo. Lo que sí se puede repetir es el método y el criterio.
+> Los tres niveles de reproducibilidad, dichos con precisión, están en
+> [HARDWARE.md](HARDWARE.md).
 
 ## «¿Y si lo intento en casa?»
 

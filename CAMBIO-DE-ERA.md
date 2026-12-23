@@ -471,7 +471,9 @@ barridos de proyectos ajenos sin consecuencia medida para esta caja, y el estudi
 reasoning del asistente se volvió más largo: nada de eso es una afirmación sobre el motor ni
 sobre la máquina. La única consecuencia externa que sí se registró es el riesgo de que el bundle
 ROCm de esta caja no sea reproducible desde ningún índice público (anotado en
-[HARDWARE.md](HARDWARE.md)).
+[HARDWARE.md](HARDWARE.md); enmienda del 23-12: el riesgo se confirmó —el paquete ya no está en
+los índices—, y el bundle quedó preservado en disco y en el respaldo USB, con su hash y sus tres
+niveles de reproducibilidad en ese documento).
 
 # Sexto Addendum (22-12-2026): la era `.36` se revisó contra las bases nuevas — y decidimos **no** avanzar
 
