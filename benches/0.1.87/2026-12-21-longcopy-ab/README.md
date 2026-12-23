@@ -5,7 +5,7 @@ literal de un texto largo, a partir de cierto tamaño la salida se truncaba a la
 un texto incompleto. El sospechoso con knob era el `STRATA_ROUTE_TAIL_SKIP` que acabábamos de
 adoptar, así que se probó con la misma pareja de brazos.
 
-**Método.** Script autocontenido `bench/ab-longcopy-clean.sh` (protocolo `bench-limpio`: OpenCode
+**Método.** Script autocontenido `bench/ab-longcopy-clean.sh` (protocolo `ventana-limpia` (hoy; entonces se llamaba `bench-limpio`): OpenCode
 y producción parados) con **payloads fijos y versionados** `bench/data/longcopy-{13k,20k}.txt`
 (rebanadas de `docs/DETAILS.md`): 8 intentos por cara, greedy. Cara OFF en 8097, cara ON en
 8096, brazos alineados al componente `0.1.87.2`. El env real de cada cara se verificó leyendo

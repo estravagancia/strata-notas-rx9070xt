@@ -270,7 +270,7 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
 4. [RESULTADOS.md](RESULTADOS.md) — las tablas de rendimiento y cómo medimos (para que
    puedas comparar tus propios números con los nuestros). **No comparar cifras entre eras.**
    Si usas OpenCode y quieres correr estos benches tú mismo sin contaminar la medida, el
-   protocolo como skill lista para instalar: [skills/bench-limpio.md](skills/bench-limpio.md).
+   protocolo como skill lista para instalar: [skills/ventana-limpia.md](skills/ventana-limpia.md).
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
    el resultado de cada experimento, positivos y negativos. Y si te interesa dónde está la
    línea entre lo nuestro y lo que el mundo hace desde hace tiempo (con las fuentes de cada

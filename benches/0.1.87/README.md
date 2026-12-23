@@ -1,8 +1,10 @@
 # Muestras publicadas — era v0.2.36 (motores `0.1.87.1` y `0.1.87.2`, 21-12 y 22-12)
 
 Ejecuciones completas del mismo formato (`results.json` «schema 1» de `tools/strata_bench.py`)
-con su auditoría. Todas las parejas se corrieron con el protocolo de la skill `bench-limpio`:
-**un solo engine residente, brazo de bench con puerto propio, y la medición lejos de cualquier
+con su auditoría. Todas las parejas se corrieron con el protocolo de la skill `ventana-limpia`
+(renombrada el 23-12 desde `bench-limpio` por petición del usuario: «la palabra bench despista»;
+el protocolo no cambió): **un solo engine residente, brazo de bench con puerto propio, y la
+medición lejos de cualquier
 consumo del motor**. En el control de copias largas el relanzamiento de la producción queda
 además registrado en los artefactos (`production.argv`, `production.cwd`, `serve-restart.log`).
 

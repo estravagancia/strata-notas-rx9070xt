@@ -339,7 +339,7 @@ Lecturas honestas:
 
 La pareja que faltaba: un A/B de una sola variable entre el config de producción tal cual
 (`--vision` + lector de imágenes en CPU + vector de control) y ese mismo config sin visión ni
-cvec, con el lector presente en ambos brazos. Protocolo `bench-limpio`, orden alternado,
+cvec, con el lector presente en ambos brazos. Protocolo `ventana-limpia`, orden alternado,
 semilla de perfil idéntica antes de cada ejecución, flags verificados desde
 `/proc/<pid>/cmdline`. **n=2 por brazo (4 ejecuciones válidas y auditadas; slots de expertos
 idénticos 4072: el lector en CPU no resta VRAM).** Muestra completa y auditoría en
@@ -380,7 +380,7 @@ configuración, ahora con su rendimiento auditado.
 
 ### El vocabulario de borradores re-rankeado: A/B cerrado **sin cambio** (22-12, motor `0.1.87.2`)
 
-Un A/B de una sola variable, ejecutado con el protocolo de la skill `bench-limpio` (OpenCode y
+Un A/B de una sola variable, ejecutado con el protocolo de la skill `ventana-limpia` (OpenCode y
 producción parados, siembra de perfil idéntica antes de cada pasada, flags verificados desde
 `/proc/<pid>/cmdline`, orden de brazo alternado). Control A: el vocabulario vigente de 47.047 ids.
 Brazo B: un candidato de **55.789 ids** generado con nuestro propio tráfico real de agente (40,8 MB

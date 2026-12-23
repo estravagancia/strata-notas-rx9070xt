@@ -35,7 +35,7 @@ cualquiera.
 4. **Compilar y pasar las suites del proyecto, no solo las nuestras.** Un gate verde del
    proyecto es la señal de que tu serie no rompió nada.
 5. **Medir en consola fría y con dos ejecuciones.** El protocolo está escrito para que lo
-   instale tu agente: [skills/bench-limpio.md](skills/bench-limpio.md). La primera ejecución
+   instale tu agente: [skills/ventana-limpia.md](skills/ventana-limpia.md). La primera ejecución
    es calentamiento y se descarta.
 6. **Anotar qué era lo único que difería entre las dos caras.** Si no puedes escribir esa
    frase, no has medido una comparación: has mirado dos números.
@@ -48,7 +48,7 @@ pertenecen aunque cambien:
 ```bash
 # era v0.2.36, motor 0.1.87.2 (adoptado el 21-12)
 # el orden manda: la configuración real del motor no es la del fichero de config,
-# hay claves que reescriben argumentos. Ver skills/bench-limpio.md, sección de flags reales.
+# hay claves que reescriben argumentos. Ver skills/ventana-limpia.md, sección de flags reales.
 ls configs/0.1.87.2/          # configs y lanzadores de la era actual
 ```
 

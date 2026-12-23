@@ -8,7 +8,7 @@ en todas las muestras de esta serie).
 **Qué es esto:** cierra la laguna que las notas declaraban desde el tramo 22-11→14-12 y que la
 pasada de referencia del 22-12 dejaba abierta a propósito: «sigue sin haber una ejecución
 auditada con la configuración completa de producción actual» (visión + lector de imágenes). Es
-un A/B de una sola variable con protocolo `bench-limpio` (OpenCode y producción parados, un
+un A/B de una sola variable con protocolo `ventana-limpia` (hoy; entonces se llamaba `bench-limpio`) (OpenCode y producción parados, un
 solo engine residente, orden alternado AB/BA):
 
 - **Brazo `with`** (`bench/bench-iq3_s-audvision-with.json`): copia exacta del config de

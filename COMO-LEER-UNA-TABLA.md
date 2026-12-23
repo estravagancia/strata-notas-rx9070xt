@@ -8,7 +8,7 @@ declara su vara; esta página dice qué significa cada declaración.
 
 | vara | qué es | para qué sirve | dónde está su método |
 |---|---|---|---|
-| **Banco** (`strata_bench.py`) | una suite fija, consola fría, producción parada | comparar dos configuraciones entre sí | [RESULTADOS.md](RESULTADOS.md) «El método», [skills/bench-limpio.md](skills/bench-limpio.md) |
+| **Banco** (`strata_bench.py`) | una suite fija, consola fría, producción parada | comparar dos configuraciones entre sí | [RESULTADOS.md](RESULTADOS.md) «El método», [skills/ventana-limpia.md](skills/ventana-limpia.md) |
 | **Observacional** (registro del motor) | lo que el motor hizo mientras se usaba de verdad | saber qué se siente al usarlo y dónde aparecen los fallos | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
 
 Un número de una vara **no** se compara con el de la otra, ni siquiera pareciendo el mismo
@@ -94,5 +94,5 @@ relevantes coinciden campo a campo.
 [^2]: Corrección publicada el 22-12: donde las notas decían que la producción medía a
   temperature 0,7 en el banco, no era exacto. [RESULTADOS.md](RESULTADOS.md) 22-12.
 [^3]: Regla del protocolo de banco limpio del repo: pasadas cinco si la diferencia esperada es
-  menor de 5 tokens/s, por la dispersión típica. [skills/bench-limpio.md](skills/bench-limpio.md).
+  menor de 5 tokens/s, por la dispersión típica. [skills/ventana-limpia.md](skills/ventana-limpia.md).
 [^4]: Auditoría de la pareja del 21-12. [benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/).

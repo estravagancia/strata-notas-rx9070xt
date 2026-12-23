@@ -461,6 +461,61 @@ librería estándar corrupto (`bad marshal data`). Nada que ver con la GPU: Pyth
 porque su cabecera coincidía con la del fuente. Antes de culpar al motor de un arranque que no sube,
 comprobar el canal por el que arranca.
 
+## 22 y 23 de diciembre: medir la foto entera, decidir esperar y poner al día a la segunda familia
+
+Estos días empezaron cerrando una laguna que habíamos declarado nosotros: hasta entonces, todo lo
+comparado se medía **sin** lo que el motor de diario usa de verdad (la visión y su lector de
+imágenes, el vector de control). Corrió el config real tal cual y su gemelo despojado, dos veces
+cada uno con el orden alternado: la configuración completa **dio 2,6 y 2,7 % más en conversación**
+(≈93 tokens/s reales) y **4,5 % menos en tareas de agente**, con un 7 % menos en decodificación
+corta. Qué pieza de las dos decide cada signo **queda sin dirimir**: separarlas costaba otro brazo y
+decidimos no gastarlo. Lo que la foto sí dejó claro: la visión en CPU **no roba VRAM** al modelo —
+los huecos K/V de la tarjeta no se movieron ni un punto.
+
+Segunda decisión de esos días: **no movernos**. Sondeamos las bases nuevas del proyecto madre (.37 y
+.38): ningún parche nuestro absorbido, nuestro arreglo del índice seguía sin estar arriba, y
+replantarse sobre la primera significaba tres conflictos grandes en el commit que reescribió las
+tripas del generador. La regla que quedó escrita: **el coste de actualizar es proporcional a lo que
+arriba toque tu territorio propio**. Días después apareció un .39 sin publicación en la rama de
+desarrollo: sigue sin haber nada que invite a moverse.
+
+La tercera cosa de esos días fue una pregunta sobre los cimientos: «¿cómo es posible que
+compilemos con un ROCm que no existe en ningún índice público?». La respuesta fue nuestra propia
+arqueología: los builds **no descargan** ROCm; compilan contra un bundle de 4,4 GB preservado en
+disco desde octubre, y ese snapshot ya no está en ningún feed público (los índices nightly se podan).
+Aquí corregimos nuestra propia redacción: «no es reproducible desde fuera» era ambiguo y mezclaba
+tres cosas distintas, que ahora tienen nombre: **repetir el build en esta caja** (posible mientras
+el bundle sobreviva), **llevárselo a otra caja** (técnicamente posible, sujeto al entorno) y
+**volver a descargarlo** (no garantizado). Y para que la copia sea identificable: 16.878 ficheros,
+su recuento exacto de bytes y un hash de manifiesto con el mando para calcularlo. Desde entonces el
+bundle y su entorno van, además, al respaldo USB: lo que antes vivía en un solo disco ya no.
+
+Y la segunda familia, al día. El usuario preguntó si al Qwen4 alternativo se le daba lo dado al
+modelo principal, y la evaluación encontró un detalle poco glamuroso: **su binario era anterior a
+nuestro arreglo del índice** — la fecha del ejecutable lo delataba. Hubo que construir un árbol de
+su geometría con el arreglo incluido (y aprender que **la compilación también necesita la consola
+fría**: con la producción residente, enlazó horas en vez de minutos). La pareja midió receta vieja
+contra receta nueva: **+6,5 % en conversación** en una familia que no se tocaba desde diciembre, con
+la advertencia que corresponde decir: esa pareja **no era de una sola variable** — cambiaron también
+el binario y el techo—, así que atribuirlo al interruptor de ruteo es inferencia apoyada, no medida.
+Lo que sí fue limpio fue su **control de calidad del solo interruptor**, y reprodujo el perfil de la
+familia principal (sigue acertando la misma palabra en el 91,43 % de las posiciones, desviación
+media 0,082): con eso y cinco días de uso real, el usuario lo declaró **definitivo para toda la
+familia**. La serie de escala del espejo cerró la jornada con sus números de uso real: cuatro
+ciclos de reinicio y relectura fueron devolviendo **25.494 tokens en 87 ms, 121.658 en 256 ms,
+141.391 en 362 ms
+y 174.162 en 440 ms**: el coste crece **lineal** con el tamaño y la respuesta se mantiene plana
+(~95 tokens/s de 25.000 a 179.000 de contexto). La lección transversal de estos dos días es simple:
+**lo que no se cuida se descuelga** — la segunda familia había quedado fuera de todo lo ganado en
+diciembre sin que nadie lo decidiera; la cuenta del toolchain se encontró porque alguien la
+preguntó.
+
+> [!NOTE]
+> Las cifras del 22 y 23 de diciembre (la auditoría con la configuración completa, la pareja Qwen4 y
+> la serie de escala del espejo) no forman columna en la tabla de abajo: sus varas son otras (una
+> foto de configuración completa, un par que no es de una sola variable y un registro de uso real).
+> Están contadas con la suya en [RESULTADOS.md](RESULTADOS.md).
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números que ha ido publicando esta misma caja, columna a columna como se

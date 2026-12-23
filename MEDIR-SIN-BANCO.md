@@ -7,7 +7,7 @@ llamada que lo produjo.
 
 Qué **no** sustituye: un A/B. Si quieres comparar dos configuraciones, hace falta pareja de brazos con
 la identidad auditada y su suite, como en [benches/0.1.87/](benches/0.1.87/). Para correr esos benches
-sin contaminar la medida: [skills/bench-limpio.md](skills/bench-limpio.md).
+sin contaminar la medida: [skills/ventana-limpia.md](skills/ventana-limpia.md).
 
 ## Dónde está el registro
 

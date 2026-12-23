@@ -1,9 +1,14 @@
 ---
-name: bench-limpio
-description: Protocolo general para correr benchmarks de CUALQUIER servidor local sin contaminación (OpenCode parado durante la medición). Usar cuando se quiera medir rendimiento de un servidor o modelo local de forma comparable, o al adaptar este protocolo a un caso nuevo.
+name: ventana-limpia
+description: Protocolo general para ejecutar CUALQUIER tarea con todos los recursos de la máquina libres (OpenCode y el servidor local parados durante la ejecución): benches comparables, compilaciones, suites de tests, replays, A/B. El bench NO es obligatorio: si la tarea no indica un bench, no se corre ninguno. Usar cuando se quiera medir rendimiento de un servidor o modelo local de forma comparable, o al adaptar este protocolo a un caso nuevo.
 ---
 
-# Bench limpio (protocolo general)
+# Ventana limpia (protocolo general)
+
+> [!NOTE]
+> Renombrada el 23-12 desde `bench-limpio` a petición del usuario («la palabra bench despista»):
+> el protocolo no es de benches, es de **recursos libres**. Mismo contenido con el nombre viejo en
+> el historial de este repo.
 
 Esto es un protocolo para que el propio agente de OpenCode corra benchmarks de
 cualquier servidor local **sin contaminarse**. La razón es una medida de esta
@@ -18,7 +23,7 @@ repo). Aquí está solo la parte portable.
 ## Cómo usarla con OpenCode
 
 Copia este contenido como una skill de OpenCode: un directorio de skills (por
-ejemplo `~/.config/opencode/skills/bench-limpio/`) con un fichero `SKILL.md`.
+ejemplo `~/.config/opencode/skills/ventana-limpia/`) con un fichero `SKILL.md`.
 El bloque del principio (`name` y `description` entre las líneas `---`) es el
 frontmatter que OpenCode lee para ofrecer la skill; vale tal cual.
 
