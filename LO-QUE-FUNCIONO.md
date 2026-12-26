@@ -158,12 +158,14 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > | **209.242 tokens restaurados en 727,8 ms** (`parked=1 bytes=1019422684`: 1,02 GB) | 22-12 | `0.1.87.2` en producción | `strata-iq3_s-vision-up.log`, línea 107110; el mando está en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §6 |
 > | procesar desde cero un prefijo comparable: **221.955 tokens en 66,9 s** | 20-12 | `0.1.85.1` | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 |
 > | la lectura vecina más lenta del mismo subsistema: **208.778 tokens en 1.017,8 ms** | 22-12 | `0.1.87.2` | mismo registro |
+> | confirmación en la era actual, conversación real de trabajo: **112.458 tokens en 673,1 ms** (lectura previa `read 112458 reusable tokens in 593.1 ms`; la petición siguiente fue `112458 reused + 17 read`) | 26-12 | `0.1.93.2` en producción | `strata-iq3_s-vision-up.log`, líneas 150355-150357 y 150374; mando en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §6 |
 >
 > *Letra pequeña: **una sola lectura de uso real**, no una media ni un tiempo garantizado — ahí va la
 > vecina de 1,02 s, y el titular de la portada («200k+ tokens restaurados en 0,73 s») describe este hecho
 > puntual, no una cota. El proceso está acotado por su arranque (`2026-12-22 14:49:27`) y su banner de
 > salida; la comparación con el prefijo en frío usa la tasa medida en otro motor y otra fecha, y así queda
-> declarada.*
+> declarada. La fila del 26-12 es una lectura posterior del mismo tipo con el motor actual: **dos lecturas
+> separadas, no una media**, y ninguna de las dos es una cota.*
 >
 > **La misma palanca en la familia Qwen4, serie de escala (23-12, árbol `0236b` q4_lite):** cuatro
 > reinicios reales del brazo devolvieron **25.494 tokens en 87,2 ms → 121.658 en 255,6 ms → 141.391 en

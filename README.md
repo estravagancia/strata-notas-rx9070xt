@@ -28,7 +28,9 @@ y sus fracasos. Si vienes a por números, lee antes [COMO-LEER-UNA-TABLA.md](COM
 que ninguna tabla. Las palabras que aquí significan algo concreto están en
 [GLOSARIO.md](GLOSARIO.md); el mapa de las piezas y dónde toca cada mejora, en
 [ARQUITECTURA.md](ARQUITECTURA.md); lo que se puede copiar a tu propia caja, en
-[GUIA-RAPIDA.md](GUIA-RAPIDA.md). El subsistema propio más grande —el journal KV— tiene su
+[GUIA-RAPIDA.md](GUIA-RAPIDA.md). Si lo que quieres es saber qué cambia todo esto en el uso
+diario de una IA en tu casa, sin tecnicismos y sin números nuevos,
+[IA-EN-TU-CASA.md](IA-EN-TU-CASA.md). El subsistema propio más grande —el journal KV— tiene su
 página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
