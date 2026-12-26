@@ -53,7 +53,7 @@ solo comparables las ejecuciones de la misma suite y el mismo chunk de prompt.
   Dentro de una misma serie el flag es idéntico en todos los brazos y los A/B valen;
   entre series es un factor más de diferencia junto a la cuantización.
 
-# ERA ACTUAL — motores 0.1.62.9x … 0.1.87.2 (bases v0.2.16 → v0.2.36)
+# ERA ACTUAL — motores 0.1.62.9x … 0.1.93.2 (bases v0.2.16 → v0.2.41)
 
 ## Serie 19-11 (IQ3_S e IQ3_XXS, contexto 94.000, sin visión): control de la era y comparación de compiladores
 

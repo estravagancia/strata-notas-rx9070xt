@@ -14,7 +14,8 @@
 | [`0.1.83.1/`](0.1.83.1/) | configs de la era v0.2.33 (motor `0.1.83`/`0.1.83.1` = v0.2.33 + serie con journal KV propio), desde el 16-12; introduce la convención de brazos sin sufijo y el brazo experimental journal-test |
 | [`0.1.84.1/`](0.1.84.1/) | configs de la era v0.2.34 (motor `0.1.84.1` = v0.2.34 + serie re-plantada con journal F1–F6 + escritor asíncrono + mmB), alineadas el 18-12; journal KV activado en todos los brazos |
 | [`0.1.85.1/`](0.1.85.1/) | configs de la era v0.2.35 (motor `0.1.85.1` = v0.2.35 + la misma serie re-plantada), desde el 20-12; añade el brazo nuevo spec5kv16 y documenta la ventana K/V elástica y ADAPT_MID en los brazos IQ3_S |
-| [`0.1.87.2/`](0.1.87.2/) | **configs en producción** de la era v0.2.36 (motor `0.1.87.2` = v0.2.36 + la serie re-plantada, más nuestro arreglo del índice del espejo en disco; `0.1.87.1` queda como vuelta atrás), alineadas el 21-12; el brazo spec5kv16 sube a contexto 262.144 y activa `STRATA_ROUTE_TAIL_SKIP=7` en los dos brazos IQ3_S |
+| [`0.1.87.2/`](0.1.87.2/) | configs de la era v0.2.36 (motor `0.1.87.2` = v0.2.36 + la serie re-plantada, más nuestro arreglo del índice del espejo en disco; `0.1.87.1` queda como vuelta atrás), alineadas el 21-12; el brazo spec5kv16 sube a contexto 262.144 y activa `STRATA_ROUTE_TAIL_SKIP=7` en los dos brazos IQ3_S |
+| [`0.1.93.2/`](0.1.93.2/) | **configs en producción** de la era v0.2.41 (motor `0.1.93.2` = v0.2.41 + la serie re-plantada el 24-12, P17), alineadas el 26-12; el brazo spec5kv16 es el mismo de `0.1.87.2/` con los dos `exe` al componente `0.1.93.2` y `STRATA_Q6_PACKED=0` en el `env` |
 
 Las carpetas antiguas están saneadas con rutas anónimas (`/home/TU-USUARIO/`); desde
 `0.1.83.1/` la regla es distinta: se sustituye solo la `"host"` de la red local por

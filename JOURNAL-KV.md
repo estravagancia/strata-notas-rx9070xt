@@ -123,7 +123,7 @@ del usuario en la sesión, al día siguiente, son parte del material:
 - El A/B off/on del 18-12 y la evidencia en vivo: [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/); la era se re-plantó sobre `.34` (P14).
 - El defecto del índice, reproducido con material real y arreglado (102 fallos → 0): [A15](LO-QUE-FUNCIONO.md).
 - La restauración más grande medida hasta hoy, en uso real: [A11](LO-QUE-FUNCIONO.md).
-- Hoy el journal vive en el motor de producción (`0.1.87.2`), junto al escritor asíncrono y las
+- Hoy el journal vive en el motor de producción (`0.1.93.2`), junto al escritor asíncrono y las
   guardas: [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ### Procedencia, dicha con precisión

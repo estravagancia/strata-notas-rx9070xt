@@ -25,11 +25,11 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-  La era siguió rebaseando hasta **v0.2.36** (actualizado 21-12): el motor de
-  producción **`0.1.87.2`** es el tag v0.2.36 + nuestra serie (re-plantada completa el
-  20-12, sin un solo conflicto), que publicamos como dos diffs acumulados por era —
-  [series-engine-v0.2.36.patch](patches/era-actual/) y
-  [series-serve-v0.2.36.patch](patches/era-actual/); los de v0.2.35 y v0.2.34 quedan al lado como
+  La era siguió rebaseando hasta **v0.2.41** (actualizado 26-12): el motor de
+  producción **`0.1.93.2`** es el tag v0.2.41 + nuestra serie (re-plantada completa el
+  24-12, P17), que publicamos como dos diffs acumulados por era —
+  [series-engine-v0.2.41.patch](patches/era-actual/) y
+  [series-serve-v0.2.41.patch](patches/era-actual/); los de v0.2.36, v0.2.35 y v0.2.34 quedan al lado como
   historia de esas generaciones, y los serve de `.34` sustituyeron a su vez a los parches
   sueltos 0006 y 0010 de la era anterior: mismo contenido— (escritor asíncrono con ajuste
   ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite, stamp local y

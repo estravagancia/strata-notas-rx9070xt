@@ -153,7 +153,7 @@ intercambiable entre los dos.
   acierto de la cache de expertos (observada del 60-84 % en los logs).
 - Las ranuras de la cache de expertos **no son un número fijo ni generalizable**: dependen
   del modelo y de la reserva de VRAM (`--vram-reserve-mib`, 1536 por defecto). Ejemplos
-  medidos en los logs: con **IQ3_S** en producción **4.105-4.121 ranuras (7,83-7,86 GiB)**
+  medidos en los logs: con **IQ3_S** en producción (era v0.2.36) **4.105-4.121 ranuras (7,83-7,86 GiB)**; con v0.2.41 el rango es 2.969 → 3.975/3.976 con `STRATA_Q6_PACKED=0` (ver A17)
   (en un arranque con menos VRAM libre, 9,88 GiB en vez de ~10,2, bajó a 3.170); con
   **IQ3_XXS** y visión activada **5.025 (8,15 GiB)** y 3.710 (6,05 GiB) en el laboratorio
   con 3.072 MiB reservados.

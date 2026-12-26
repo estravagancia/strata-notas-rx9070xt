@@ -40,16 +40,16 @@ cualquiera.
 6. **Anotar qué era lo único que difería entre las dos caras.** Si no puedes escribir esa
    frase, no has medido una comparación: has mirado dos números.
 
-Los lanzadores reales de la configuración actual están en [configs/0.1.87.2/](configs/0.1.87.2/);
+Los lanzadores reales de la configuración actual están en [configs/0.1.93.2/](configs/0.1.93.2/);
 la receta de compilación de cada era, en [scripts/](scripts/) y [PASOS.md](PASOS.md). Esos ficheros
 llevan la versión en su nombre de carpeta y en los comentarios, para que se sepa a qué motor
 pertenecen aunque cambien:
 
 ```bash
-# era v0.2.36, motor 0.1.87.2 (adoptado el 21-12)
+# era v0.2.41, motor 0.1.93.2 (adoptado el 24-12)
 # el orden manda: la configuración real del motor no es la del fichero de config,
 # hay claves que reescriben argumentos. Ver skills/ventana-limpia.md, sección de flags reales.
-ls configs/0.1.87.2/          # configs y lanzadores de la era actual
+ls configs/0.1.93.2/          # configs y lanzadores de la era actual
 ```
 
 ## Qué se ha probado en esta caja (para que no repitas experimentos)

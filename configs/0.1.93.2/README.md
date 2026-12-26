@@ -16,7 +16,7 @@ coste en VRAM medido de este cambio de base están en el séptimo addendum de
 `STRATA_Q6_PACKED=0` desactiva el empaquetado en VRAM que v0.2.37+ trae de fábrica (cabezal de
 salida + cabezal del borrador MTP + 128 matrices densas Q6_K). Coste medido del rebase sin tocarlo:
 el caché de expertos bajó de **4.058 a 2.969 slots** (−26,8 %). Apagándolo volvió a **3.975 / 7,59
-GiB** (+1.006). La cuenta completa, el A/B que NO fue comparable y la verificación en vivo están en
+GiB** (+1.006, arranque del 24-12 12:25). La cuenta completa, el A/B que NO fue comparable y la verificación en vivo están en
 [LO-QUE-FUNCIONO.md](../../LO-QUE-FUNCIONO.md) A17.
 
 Dos avisos para quien copie esta config:

@@ -1,7 +1,7 @@
 # Lo que funcionó (medido en esta caja)
 
-Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.36, motores `0.1.62.9x`
-… `0.1.87.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
+Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.41, motores `0.1.62.9x`
+… `0.1.93.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
 contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
 > Los términos de estas entradas están en [GLOSARIO.md](GLOSARIO.md); el mapa de piezas donde
