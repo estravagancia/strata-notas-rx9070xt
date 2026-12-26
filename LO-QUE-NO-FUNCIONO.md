@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.38 sondeada; en uso `0.1.87.2` sobre v0.2.36)
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.44 sondeada; en uso `0.1.93.2` sobre v0.2.41)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -292,6 +292,32 @@ fichero. Quedó una herramienta de diagnóstico independiente (intérprete → i
 re-paración de byte-code → puerto y procesos → últimos errores del registro del config) para no
 perder tiempo la próxima vez. Moraleja: antes de culpar al motor de un arranque caído, comprobar
 el canal por el que arranca.
+
+---
+
+## El interleaved de pesos que sí gana en otras familias de pesos: en nuestro brazo es paridad (24-12, `0.1.93.2`, A/B n=4) → **mmB sigue default-ON, pero sin beneficio en esta caja**
+
+**Qué probamos:** la variante mmB del interleaved (IL) de pesos, nuestra desde la era `.31`,
+re-plantada sobre v0.2.41. Con el micro-banco (`--bench`, dos pasadas frias) la tabla `1202`
+re-plantada muestra ganancias reales **en otras familias**: mediana Q5_K **+32,7 %**, Q4_K
+**+19,4 %**, Q3_K **+16,6 %**, Q6_K **+14,1 %**. En nuestro formato, IQ3_S, **+0,0 %**.
+
+**El A/B de brazo completo (n=4 por brazo, orden alternado on-first en 1 y 3, `audit-bench.py`
+conforme: chunk idéntico en los 8, run2 válido en todos):** ON vs OFF dio **paridad**: chat
++3,1 % ±3,2, 4K dec −1,3 % ±5,5, 16K dec +1,4 % ±6,2, agente −0,9 % ±2,5. **Ninguna métrica
+supera su propia banda de dispersión.** En `run1` (calentamiento, no valida por la regla del repo)
+tampoco cuenta. La lectura encaja con el fuente de la base nueva, etiquetada como inferencia: en
+QFN las tablas no dan IL en T=1 ni en la verificación de spec 5 (6 columnas), y los tipos de
+nuestros expertos no están entre los que ganan. Los Qwen4 ni se pueden probar: sus tipos (Q8_0,
+BF16, F32) no pasan la puerta `native_mmvq_il_supported()`.
+
+**Veredicto y estado:** mmB **se queda default-ON** (ni beneficio ni coste medido en QFN; la
+ganancia medida sirve a quien use la familia K). El caso queda anotado porque es la segunda vez que
+una mejora real de un subsistema que no es el cuello de esta caja no llega al usuario final (el
+precedente es A16, el re-rankeo del vocabulario de borradores). Muestras del banco: 8 ejecuciones
+válidas en la fuente, **no publicadas aquí** por ser un resultado neutro. El caso del apagado de
+IQ4_XS y del test con saltos pertenece a la cadena del rebase y está en el séptimo addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
 ---
 

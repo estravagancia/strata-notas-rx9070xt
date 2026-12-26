@@ -516,6 +516,45 @@ preguntó.
 > foto de configuración completa, un par que no es de una sola variable y un registro de uso real).
 > Están contadas con la suya en [RESULTADOS.md](RESULTADOS.md).
 
+## 24 de diciembre: todo vuelve a plantarse, y la base nueva pasa una factura de VRAM
+
+Estas notas llevaban un día diciendo «no avancemos a `.38`». El 24 de diciembre upstream publicó
+seis versiones nuevas de golpe y una de ellas tocó justo el sitio de nuestro código: la revisión
+grande del motor para la otra familia de modelos reescribe la capa de conversación, que es donde
+vive nuestro cuaderno (el journal KV). Esperar dejó de ser lo barato. El usuario decidió avanzar
+sobre la última, y el nombre del tramo fue volver a plantar: nuestras mejoras se trasladaron una a
+una sobre el terreno nuevo, y la nuestra de siempre del rendimiento (la variante mmB) se re-plantó
+desde cero porque el entrelazado que llegó de fuera solo sirve para otras tarjetas.
+
+La traducción honesta del coste: de nuestros casi 300 commits, **doce chocaron** de frente. Doce
+contra doscientos ochenta y pico que copiaron solos: eso es lo que significa que alguien reescriba
+tu zona. Los filtros de siempre funcionaron: la prueba de paridad del entrelazado apareció roja en
+165 celdas y una sola sonda dijo dónde —todas del mismo formato de pesos, que en esta caja no usa
+nadie—; apagarlo para ese formato y enseñar al test a saltarse lo que el motor no va a usar dejó el
+filtro en verde. Los otros dos rojos eran desajustes ajenos entre su prueba y su código: documentar
+esos dos también es parte del trabajo.
+
+Y entonces, al relanzar, apareció una factura que nadie había pedido: **el cajón de expertos en la
+memoria de la gráfica se había encogido un 27 %** (de 4.058 a 2.969 huecos) sin tocar ninguna
+configuración nuestra. Comparar dos arranques con los mismos argumentos del día anterior con los del
+día siguiente lo explicó: la base nueva guarda en la gráfica casi dos gigabytes extra en formatos
+empaquetados. Apagamos uno de esos guardados —una opción del propio motor, con salida bit a bit
+idéntica según su fuente— y **devolvimos 1.006 huecos**. Lo que no devolvimos fue el veredicto de
+velocidad: la primera comparación salió inválida porque el propio motor eligió un tamaño de bloque
+distinto en cada brazo, y eso no se disimula: queda declarado y con la repetición pendiente.
+
+Quedó también medida la lección que manda desde hace meses: **algunas mejoras son reales y no llegan
+al usuario final si no actúan sobre el cuello de la caja**. El entrelazado gana un 32 % donde gana
+(en familias de pesos que aquí no usamos); en nuestro brazo completo, la comparación con cuatro
+repeticiones alternadas dio **paridad**. Se queda encendido igual, porque tampoco cuesta nada
+medido, pero la ficha lo cuenta como lo que es.
+
+Lo que aún no hicimos, declarado: repetir la foto de referencia con la base nueva, mover o no a la
+segunda familia, y el A/B de velocidad del apagado con el bloque fijado. El 26 de diciembre se
+barrieron tres versiones más por si había prisa: no la hay (veredicto: esperar otra vez, y si algún
+día se rebasa, la única candidata es la última). Y la restauración del cuaderno siguió funcionando
+en la era nueva en uso real: 112.458 tokens recuperados en 673 milisegundos, contado en su ficha.
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números que ha ido publicando esta misma caja, columna a columna como se

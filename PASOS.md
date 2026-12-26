@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16 → v0.2.36, motores 0.1.62.9x … 0.1.87.2 (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.41, motores 0.1.62.9x … 0.1.93.2 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -315,6 +315,61 @@ dependa del recuerdo de nadie:
 Si pasa un tiempo sin correr el mando, la decisión sigue siendo la registrada, pero su justificación
 («beneficio medido hoy») habrá caducado: lo primero que se hace es volver a correr la sonda, no
 reabrir la fase.
+
+---
+
+## 24-12 — v0.2.41 adoptada (P17): todo vuelve a plantarse, y la base nueva pasa una factura de VRAM
+
+**Disparador:** el barrido del día encontró seis versiones nuevas (`.36.1 → .41`) y una de ellas, el
+mega-commit `642d27b6a` del overhaul Qwen4, **reescribe `core/conversation_*`: la zona donde vive
+nuestro journal KV**. Eso cambió la decisión de esperar del 23-12: el usuario eligió avanzar sobre
+`.41`. La reconstrucción en seco dio el mapa del coste: 12 de nuestros commits chocan, ~280
+replayan con `-w`. Cadena: `local/up15-base-0241` (`b931c3063`) → `local/up15-rebase-0241`
+(`5a9eefc88`), incluida la re-plantada de la variante mmB («mmb») sobre el código nuevo.
+
+**Gates y rojos nuevos:** build verde a la segunda; ctest con los 5 conocidos + 3 nuevos. Decisión
+del usuario «apagar iq4»: celdas IQ4_XS a 0 en las tablas IL (`39da4982e`) — ningún modelo de la
+caja usa ese formato — y el test `mmvq_il_parity` ajustado para saltar las formas que el motor no
+usaría, imprimiendo el salto (`5a9eefc88`): verde con `196 SKIP`, recuento que se audita en cada
+era. `native_dense_types_parity` y `arch_defaults_test` quedaron documentados como desajustes de
+upstream entre su test y su código. Los tres `conversation_snapshot_test*`: intermitentes sin causa,
+9/9 verdes en ventana limpia, no se abre estudio.
+
+**Promoción a componente:** `0.1.93.2` instalado con `add-build` y los cinco configs IQ3_S
+reapuntados (backups `terminal/_old/*.pre-01932`). El lector `strata-vision` pasó a compilarse del
+árbol y sustituirse en el componente, con prueba funcional por el protocolo real del serve
+(salida bit-idéntica, sha `ca2cb9d8…`).
+
+**Lo que la base nueva hizo sola (medido, no buscado):** el caché de expertos bajó 4.058 → 2.969
+slots. Causa leída comparando dos arranques con la MISMA cmdline; la ficha con el knob que devuelve
++1.006 slots y el aviso de no-comparabilidad absoluta, en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)
+A17.
+
+**Trampas de la jornada, por si repites el camino:**
+
+- El `CMakeCache.txt` de un árbol anterior **sí** es la fuente del valor literal de
+  `-DCMAKE_HIP_FLAGS`: omitirlo da «cannot find ROCm device library».
+- Los configs de brazos están gitignorados: `git show HEAD:<config>` devuelve vacío. El backup hay
+  que hacerlo con `cp` **antes** de editar (un intento dejó un backup de 0 B).
+- `cp` sobre un ejecutable en uso da **ETXTBSY**: escribir un nombre nuevo y `mv -f` encima; el
+  proceso vivo sigue con el inode viejo (visible como `/proc/<pid>/exe → … (deleted)`), y hay que
+  rearmar el brazo para que use el nuevo. Verificación: `sha256sum /proc/<hijo>/exe`.
+- El prefill automático elige el chunk **según la VRAM libre**: un A/B de cualquier cosa que mueva
+  VRAM sale NO COMPARABLE si no se fija `STRATA_GFX12_CHUNK` en ambos brazos.
+- Cambiar el `env` del brazo descarta el espejo en disco una vez (la clave incluye argv + entorno);
+  se paga el prefijo en frío una sola vez.
+
+## 26-12 — Barrido hasta `v0.2.44`: la escalera sigue, el veredicto vuelve a ser esperar
+
+Tres versiones más (`.42/.43/.44`, motores `0.1.94/.95/.96`), linaje lineal sobre la base nueva.
+Los negativos con mando: ninguna de nuestras cosas absorbida (`git cherry` → 294 `+` / 0 `−`), #879
+sin arreglo hasta `.44`, nuestros seis knobs sin cambios en el rango, y los 21 knobs nuevos son de
+modelos y plataformas que no usamos. El rebase en seco sobre `.44` se detiene en `63f6b9f27`
+(nuestro porte de guards a `server.py`, que upstream tocó +166/−45). **Veredicto: sin P18; si algún
+día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el séptimo addendum de
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
+llano ([IA-EN-TU-CASA.md](IA-EN-TU-CASA.md)) y la confirmación del journal en la era nueva en la
+ficha A11.
 
 ---
 

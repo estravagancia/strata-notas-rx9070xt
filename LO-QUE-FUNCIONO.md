@@ -7,7 +7,7 @@ contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 > Los términos de estas entradas están en [GLOSARIO.md](GLOSARIO.md); el mapa de piezas donde
 > cada una actúa, en [ARQUITECTURA.md](ARQUITECTURA.md).
 
-# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.36; `v0.2.38` sondeada sin adoptar)
+# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.41; `v0.2.44` sondeada sin adoptar)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto
 
@@ -319,6 +319,45 @@ borradores que además se verifican contra un cuello que no se mueve no añade t
 de bench. El día que mande un modelo sucesor o un contexto corto, el A/B ya está montado. Muestras
 del banco: ejecutadas en `~/Strata-upstream/bench/runs/` (8 válidas), **no publicadas** en este
 repo por ser una pareja descartada; su recuento completo, en la memoria de la fuente.
+
+---
+
+## A17. Devolver 1.006 huecos al caché de expertos apagando el empaquetado que la base nueva trajo de fábrica (24-12, `0.1.93.2`)
+
+**Qué:** al cambiar de base a v0.2.41 (P17) descubrimos midiendo que el caché de expertos en VRAM
+había bajado **de 4.058 a 2.969 slots (−26,8 %, −2,07 GiB)** sin que tocáramos la config. La causa
+se leyó comparando dos arranques con la MISMA cmdline (`0.1.87.2` a las 10:53 vs `0.1.93.2` a las
+11:38): v0.2.37+ empaqueta en VRAM 128 matrices densas (+1.293,5 MiB), el cabezal de salida Q6_K
+(+497,3 MiB) y el cabezal del borrador MTP (+94,2 MiB), y sube la reserva tras el caché de 256 a
+512 MiB. Todo eso es obra del overhaul ajeno `642d27b6a`, no un defecto nuestro.
+
+**Qué hace el knob:** `STRATA_Q6_PACKED=0` es una opción del propio motor (default-ON en esta
+arquitectura) que desactiva los tres empaquetados Q6_K. el fuente lo documenta así: «the same bytes …
+bitwise equal outputs» (`native_mmvq.hpp:133`), o sea **salidas idénticas bit a bit**; al apagarlo
+el motor vuelve al kernel Q6_K de layout GGUF. Lo que libera, medido en banco (dos arranques con
+el flag en cada valor): **1.885,0 MiB** y **+1.002 slots** de caché. En producción confirmado igual:
+el arranque de las 12:25 con el flag a 0 dio **3.975 slots / 7,59 GiB** frente a los 2.969 / 5,69
+de las 12:17 con el default — **+1.006**, muy cerca de la previsión del banco. Sondeado el 26-12:
+el arranque vivo sigue en **3.976 slots / 7,59 GiB** con el flag en el entorno del proceso.
+
+**El coste en velocidad NO está medido, y lo decimos:** el A/B mínimo que corrimos el mismo día
+(n=1 por brazo, run2) salió **NO COMPARABLE por el audit**: con el packing activo el prefill
+automático elegía chunk 15616 y sin él 16.384, así que la diferencia de tokens/s no es atribuible
+al flag. Las observaciones brutas daban +11–17,8 % sin el packing, pero quedan como anecdóticas y
+confundidas con el chunk; **la comparación con chunk fijado (`STRATA_GFX12_CHUNK=16`) quedó
+aplazada por decisión del usuario**. Verificarlo exige además mirar el hit-rate del caché de
+expertos, porque devolver slots y cambiar el chunk mueven las dos cosas.
+
+**Coste real que sí se pagó, una sola vez:** cambiar el `env` cambia la clave del espejo en disco y
+**lo descarta una vez**; el primer arranque pagó 98.041 tokens en frío (32,9 s) y el turno siguiente
+ya restauraba 98.584 desde el espejo. Quedó comprobado en el rearmaque posterior: `indexed 2
+entries` y restauración normal.
+
+**Adopción:** la decisión de dejarlo a 0 en el brazo de producción fue del usuario tras ofrecerse;
+el registro de la config publicada está en [configs/0.1.93.2/](configs/0.1.93.2/). La lección de
+método vale más que el knob: **un cambio de base puede cambiar la geometría de la VRAM sin tocar
+ninguna config**, y por eso los valores absolutos de una era no son comparables a través del corte
+(avisado en el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
 
 ---
 
