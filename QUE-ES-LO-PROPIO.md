@@ -1,3 +1,13 @@
+> [!NOTE]
+> **Texto ajeno, reproducido tal cual.** Es la respuesta que me dio ChatGPT el 23-12-2026 a una
+> pregunta que le hice: «¿qué es lo propio de este proyecto y qué es de otros?». Su enlace de
+> origen y su cierre están al final del texto. No es la voz de este repo y no he tocado su
+> redacción. Los números que cita salen de mi documento, de
+> [LO-PROPIO.md](LO-PROPIO.md) §2 «La lección medida del techo» (líneas 138-141 a 28-12: el techo
+> de 131.072 con el prefijo perdido, los turnos de ~0,5 s a ~190.000 y los 227.876 tokens vivos).
+> La cuenta pieza por pieza de lo propio y lo ajeno, en [LO-PROPIO.md](LO-PROPIO.md) y
+> [CREDITOS.md](CREDITOS.md).
+
 En LO-PROPIO.md se identifican tres aportaciones técnicas propias, con una distinción importante: el autor no inventó los principios generales de gestión de memoria que utiliza. Lo que hizo fue adaptarlos a una arquitectura concreta, implementarlos y medir sus resultados.
 
 Te lo separo entre lo que desarrolló y lo que simplemente aprovechó de otros proyectos.
