@@ -43,7 +43,7 @@ página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en
 | Coste por turno y restauraciones del journal KV | **medido en el registro, no en banco**: es una cifra observacional y se lee con otras varas | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 |
 | `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS.md](RESULTADOS.md), pareja del 21-12 |
 | De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS.md](RESULTADOS.md), auditoría con visión del 22-12 |
-| Uso con un cliente real | **no medido**. Lo más cerca es la medida observacional del 20-12, publicada con su método y sus avisos | [RESULTADOS.md](RESULTADOS.md), entrada del 20-12 |
+| Uso con un cliente real | **no medido con banco**. Sí medido como **cuenta observacional**: desde el 28-12 tengo un guion de producción (`bench/uso-real.py`) que pasa el registro del brazo por semanas y reproduce las cuentas del 20 y 21-12. Cada semana mezcla motores y techos, así que describe el uso de la caja, no una serie comparable | informe en `~/Strata-upstream/bench/results/uso-real/`; método en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y entrada del 20-12 en [RESULTADOS.md](RESULTADOS.md) |
 | Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.44` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241` | [patches/README.md](patches/README.md) y el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
 | Que esto valga para tu máquina | **n=1**. Lo que sí puedo decir es qué parte se puede copiar: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 
@@ -153,9 +153,20 @@ residentes, mismo suelo de RAM libre—. Lo que hay que leer antes de usar esa p
 el directorio del espejo y que el banco no usa el lector de visión del servidor. Y una cosa que no
 difería pero tampoco es igual: el muestreo es el de la herramienta de banco, no el de un cliente. **No
 existe ninguna ejecución auditada con un cliente real**, ni con la configuración de producción
-completa; lo más cerca sigue siendo la **medida observacional del 20-12** —uso real a 228k de
-conversación viva, no banco en frío—, publicada con su método y sus avisos en la entrada del 20-12 de
-[RESULTADOS.md](RESULTADOS.md).
+completa. Lo que sí existe desde el 28-12 es la otra mitad del mapa: un guion de producción
+(`bench/uso-real.py`, en `~/Strata-upstream`) que lee el registro del brazo por semanas con el método
+de [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) —generaciones, percentiles de escritura, rechazos de la
+guarda con su curva, restauraciones y las conversaciones más largas servidas, todo acotado por su
+`engine started`→`(exit)`—. Su informe está en `~/Strata-upstream/bench/results/uso-real/` y
+**reproduce las dos cuentas puntuales que ya están publicadas aquí** (309 rechazos y 227.876 tokens del
+proceso del 20-12; 294 y 222.943 del del 21-12), comprobado por mí sobre su CSV de 277 sesiones. Dos
+avisos para leerlo: el registro del brazo **empieza el 15-12 23:57**, así que esas «cuatro semanas» son
+todo su histórico, y **cada semana trae mezclado más de un motor y más de un techo** (la del 15-20
+diciembre, diez combinaciones; la del 21-27, seis), de modo que sus medianas describen el uso de la caja
+y no una serie entre épocas. Queda una cuenta sin cerrar que declaro aquí: la mediana de escritura que
+esa herramienta saca para el proceso del 20-12 (72,2 tok/s) no coincide con la de su ficha en este repo
+(70,2) porque sus filtros de decode son distintos; la reconciliación está abierta en producción y,
+mientras no la cierre, **esas dos cifras no son la misma vara**.
 
 Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La portada no las copia:
 dos tablas con los mismos números en dos ficheros son dos sitios donde equivocarse, y ya pasó. Lo
