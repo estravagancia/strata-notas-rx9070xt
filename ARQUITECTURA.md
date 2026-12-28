@@ -1,8 +1,9 @@
 # Arquitectura de la caja: qué encaja con qué y dónde toca cada mejora
 
 Este documento es el mapa. Si buscas una cifra, no estás en el sitio correcto: está en
-[RESULTADOS.md](RESULTADOS.md). Aquí solo se explica **por dónde pasa el trabajo** y qué pieza
-propia o ajena actúa en cada tramo.
+[RESULTADOS.md](RESULTADOS.md). Aquí solo explico **por dónde pasa el trabajo** y qué pieza
+propia o ajena actúa en cada tramo. Lo dibujé así por lo mismo que digo bajo el diagrama: para
+no confundir una mejora con otra.
 
 Los diagramas están en mermaid porque son texto: se pueden releer en el fuente y auditar con
 un `grep`. Cada uno lleva su pie diciendo lo que **no** muestra.
@@ -93,11 +94,11 @@ Qué **no** está medido, y queda dicho en vez de deducido:
 **Qué no muestra el diagrama:** las fases F1–F6 y sus gates. Están en los parches
 publicados fase a fase, y esa es la materia prima para auditar el diseño.
 
-## La debilidad estructural que reconocemos
+## La debilidad estructural que reconozco
 
 La caché en disco se indexa por la línea de argumentos completa del motor. Cambiar un flag
 invalida una caché cuyo contenido seguiría siendo perfectamente aprovechable — y no solo deja
-de aprovecharla: la vía de incompatibilidad la descarta. Es decir, hoy tenemos una caché que
+de aprovecharla: la vía de incompatibilidad la descarta. Es decir, hoy tengo una caché que
 **se destruye** al cambiar una opción que no afectaba al contenido.
 
 Hoy, la identidad de una entrada es, en la práctica:
