@@ -75,8 +75,7 @@ aparece.
 
 </details>
 
-*(Este bloque plegable es además una sonda de formato: hay que comprobar que GitHub lo pliega;
-ver [GUIA-DE-ESTILO.md](GUIA-DE-ESTILO.md).)*
+*(Este bloque plegable es además una sonda de formato: hay que comprobar que GitHub lo pliega.)*
 
 ## La pregunta útil antes de fiarse de una mejora
 

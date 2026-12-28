@@ -372,7 +372,6 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
     algo concreto, y el mapa de por dónde pasa un token con cada mejora en su sitio.
 12. [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md) — las varas de medida y los cinco modos de leer
     mal una fila. [GUIA-RAPIDA.md](GUIA-RAPIDA.md) — qué copiar de aquí para intentarlo en tu caja.
-    [GUIA-DE-ESTILO.md](GUIA-DE-ESTILO.md) — la regla de formato de estos documentos.
 
 ### Estado a 15-12 (publicado el 15-12)
 
