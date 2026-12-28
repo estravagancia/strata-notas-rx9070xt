@@ -1,6 +1,6 @@
 # Cambio de era: del motor 0.1.57.x al 0.1.62.9x (base v0.2.16)
 
-Este fichero explica el corte que dimos entre el 17 y el 19 de noviembre de 2026: la caja
+Este fichero explica el corte que di entre el 17 y el 19 de noviembre de 2026: la caja
 dejó de ejecutarse sobre los motores `0.1.57.x` y pasó a unos nuevos (`0.1.62.9x`)
 construidos sobre una base de Strata distinta. No es una actualización de versión: cambió
 la forma de construir y de servir el modelo.
@@ -28,12 +28,12 @@ versiones. Este documento es el índice de las dos.
 
 Tres cosas se juntaron el 17 y el 18 de noviembre:
 
-1. **El método de trabajo se rompió con v0.2.16.** Hasta entonces manteníamos el serve y la
-   documentación como espejo del tag oficial y re-aplicábamos encima nuestros parches
+1. **El método de trabajo se rompió con v0.2.16.** Hasta entonces mantenía el serve y la
+   documentación como espejo del tag oficial y re-aplicaba encima nuestros parches
    locales. En v0.2.16 upstream reestructuró todo el repositorio (separó el proyecto en
    `app/`, `engine/` y `terminal/`, con llama.cpp incluido dentro): las rutas del espejo
    ya no existían. El ciclo se cerró sin hacer el porte (allí, ADR-048).
-2. **Las bases nuevas, probadas sin todo, iban más lentas.** En la era anterior medimos un
+2. **Las bases nuevas, probadas sin todo, iban más lentas.** En la era anterior medí un
    motor sobre base v0.2.15 con CacheKV pero **sin** IL-mmvq (`0.1.61.90`): perdió contra
    nuestro `0.1.57.91` un 1,35 %/3,85 % en chat y un 3,08 %/1,99 % en agente, teniendo
    además mejores borradores (allí, T33/ADR-047). De ahí la regla fija de la era actual:
@@ -67,7 +67,7 @@ suite y el mismo chunk de prompt (16.384): paridad bit a bit en la prueba de par
 sin regresión demostrable en la suite de CacheKV, y una ejecución de control contra otra
 con chat un 3,9 % mejor en los dos modelos (con aceptación de borradores idéntica) y agente
 desigual (−5,2 % con IQ3_S, +10,5 % con IQ3_XXS). Con una sola pareja de ejecuciones **no
-podemos atribuir ni ganancias ni pérdidas**; lo que sí está medido es que no hay una caída
+puedo atribuir ni ganancias ni pérdidas**; lo que sí está medido es que no hay una caída
 sistemática en todas las métricas. La decisión (allí,
 ADR-U02) fue quedarse con el SDK 10.3 —el entorno de ejecución real de la caja ya era
 10.3— y conservar el `.90` como vuelta atrás cambiando una línea de la config. Las tablas
@@ -143,11 +143,11 @@ Dos avisos de comparabilidad, que son la regla de siempre:
   actual usa otro pack; hasta que no haya una serie con esa configuración, lo publicado
   describe **cómo se construyó y validó la era nueva**, no lo que rinde hoy la producción.
 
-## Lo que no sabemos / límites de esta nota
+## Lo que no sé / límites de esta nota
 
 - Upstream publica notas de versión hasta v0.2.7 en su repositorio; para el tramo
-  v0.2.8 → v0.2.16 no hay resumen público, así que aquí solo describimos lo que verificamos
-  en el checkout y lo que nos afectó a nosotros. No afirmamos qué más cambió entre versiones.
+  v0.2.8 → v0.2.16 no hay resumen público, así que aquí solo describo lo que verifiqué
+  en el checkout y lo que me afectó. No afirmo qué más cambió entre versiones.
 - La comparación de toolchains (`.90` vs `.91`) es una sola pareja de ejecuciones: vale para
   descartar regresiones, no para atribuir ganancias.
 - El clon nuevo tiene configs y scripts para un brazo con visión; en la caja **no** se usó en
@@ -229,8 +229,8 @@ Lo que este tramo añadió a la historia de la era:
 
 - **Una decisión de diseño contra upstream y a sabiendas**: v0.2.32 trajo su propio knob de
   instrucción extendida para mmvq (`STRATA_HIP_MMVQ_IL`) con una estructura que no encajaba
-  con nuestra portación gfx12. Estudiamos las dos variantes en paralelo (adoptar el knob
-  upstream vs mantener el nuestro) y elegimos la segunda («mmB»): nuestras ramas HIP fuera de
+  con nuestra portación gfx12. Estudié las dos variantes en paralelo (adoptar el knob
+  upstream vs mantener el nuestro) y elegí la segunda («mmB»): nuestras ramas HIP fuera de
   su control de compilación. La paridad bit a bit del mmvq propio verificada en ambas; la
   comparación con upstream queda como deuda declarada, no como riesgo silencioso.
 - **Un subsistema completamente nuestro**: el **journal KV incremental** (rama aparte, diseño
@@ -240,7 +240,7 @@ Lo que este tramo añadió a la historia de la era:
   append de ~10–35 ms y ya está validado en producción (restauración de 114.693 tokens en
   775 ms; ver [benches/0.1.81-0.1.83/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/)).
 - **Un aviso para quien siga las notas desde v0.2.34**: upstream retira allí el host separado
-  `strata-q4-lite`. A nosotros no nos afecta si seguimos nuestros brazos Qwen4 por la vía del
+  `strata-q4-lite`. A mí no me afecta si sigo nuestros brazos Qwen4 por la vía del
   motor principal con geometría q4_lite, que es como ya corren desde la era `.33` — pero las
   notas antiguas que mencionaban ese host quedan obsoletas.
 - La regla que sigue mandando todo: **sonda en seco primero**. En los tres saltos el número de
@@ -283,7 +283,7 @@ Lo que este tramo añadió a la historia de la era:
 - **Decisión de no-portar (ADR-U12)**: los PRs abiertos del fork ajeno que nos dio las guardas
   de bucle (#9857 y compañía) no se portan; se espera a v0.2.35+. Motivo: su beneficio está
   orientado al brazo Qwen4 y el uso principal de la caja es IQ3_S.
-- **Los parches publicados cambian de forma**: para la era `.34` publicamos dos diffs
+- **Los parches publicados cambian de forma**: para la era `.34` publiqué dos diffs
   acumulados —[series-engine-v0.2.34.patch](patches/era-actual/series-engine-v0.2.34.patch) y
   [series-serve-v0.2.34.patch](patches/era-actual/series-serve-v0.2.34.patch)— en lugar de
   parches sueltos, más la cadena por fases del journal en
@@ -293,7 +293,7 @@ Lo que este tramo añadió a la historia de la era:
 
 # Cuarto Addendum (20-12-2026): v0.2.35 adoptada — motor `0.1.85.1`
 
-El salto que habíamos decidido esperar (ADR-U12 decía «esperar a v0.2.35+») se ejecutó el
+El salto que había decidido esperar (ADR-U12 decía «esperar a v0.2.35+») se ejecutó el
 19-12, el día que salió. Cadena y decisiones como en los addenda anteriores; la medida de
 rendimiento de este tramo no es un banco en frío sino una **medida observacional con uso
 real** y está en la entrada del 20-12 de [RESULTADOS.md](RESULTADOS.md).
@@ -373,7 +373,7 @@ probar dos ideas externas —una pasó el filtro y la otra no.
   índice antes de reservar). Verificación en dos niveles: los cinco tests del subsistema, 5/5; y
   la ejecución dirigida con el binario parcheado → **0 fallos (antes 102)**, `committed 149675` y
   62/62 capturas. Luego se promovió a componente instalado para que estuviera en producción.
-- **Una idea externa que pasó el filtro: `STRATA_ROUTE_TAIL_SKIP` (+19,45 % chat).** La trajimos
+- **Una idea externa que pasó el filtro: `STRATA_ROUTE_TAIL_SKIP` (+19,45 % chat).** La traje
   de un fork que sirve el mismo modelo en una RTX 2080 Ti; upstream lo trae OFF por defecto sin
   explicar por qué. Medida aquí con pareja de brazos y protocolo limpio: **chat +19,45 %, agente
   +14,75 %, sin regresión en prefill ni TTFT**, y un gate de calidad antes de adoptarlo (top-1
@@ -390,8 +390,8 @@ probar dos ideas externas —una pasó el filtro y la otra no.
   [benches/0.1.87/2026-12-21-longcopy-ab/](benches/0.1.87/2026-12-21-longcopy-ab/).
 - **Otra idea externa que NO pasó el filtro: la guarda de coste de lectura.** El fork de
   **Vop3p** ([Vop3p/Strata](https://github.com/Vop3p/Strata), rama `prod/q4dec-readpool`)
-  decide si merece la pena leer el espejo en disco; lo implementamos como knob propio opt-in y lo
-  probamos en dos fases más un caso dirigido. La cadena completa sí funciona (el espejo restaura
+  decide si merece la pena leer el espejo en disco; lo implementé como knob propio opt-in y lo
+  probé en dos fases más un caso dirigido. La cadena completa sí funciona (el espejo restaura
   **81.135 tokens en 641 ms** frente a **23.550 ms** de prefill en frío del mismo binario), pero
   calibrada con costes medidos —coste fijo de una pasada y tasa real de lectura aprendida— la
   puerta **nunca saltaría aquí**: solo compensaría con entradas de más de 2,3 GiB y las nuestras
@@ -405,7 +405,7 @@ probar dos ideas externas —una pasó el filtro y la otra no.
   la caja. Con prompt corto: **2,7 tok/s estables**; el prefill del contexto residente de un
   cliente de código (~44k tokens) tarda minutos. **La cifra de su documentación no transfiere**: el
   propio motor hablaba de 58-67 tok/s en una RTX 3090 (24 GiB) con su pack Compact y los expertos en
-  52 GiB de RAM de esa máquina. El pack que probamos (Ultra) **venía con el propio motor**; su
+  52 GiB de RAM de esa máquina. El pack que probé (Ultra) **venía con el propio motor**; su
   autoría —Mistral el modelo, los mantenedores de Strata el pack— y el aviso de que su ficha de hoy
   publica otras cifras, en [CREDITOS.md](CREDITOS.md). Descartado y purgado.
 - **El techo subió otra vez — y apareció su precio.** La escalera quedó en el log del brazo, con
@@ -461,7 +461,7 @@ probar dos ideas externas —una pasó el filtro y la otra no.
   `.36.1`** (`merge-base --is-ancestor` = sí). Sobre nuestra base son 11 commits: el hotfix del
   pp-pool de NemoChonk, un repaso del Qwen4-35B-A3B, arreglos de compilación multi-SO y de orden
   HIP con dos AMD, renovación automática de configs obsoletas y una cuantización BF16 del cabezal
-  MTP blk.40. No lo re-plantamos en este tramo: **la decisión de la micro-era siguiente es del
+  MTP blk.40. No lo re-planté en este tramo: **la decisión de la micro-era siguiente es del
   usuario**; aquí queda la sonda hecha y su contenido, no una adopción.
 
 ## Qué NO pasó a estas notas en este tramo
@@ -475,7 +475,7 @@ ROCm de esta caja no sea reproducible desde ningún índice público (anotado en
 los índices—, y el bundle quedó preservado en disco y en el respaldo USB, con su hash y sus tres
 niveles de reproducibilidad en ese documento).
 
-# Sexto Addendum (22-12-2026): la era `.36` se revisó contra las bases nuevas — y decidimos **no** avanzar
+# Sexto Addendum (22-12-2026): la era `.36` se revisó contra las bases nuevas — y decidí **no** avanzar
 
 Este addendum no trae una adopción: trae la decisión contraria, tomada con sondas hechas. Sirve
 para que quien lea estas notas dentro de seis meses no vuelva a pagar el mismo sondeo.
@@ -526,7 +526,7 @@ conflicto garantizado [inferencia].
 
 Comparado con la era anterior: el rebase sobre `.36` fue **limpio, cero conflictos**. La diferencia
 no es cuántos commits hay por delante, sino si upstream tocó **nuestro territorio**. De ahí la regla
-que dejamos escrita: **el coste de una era de captura es proporcional a lo que se cambie en el
+que dejé escrita: **el coste de una era de captura es proporcional a lo que se cambie en el
 territorio propio**; acumular releases que no lo reescriben añade trabajo mecánico, y el salto duro
 ya está pagado dentro de `.38`.
 
@@ -601,7 +601,7 @@ cada tag → cero).
 
 ## La decisión de diseño del tramo: re-plantar la variante mmB
 
-El IL-mmvq que plantamos en la era (variante mmB sobre sus tablas `1202`) no aplicaba en seco sobre
+El IL-mmvq que planté en la era (variante mmB sobre sus tablas `1202`) no aplicaba en seco sobre
 `.41`: el IL nuevo de upstream es solo para NVIDIA (sm_121/sm_86) y la estructura de los ficheros
 cambió. La decisión del usuario («mmb») fue **re-plantarlo sobre el código nuevo**, con el criterio
 de siempre intacto: IL con tablas medidas en esta tarjeta, antes que opt-in con tablas de otra.
@@ -632,11 +632,11 @@ alternado, `audit-bench.py` conforme: chunk 15616 idéntico en los 8, run2 váli
 **paridad en run2**: ningún Δ supera su propia banda (chat +3,1 % ±3,2; 4K −1,3 % ±5,5; 16K +1,4 %
 ±6,2; agente −0,9 % ±2,5). La lectura encaja con el fuente: en nuestro brazo el IL no actúa en T=1 ni
 en la verificación de spec5 (6 columnas). Veredicto: **mmB sigue default-ON** — ni beneficio ni coste
-medido en QFN; la ganancia existe para familias de pesos que aquí no usamos. Los Qwen4 ni se prueban:
+medido en QFN; la ganancia existe para familias de pesos que aquí no uso. Los Qwen4 ni se prueban:
 sus tipos (Q8_0/BF16/F32) no están en la puerta del IL. Muestras del banco: 8 ejecuciones válidas en
 la fuente, **no publicadas aquí** por ser un resultado neutro.
 
-## La factura de VRAM que descubrimos midiendo, y lo que se recuperó
+## La factura de VRAM que descubrí midiendo, y lo que se recuperó
 
 Al relanzar con `0.1.93.2`, el caché de expertos en VRAM bajó **de 4.058 a 2.969 slots (−26,8 %,
 −2,07 GiB)**. La causa se leyó comparando dos arranques con la MISMA cmdline: v0.2.37+ empaqueta en
@@ -664,10 +664,10 @@ tocaron**: siguen en el árbol `0236b-mmb-q4lite`, con la decisión de moverlos 
 Barrido de las tres siguientes (`.42/.43/.44`, motores `0.1.94/.95/.96`): linaje lineal sobre la
 base, **ninguna de nuestras cosas absorbida**, **#879 sigue sin arreglo hasta `.44`**, nuestros seis
 knobs sin cambios en el rango y los 21 knobs nuevos del rango pertenecen a modelos y plataformas que
-no usamos. El rebase en seco sobre `.44` se detiene en `63f6b9f27` (nuestro porte de los guards de
+no uso. El rebase en seco sobre `.44` se detiene en `63f6b9f27` (nuestro porte de los guards de
 bucle a `server.py`, que upstream tocó +166/−45). **Veredicto: sin nueva base por ahora**; si algún
 día se rebasa, candidata única `.44`. La espera anterior (hasta `.38`) quedó así superada por los
-hechos: avanzamos a `.41` un día después de decidir no avanzar a `.38`, y la regla implícita se
+hechos: avancé a `.41` un día después de decidir no avanzar a `.38`, y la regla implícita se
 confirmó — el disparador de una era es lo que upstream hace en territorio propio, y esa zona ahora es
 justo donde vive nuestro journal KV.
 

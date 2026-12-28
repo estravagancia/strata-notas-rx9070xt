@@ -2,7 +2,7 @@
 
 Cronología real de esta caja. Cada paso dice qué se hizo y qué salió. Las versiones
 "0.1.4x" son versiones del **motor** de Strata; "v0.2.x" son los lanzamientos de Strata
-(de donde salen los códigos que compilamos).
+(de donde salen los códigos que compilo).
 
 Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Histórico** de la era
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
@@ -17,7 +17,7 @@ fallo contra nuestro `0.1.57.91` (−1,35 %/−3,85 % en chat; allí T33/ADR-047
 la regla de no probar ninguna base sin el IL portado; (b) se adoptó `0.1.57.91` —v0.2.11 +
 CacheKV + IL-mmvq— como último motor de la línea vieja (allí ADR-046). Y v0.2.16 reestructuró
 el proyecto upstream (`app/`, `engine/`, `terminal/`): el espejo de serve y documentación que
-manteníamos dejó de tener rutas donde aplicarse, y el ciclo se cerró sin hacer el porte
+mantenía dejó de tener rutas donde aplicarse, y el ciclo se cerró sin hacer el porte
 (allí ADR-048).
 
 ## 18-11 — Clon nuevo y primer motor propio de la era (0.1.62.90)
@@ -88,7 +88,7 @@ Motor de producción: **`0.1.80.1`**, config en `configs/0.1.80.1/`.
 Sonda en seco: **0 parches propios absorbidos**. El día lo marcó un choque de diseño: la base
 nueva traía su propio knob de instrucción extendida para AMD, incompatible con nuestra
 portación IL-mmvq. Se montaron las dos variantes en paralelo y se verificó paridad bit a bit
-en ambas → elegimos la nuestra («mmB», A10 en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)). Gate
+en ambas → elegí la nuestra («mmB», A10 en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)). Gate
 completo sobre mmB: build rc=0, ctest con solo los 5 conocidos, suite del servidor 2868 OK →
 **`0.1.81.1` adoptado**. Ese día además: brazo Qwen4 XLQ8 recompilado bajo la nueva era, y el
 hallazgo de que el fork CacheKV original había sido borrado de GitHub — nuestro porte es la
@@ -130,7 +130,7 @@ El mismo día se ejecutó el salto. La sonda en seco acertó de pleno: el rebase
 serie sobre `v0.2.34` (187 commits) tuvo exactamente los 4 conflictos anunciados (stamp,
 `server.py`, register/SETTINGS). Gates completos verdes: ctest con solo los 5 fallos
 conocidos —**compararlos por nombre, los ids cambian entre árboles**—, paridad mmvq propia
-passed, y py-serve **2971 OK / 0 defectos**: los 2 defectos `qwen4_kind` que heredamos de
+passed, y py-serve **2971 OK / 0 defectos**: los 2 defectos `qwen4_kind` que heredé de
 `.33` los arregló upstream en `.34` (nuevo baseline). Componente `0.1.84.1` instalado y
 A/B de era contra `.83.2` **sin regresión** — y esta vez con los argumentos y el entorno del engine de
 producción (mismo pack y drafter; la nota «temperature 0,7» que se escribió entonces no aplicaba al banco:
@@ -149,7 +149,7 @@ guardas; esperar a v0.2.35+. Detalle completo en el tercer addendum de
 
 ## 19-12 — v0.2.35, adoptada el día que salió; la ventana K/V elástica encendida
 
-Por primera vez no esperamos: la Fase A sobre `v0.2.35` (595 commits sobre `.34`) no encontró
+Por primera vez no esperé: la Fase A sobre `v0.2.35` (595 commits sobre `.34`) no encontró
 ningún parche propio absorbido, y el re-plantado de la serie (206 commits, rama
 `local/up13-rebase-0235`) tropezó solo con los 4 conflictos conocidos (stamp, `server.py`,
 registro y SETTINGS). Gates completos verdes —ctest con solo los 5 fallos conocidos,
@@ -211,7 +211,7 @@ estas notas (21-12, sondeado con `git ls-remote --tags` + `git log`) la base ofi
 a moverse: **`v0.2.37` salió el 21-12 a las 17:24, motor `0.1.89`**, y contiene dentro a `v0.2.36.1`
 (sonda: `merge-base --is-ancestor`). Son 11 commits sobre nuestra base: el hotfix del pp-pool, un
 repaso del Qwen4-35B-A3B, arreglos de compilación multi-SO y de orden HIP con dos AMD, renovación
-automática de configs obsoletas y una cuantización BF16 del cabezal MTP blk.40. **No lo re-plantamos
+automática de configs obsoletas y una cuantización BF16 del cabezal MTP blk.40. **No lo re-planté
 todavía**: la decisión de la siguiente micro-era es del usuario, y aquí solo queda la sonda hecha.
 
 **Actualizado el 22-12 (sonda de tags y linaje; no es una adopción).** La escalera oficial siguió:
@@ -235,7 +235,7 @@ conflictos, no el range-diff. La vigilancia de deriva y su mando, en el sexto ad
 
 ## 21-12 — Un defecto propio encontrado usándolo, dos ideas externas medidas y el techo a 262.144
 
-**El defecto y su arreglo** (lo contamos entero en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A15 y
+**El defecto y su arreglo** (lo cuento entero en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A15 y
 con cifras en [RESULTADOS.md](RESULTADOS.md)). Receta que funciona para un fallo de este tipo:
 
 1. **Exportar la conversación real antes de tocar nada** (`bench/data/conv-diskindex-20261221.json`,
@@ -364,7 +364,7 @@ A17.
 Tres versiones más (`.42/.43/.44`, motores `0.1.94/.95/.96`), linaje lineal sobre la base nueva.
 Los negativos con mando: ninguna de nuestras cosas absorbida (`git cherry` → 294 `+` / 0 `−`), #879
 sin arreglo hasta `.44`, nuestros seis knobs sin cambios en el rango, y los 21 knobs nuevos son de
-modelos y plataformas que no usamos. El rebase en seco sobre `.44` se detiene en `63f6b9f27`
+modelos y plataformas que no uso. El rebase en seco sobre `.44` se detiene en `63f6b9f27`
 (nuestro porte de guards a `server.py`, que upstream tocó +166/−45). **Veredicto: sin P18; si algún
 día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el séptimo addendum de
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
@@ -421,9 +421,9 @@ Revisión del servidor Python (`serve/server.py`) y tres refuerzos, en
 
 ## 20-21 — Motor 0.1.46 / 0.1.47 y las tablas de ajuste
 
-Compilaciones desde etiquetas v0.2.1.x y v0.2.2. Con 0.1.47 descubrimos el problema de
+Compilaciones desde etiquetas v0.2.1.x y v0.2.2. Con 0.1.47 descubrí el problema de
 la tabla (ver [HARDWARE.md](HARDWARE.md)): sin tabla, el prefill pierde su ruta rápida.
-Solución en dos partes, que además preparamos como parches para subir arriba:
+Solución en dos partes, que además preparé como parches para subir arriba:
 
 - **C1**: que la búsqueda de tabla caiga a la de la arquitectura hermana de la misma
   familia (gfx1200 ↔ gfx1201). Nunca enviado; el texto del PR está listo.
@@ -514,7 +514,7 @@ El descubrimiento del día fue otro: **el motor oficial corre sin recompilar sob
 de ROCm más nuevos** que los 7.10 que empaqueta la release, con solo cambiar `lib_dirs`.
 Probado con 10.1 (estable) y 10.3 (nightly): chat **+3,5 %** y agente **+2,5 %**, con
 prefill casi igual. Adoptado 10.3 con su tabla de hipBLASLt 1.5.0 regenerada en casa
-(168 filas). La idea que perseguíamos ("ROCm 10.x rotula gfx1201 y por eso va más rápido")
+(168 filas). La idea que perseguía ("ROCm 10.x rotula gfx1201 y por eso va más rápido")
 quedó **desmentida**: en Linux sigue diciendo gfx1200; lo que rinde es el stack BLAS.
 
 ## 31-10 — Motor 0.1.55 con GDN chunked en gfx12: la ganancia de prefill más grande
@@ -556,7 +556,7 @@ token**. Muestras: `benches/0.1.57.x/muestras/engine-0.1.57-ring0` y `engine-0.1
 
 ## 12-11 — Producción en IQ3_S y el KV en disco que sobrevive a los reinicios
 
-Dos cosas el mismo día. Primero cerramos el A/B de modelo (IQ3_S frente a IQ3_XXS):
+Dos cosas el mismo día. Primero cerré el A/B de modelo (IQ3_S frente a IQ3_XXS):
 **chat −5,5 % y agente −5,3 %** a cambio de **+3,2 pp** de tokens conocidos, con el techo
 de pérdida fijado en −20 % de antemano → **IQ3_S pasa a producción** (contexto 94.000,
 sin visión; IQ3_XXS queda como alternativa para contexto largo). Sus dos primeras ejecuciones
@@ -564,9 +564,9 @@ auditadas son las primeras sobre IQ3_S: `benches/0.1.57.x/muestras/cachekv-0.1.5
 `cachekv-0.1.57.90-iq3s`.
 
 Segundo: un fork ajeno, **kinoyu-ai/Strata-CacheKV-kinoyu**, añade un nivel de disco al
-caché de conversación que **sobrevive al reinicio** del motor. Lo aplicamos sobre la
+caché de conversación que **sobrevive al reinicio** del motor. Lo apliqué sobre la
 etiqueta v0.2.11 (diff en `patches/era-anterior/CacheKV-fork-kinoyu-sobre-v0.2.11.patch`, autor
-original kinoyu-ai) y lo compilamos con el script del propio tag → motor propio
+original kinoyu-ai) y lo compilé con el script del propio tag → motor propio
 **`0.1.57.90`** (~6 min; el binario se declara `0.1.57`, ver §10 de
 [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)).
 
@@ -575,7 +575,7 @@ quedan planas (4K −0,2 %, 16K +0,1 %, chat y agente dentro del rango), porque 
 afecta al camino caliente: lo que hace es cobrar el prefill ya pagado. Hubo que inventar un
 protocolo (`scripts/0.1.57.x/kv-persist-test.sh`: arrancar → conversación larga → apagado normal →
 segundo arranque → el mismo prompt): **0 reused + 29.347 read en 8.662 ms** frente a
-**29.340 reused + 7 read en 634 ms → −92,7 %**. En la sesión real más larga que teníamos
+**29.340 reused + 7 read en 634 ms → −92,7 %**. En la sesión real más larga que tenía
 abierta, `restored 41612 tokens in 191.6 ms` y el primer request en 894 ms. Aprobado con
 reserva en la métrica de agente (media −1,44 % / mediana +0,42 %, ambigua) y registrado así.
 
@@ -585,7 +585,7 @@ y la restauración solo sirve si el prompt **coincide** con lo espejado.
 
 ## 13-11 — Confirmación en vivo de los dos niveles (logs de producción, no bench)
 
-Al día siguiente lo probamos usándolo de verdad, y quedó la frontera entre capas
+Al día siguiente lo probé usándolo de verdad, y quedó la frontera entre capas
 (detalle completo con las cifras en §10 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md)):
 
 - **Sin reiniciar**, una sesión de 55k con la capa de RAM desalojando fue a prefill frío
@@ -599,7 +599,7 @@ Al día siguiente lo probamos usándolo de verdad, y quedó la frontera entre ca
   `--conversation-cache-disk-mib 30720` (a 13-11 quedaban 184 GB libres en `/`, ver
   [HARDWARE.md](HARDWARE.md); no urge subirlo).
 - Dónde termina el umbral declarado del disco (`minimum 60001 tokens`) no lo aclara el
-  log: se ven entradas aparcadas y restauradas por debajo. Lo registramos como matiz,
+  log: se ven entradas aparcadas y restauradas por debajo. Lo registré como matiz,
   sin afirmar el mecanismo.
 
 ## 13-11 (tarde) — Cerramos el 32K pendiente (banco en frío, `--long`)
@@ -619,8 +619,8 @@ no solo del servicio. Antes de comparar dos ejecuciones grandes, hay que mirar e
 
 Queda abierta una consecuencia incómoda: el 14-11 por la mañana la producción llevaba ~13
 min levantada con 3,3 GiB disponibles, y lo esperable es que el motor también le hubiera
-bajado el chunk al arrancar. No podemos confirmarlo (el endpoint no expone ese estado), así
-que lo dejamos registrado como sospecha. Detalle en [RESULTADOS.md](RESULTADOS.md).
+bajado el chunk al arrancar. No puedo confirmarlo (el endpoint no expone ese estado), así
+que lo dejé registrado como sospecha. Detalle en [RESULTADOS.md](RESULTADOS.md).
 
 ## 14-11 — ¿Cuánto cuesta llevar el KV en disco? (chunk 16.384 forzado)
 
@@ -636,7 +636,7 @@ y conocido — es una prima de seguro contra el prefill tras cada reinicio. Mues
 
 ## 15-11 — Gate del motor 0.1.60: fallado; barrido de `--draft-conf`: se queda 0,7
 
-Instalamos el motor 0.1.60 de la release v0.2.14 y corrimos su gate contra el control sin
+Instalé el motor 0.1.60 de la release v0.2.14 y corrí su gate contra el control sin
 disco del 14-11 (misma config, solo motor nuevo). Falló: agente **+5,28 %** más lento, 16K
 **+1,37 %**, 32K **+9,36 %** en decodificación (chat +0,78 %, dentro del gate de ±1,5).
 Cerrado como *instalar sin usar*: producción intacta en 0.1.57.90. Muestra:
@@ -665,7 +665,7 @@ cerrado. Muestra: `benches/0.1.57.x/muestras/specadapt-0.1.57.90-iq3s/`.
 
 Y otra lección de RAM: la pareja de las 14:37/14:48 no alcanzó chunk 16.384 pese a la ventana
 cerrada (quedaban ~57,8 GiB disponibles y al guard le faltaban ~2,7 GiB; el motor bajó solo a
-8.192). Re-lanzamos a las 15:02/15:12 con la máquina más limpia y ahí sí auditamos 16.384.
+8.192). Re-lancé a las 15:02/15:12 con la máquina más limpia y ahí sí audité 16.384.
 Las muestras publicadas son las de la re-lanzada.
 
 Desde la v0.2.15, además, el servidor oficial **retiró la elección automática de DFlash2 en
@@ -679,7 +679,7 @@ sigue siendo el 0.1.57.90 parcheado.
 medidas**: la tabla C2, el subset español, la reserva/flags de la config final, el
 protocolo de medición en sí, el runtime ROCm propio, GDN gfx12, el drafter DFlash2, el
 anillo de prompt más profundo, el KV en disco persistente y el vocabulario de borradores en
-español moderno (este último con atribución incompleta, declarada). Y una advertencia que aprendimos
+español moderno (este último con atribución incompleta, declarada). Y una advertencia que aprendí
 sobre la marcha: una mejora real puede ser **invisible para el bench estándar**; si el
 cambio actúa sobre el arranque y no sobre el camino caliente, hay que medirlo con un
 protocolo propio.

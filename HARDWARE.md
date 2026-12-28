@@ -137,7 +137,7 @@ sobre las mismas cifras publicadas). Ver la entrada del 21-12 en [RESULTADOS.md]
 El 21-12,
 con siete sesiones concurrentes sobre el brazo, la cadena entera murió y volvió a arrancar sola; el
 contador de muertes por memoria del kernel marcaba 4 (`oom_kill 4`, acumulado desde que la máquina está
-encendida: no sabemos repartirlo entre esa noche y lo anterior). Traducción para quien
+encendida: no sé repartirlo entre esa noche y lo anterior). Traducción para quien
 repita esta caja: **el techo de contexto alto se sostiene, pero hay que dejar aire en la RAM y
 saber cuántos clientes van a entrar a la vez.**
 
@@ -174,7 +174,7 @@ comparan con estas cifras. Ninguna de estas cifras es intercambiable entre model
   («faltaban ~2,7 GiB» según el registro, ver [RESULTADOS.md](RESULTADOS.md)); en cambio,
   las ejecuciones válidas del 14-11 partieron de 58,4 GiB y mantuvieron 16.384. Con esos
   tres datos **no se puede fijar el umbral** (la exigencia del motor varía con lo que
-  estaba corriendo antes del arranque) y no lo afirmamos.
+  estaba corriendo antes del arranque) y no lo afirmo.
   En los benches aquí se fuerza el chunk con `STRATA_GFX12_CHUNK=16` y se audita el
   `server.log` de cada ejecución. Consecuencia práctica: dos ejecuciones grandes solo son
   comparables si la máquina estaba en condiciones parecidas al arrancar.

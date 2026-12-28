@@ -212,7 +212,7 @@ está atribuido en [CREDITOS.md](CREDITOS.md)):
 Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
 **ninguna de estas series fue absorbida por upstream hasta `v0.2.38`** — `conversation_disk*`,
 `STRATA_JOURNAL_KV` y `STRATA_DISK_CACHE_ASYNC` no existen en `.37`/`.38`. Re-sondeado el 26-12
-hasta `v0.2.44`: seguimos con cero absorción (el mando, en el séptimo addendum). Cualquier adopción
+hasta `v0.2.44`: sigue sin absorberse nada (el mando, en el séptimo addendum). Cualquier adopción
 futura seguiría necesitando nuestros `env`.
 
 **Lo que NO es nuestro, dicho en la misma página** (la frontera completa en

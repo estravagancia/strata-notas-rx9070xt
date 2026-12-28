@@ -27,7 +27,7 @@
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
   La era siguió rebaseando hasta **v0.2.41** (actualizado 26-12): el motor de
   producción **`0.1.93.2`** es el tag v0.2.41 + nuestra serie (re-plantada completa el
-  24-12, P17), que publicamos como dos diffs acumulados por era —
+  24-12, P17), que publiqué como dos diffs acumulados por era —
   [series-engine-v0.2.41.patch](patches/era-actual/) y
   [series-serve-v0.2.41.patch](patches/era-actual/); los de v0.2.36, v0.2.35 y v0.2.34 quedan al lado como
   historia de esas generaciones, y los serve de `.34` sustituyeron a su vez a los parches
@@ -35,8 +35,8 @@
   ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite, stamp local y
   **nuestro arreglo del índice del espejo en disco**).
   Además del journal KV, **el arreglo del índice del espejo (A15, 21-12) también es trabajo
-  nuestro de principio a fin**: lo encontramos usándolo, lo reproducimos con material real y lo
-  arreglamos en quince líneas; viaja dentro de `series-engine-v0.2.36.patch` y no se envía arriba
+  nuestro de principio a fin**: lo encontré usándolo, lo reproduje con material real y lo
+  arreglé en quince líneas; viaja dentro de `series-engine-v0.2.36.patch` y no se envía arriba
   (es nuestro parche sobre nuestro subsistema).
   El **journal KV** es trabajo nuestro de principio a fin (diseño, código y gates), sin
   procedencia externa: sus fases completas, F1–F6, van como parches por fase en
@@ -46,65 +46,65 @@
 - **IL-mmvq en la ruta HIP** (desde los motores `0.1.57.91`/`0.1.62.9x` hasta la variante
   «mmB» que viaja en la serie actual, `0.1.80.1` → `0.1.85.1`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
-  (otro usuario de AMD RDNA 4). Nosotros portamos esas mejoras a nuestra base, abrimos las
-  familias de kernels a HIP y añadimos el control de paridad; el porteo lo verificamos aquí
+  (otro usuario de AMD RDNA 4). Porté esas mejoras a nuestra base, abrí las
+  familias de kernels a HIP y añadí el control de paridad; el porteo lo verifiqué aquí
   bit a bit. Su autor sí lo envió arriba: PR [Niko1221/Strata#4942](https://github.com/Niko1221/Strata/pull/4942)
   abierta por bsorensen110 el 01-11 (verificado por web el 23-12; estado de merge sin sondear).
   Nuestro porteo —la variante «mmB»— no está enviado a Strata.
 - **Parche CacheKV** (el motor `0.1.57.90`): es trabajo de **kinoyu-ai**, fork público
   [github.com/kinoyu-ai/Strata-CacheKV-kinoyu](https://github.com/kinoyu-ai/Strata-CacheKV-kinoyu).
-  Nosotros solo lo aplicamos sobre una etiqueta concreta y lo medimos; el diff que publicamos
+  Yo solo lo apliqué sobre una etiqueta concreta y lo medí; el diff que publico
   en `patches/` lleva el autor original (kinoyu-ai) en el commit. No está enviado a Strata:
-  quien puede enviarlo arriba es su autor, no nosotros.
+  quien puede enviarlo arriba es su autor, no yo.
 - **Guardas anti-bucle de agente (opt-in por config, en uso desde el 15-12)**: la idea y el código
   original son del fork público de **AlligatorDan** ([github.com/AlligatorDan/Strata-7900XTX](https://github.com/AlligatorDan/Strata-7900XTX),
-  rama `q4-turbo-gfx1100`); nosotros lo portamos a nuestra base y lo activamos por config.
+  rama `q4-turbo-gfx1100`); yo lo porté a nuestra base y lo activé por config.
   Publicado primero como parche suelto (`patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`),
   desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch` y en la actual dentro de
   `series-serve-v0.2.36.patch`. No está enviado a Strata.
-  Sus PRs abiertos en ese fork no los portamos (decisión propia del 18-12, ADR-U12, revisada
+  Sus PRs abiertos en ese fork no los porté (decisión propia del 18-12, ADR-U12, revisada
   el 20-12: `v0.2.35` no los absorbió — grep de los ids en la etiqueta = vacío — y siguen en
   lista de espera): si upstream los absorbe algún día, vendrán del clon sin trabajo nuestro.
 - **Knob `STRATA_ROUTE_TAIL_SKIP` (en uso desde el 21-12; adoptado como definitivo para las dos familias el 23-12, A14)**: **no es código nuestro ni de un parche
   nuestro** — es una opción del propio motor, apagada por defecto arriba. Lo que vino de fuera es
   **la pista y la receta del valor**: el fork público **pemwong/2080ti-strata-swift** (el mismo modelo
-  en una RTX 2080 Ti) lo pone en 7 y le atribuye su ganancia. Nosotros lo medimos en esta caja con su
-  control y su gate de calidad antes de encenderlo, y publicamos la autoría de la pista. La cifra de
-  ese fork no la transferimos: es de otra máquina.
+  en una RTX 2080 Ti) lo pone en 7 y le atribuye su ganancia. Yo lo medí en esta caja con su
+  control y su gate de calidad antes de encenderlo, y publico la autoría de la pista. La cifra de
+  ese fork no la transfiero: es de otra máquina.
 - **Modelo probado y descartado: NemoChonk-Nano-95B-A7B** (ensayo del 20-12, con su medición en
   [RESULTADOS.md](RESULTADOS.md)). **Vino con el propio Strata**: la familia de packs la trae el motor,
   y su autoría se reparte — el modelo original es de **Mistral**
   ([mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)),
-  y el pack cuantizado que probamos (`…-Ultra.strata`, 50,70 GB) es de los mantenedores de Strata en
+  y el pack cuantizado que probé (`…-Ultra.strata`, 50,70 GB) es de los mantenedores de Strata en
   su espacio de Hugging Face
   ([strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata](https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata)),
-  bajo la licencia de pesos abiertos Mistral 5 Ecosystem. La cifra de velocidad que citamos en la
+  bajo la licencia de pesos abiertos Mistral 5 Ecosystem. La cifra de velocidad que cito en la
   entrada del descarte **es de su documentación** (58-67 tokens/s en una RTX 3090, escenario Compact
   con ~52 GiB de expertos en RAM del host). Honestidad sobre la fuente: al volver a mirar su ficha de
   Hugging Face el 21-12, la tabla de velocidad que publica hoy es otra (64-77 con el pack Ultra y
   78-90 con el Compact, en máquinas que no incluyen la nuestra) y en ella no aparece el par
-  58-67/3090; no lo usamos como argumento en ningún sentido — nuestra medición es 2,7 tokens/s
-  en esta tarjeta, y lo que decimos es que **ninguna de esas cifras transfiere** a esta caja.
-- **Proyectos externos que nombramos sin deberles código** (los citamos porque influyeron en una
+  58-67/3090; no lo uso como argumento en ningún sentido — la medición de esta caja es 2,7 tokens/s
+  en esta tarjeta, y lo que digo es que **ninguna de esas cifras transfiere** a esta caja.
+- **Proyectos externos que nombro sin deberles código** (los cito porque influyeron en una
   decisión o porque LO-PROPIO.md los usa como referencia; ninguno es código nuestro ni está en
   producción):
   - **PolyStrata** — [github.com/simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata),
     proyecto independiente construido sobre el motor de Strata. **De su lectura nació la receta del
     brazo `spec5kv16`** (la combinación de especulación y memoria que aquí quedó documentada en
-    A13/A14 y en `configs/0.1.87.2/`). No usamos su código ni sus números: probamos la receta con
-    nuestros bancos y publicamos nuestras cifras con su procedencia.
+    A13/A14 y en `configs/0.1.87.2/`). No uso su código ni sus números: probé la receta con
+    mis bancos y publico nuestras cifras con su procedencia.
   - **Vop3p** — fork [github.com/Vop3p/Strata](https://github.com/Vop3p/Strata), ramas de producción
     `prod/q4dec-*` (verificado el 21-12 con `gh api …/branches`: `prod/q4dec`, `prod/q4dec-batch`,
     `prod/q4dec-dppeer`, `prod/q4dec-loanfit`, `prod/q4dec-pa8`). **De su rama `prod/q4dec-readpool`
-    salió la puerta de coste de lectura** que portamos y estudiamos; su estudio quedó archivado (no
+    salió la puerta de coste de lectura** que porté y estudié; su estudio quedó archivado (no
     tiene caso en esta caja) y la rama del port se conserva. De ahí vino también el flag
-    `--conversation-cache-min-free-mib`, que sí dejamos activo en producción — lo nuestro fue bajar su
+    `--conversation-cache-min-free-mib`, que sí dejé activo en producción — lo nuestro fue bajar su
     suelo de fábrica (2.560 → 1.024 → 128 MiB), no el flag.
   - **pemwong** — fork [github.com/pemwong/2080ti-strata-swift](https://github.com/pemwong/2080ti-strata-swift)
     (el mismo modelo en una RTX 2080 Ti 22G), verificado el 21-12 con `gh api`. Su pista sobre
-    `STRATA_ROUTE_TAIL_SKIP=7` es lo que nos llevó a medirlo (viñeta arriba). Su propio README
+    `STRATA_ROUTE_TAIL_SKIP=7` es lo que me llevó a medirlo (viñeta arriba). Su propio README
     matiza su cifra con una frontera de evidencia («+18~24 % is a mixed effect … not separable,
-    pending interleaved ≥3 re-tests», y retira un titular anterior de 61,1): citamos esa advertencia
+    pending interleaved ≥3 re-tests», y retira un titular anterior de 61,1): cito esa advertencia
     porque es buen método, no solo su número.
   - **llama.cpp / ik_llama.cpp**: los PRs que se citan en [LO-PROPIO.md](LO-PROPIO.md) — llama.cpp
     [#33562](https://github.com/ggml-org/llama.cpp) (pausar y re-computar con el charco lleno,
@@ -116,7 +116,7 @@
     [LO-PROPIO.md](LO-PROPIO.md) como antecedentes de la idea de «pagar por uso, no por techo»
     (vLLM SOSP'23, arXiv 2309.06180; SGLang con RadixAttention/HiCache; LMCache; el crecimiento por
     pasos de `mlx-lm`; la tabla de calidad de la caché de conversación de Nibbler,
-    [HelgeMagnusKeck/Nibbler](https://github.com/HelgeMagnusKeck/Nibbler)). No usamos su código; las
+    [HelgeMagnusKeck/Nibbler](https://github.com/HelgeMagnusKeck/Nibbler)). No uso su código; las
     citas van con su fuente y, donde su alcance no cubre nuestro caso, se dice.
 - **Wheels GPU (ROCm/TheRock)**: la release empaqueta `7.10.0a20251120` (`gfx120X-all`);
   producción corre sobre un **runtime ROCm propio 10.3.0a20261030 con hipBLASLt 1.5.0**
@@ -144,25 +144,24 @@
   brazo de control en las series de octubre y noviembre. Sondeado el 21-12:
   `find ~ -xdev -iname '*iq3_xxs*.gguf'` → sin coincidencias, y `~/Strata-data/models/` solo
   contiene `IQ3_S/` y `Qwen4-35B-A3B-UD-Q8_K_XL/`. Las tablas históricas de octubre y noviembre
-  siguen nombrando a IQ3_XXS **con su etiqueta de cuantización**, porque lo que publicamos de él
+  siguen nombrando a IQ3_XXS **con su etiqueta de cuantización**, porque lo que publiqué de él
   son medidas de entonces.
   Vector de control de negación: `Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf`, publicado en
   [alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF](https://huggingface.co/alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF)
   (la dirección de negativa procede de los pesos de huihui-ai; verificado el 17-11).
   Ese segundo modelo, **Qwen4-35B-A3B**, usa la cuantización
   **UD-Q8_K_XL** de **Unsloth** (descarga con `hf download`; los ficheros derivados del brazo
-  —`trunk40.gguf`, el pack, la PLE-Q8_0 standalone y el `mmproj-BF16.gguf`— los preparamos
+  —`trunk40.gguf`, el pack, la PLE-Q8_0 standalone y el `mmproj-BF16.gguf`— los preparé
   en esta caja con el molde de Strata, reutilizando por hardlink lo que ya estaba). Su
   drafter, **DFlash2 (ventana 4)**, viene de la base oficial de Strata; el cambio de cabezal
   MTP a DFlash2 fue una elección propia medida (A/B del 17-12, en [RESULTADOS.md](RESULTADOS.md)).
 - **Vocabularios de borradores** (`data/draft_vocab_es.bin` y
   `data/draft_vocab_es-modern.bin`): propios, generados en esta caja a partir de corpus de
   chats reales en español; cómo se generan, en [data/README.md](data/README.md). El candidato
-  re-rankeado con tráfico real de agente que medimos y descartamos el 22-12 (55.789 ids) también
+  re-rankeado con tráfico real de agente que medí y descarté el 22-12 (55.789 ids) también
   es propio: su idea sí viene de fuera — el paper **FR-Spec** ([arXiv:2502.14856](https://arxiv.org/abs/2502.14856))
   y el hilo abierto de llama.cpp [#25187](https://github.com/ggml-org/llama.cpp/pull/25187), que
-  reporta +9 % «caliente» con este mismo modelo en otra máquina; nosotros no reprodujimos esa
-  cifra. Su descarte, medido, en A16 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
+  reporta +9 % «caliente» con este mismo modelo en otra máquina; esa cifra no la reproduje. Su descarte, medido, en A16 de [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
 - **Herramienta de bench**: `tools/strata_bench.py` del propio Strata; el protocolo en
   frío y el script son propios (documentados aquí).
 - Los docs de Strata [AMD_HIP.md](https://github.com/Niko1221/Strata/blob/main/docs/AMD_HIP.md)
