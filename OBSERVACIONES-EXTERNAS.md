@@ -187,7 +187,7 @@ Sin embargo, aquí aparece el gran enemigo: la RAM.
 
 La documentación registra:
 
-- Capturas que necesitan aproximadamente 15 KB por token. *(Nota 23-12: la medición publicada posterior da ~19 KB/token; la cifra única de 15,5 quedó abandonada en el propio registro.)*
+- Capturas que necesitan aproximadamente 15 KB por token. *(Nota corregida el 28-12: esta nota del 23-12 estaba invertida. La pendiente que el repo acota es **15.279 y 15.268 bytes/token**, re-medida el 21-12 en tramos comparables —fichas en `RESULTADOS.md` y la «Nota de lectura» de `HARDWARE.md`—; el orden de ~19 KB/token es una media de punto suelto, y el propio repo declara que esas medias no cuadran.)*
 - Rechazos de capturas por falta de memoria libre.
 - Un episodio de OOM: el contador `oom_kill` del kernel marcaba 4, pero es acumulado desde el arranque de la máquina y la fuente no lo atribuye a ese episodio. *(Corregido el 23-12: la reseña lo presentaba como cuatro procesos eliminados por un solo episodio.)*
 - Problemas de concurrencia cuando se mantienen siete sesiones.

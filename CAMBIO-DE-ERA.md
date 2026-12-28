@@ -22,7 +22,7 @@ versiones. Este documento es el índice de las dos.
 | motores construidos | 0.1.49 → **0.1.57.91** (el último, sobre la etiqueta v0.2.11 + CacheKV + IL-mmvq) | **0.1.62.90** y **0.1.62.91** (sobre v0.2.16 + CacheKV + IL-mmvq) |
 | de dónde sale el servidor | del checkout viejo (`serve/`) | del propio clon nuevo (`terminal/serve/`), que es como upstream organiza el proyecto desde su reestructuración |
 | herramienta de medida | `~/Strata/bench/` | `~/Strata-upstream/bench/` (portada el 19-11) |
-| en marcha al cierre del corte (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local (la línea siguió después hasta la era v0.2.36 y el motor `0.1.87.2`, con contextos de más de 200.000 — ver los addenda del final) |
+| en marcha al cierre del corte (verificado 20-11) | parado | motor **0.1.62.91** con IQ3_S, contexto 94.000, en la red local (la línea siguió después hasta v0.2.41 y el motor `0.1.93.2`, con contextos de más de 200.000 — ver los addenda del final) |
 
 ## Por qué se cortó, si la era anterior funcionaba
 

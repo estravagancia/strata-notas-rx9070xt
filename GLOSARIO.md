@@ -19,7 +19,7 @@ sola cosa. No lo es — ver [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 | **consola fría / ventana limpia** (antes «bench limpio»: la palabra «bench» despistaba, porque no hace falta correr un bench — hace falta dejar la máquina sin consumidores) | medir con la producción parada y sin otros programas trabajando: la sesión del asistente mueve ~10 tokens/s las pruebas del motor que la sirve | [skills/ventana-limpia.md](skills/ventana-limpia.md) |
 | **media / mediana** | dos formas distintas de resumir los mismos datos. En las tablas digo cuál uso; mezclarlas da cifras falsas | [RESULTADOS.md](RESULTADOS.md) línea 31-34 |
 | **medida observacional** | lo que hizo el motor mientras trabajaba, leído de su propio registro. No es una prueba de banco y no se compara con una | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
-| **brazo-run publicado** | la unidad con la que cuento las muestras: una carpeta con su `run1`. Un contador de «series» no dice lo mismo | [benches/README.md](benches/README.md) |
+| **brazo-run publicado** | la unidad con la que cuento las muestras: una carpeta de ejecución publicada — desde la era v0.2.32, la que tiene su `run1` (calentamiento) y su `run2`; en las carpetas de layout anterior, la carpeta de muestra con su `results.json`. Un contador de «series» no dice lo mismo | [benches/README.md](benches/README.md) |
 
 ## Las palabras de la máquina
 

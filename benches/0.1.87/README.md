@@ -1,4 +1,4 @@
-# Muestras publicadas — era v0.2.36 (motores `0.1.87.1` y `0.1.87.2`, 21-12 y 22-12)
+# Muestras publicadas — era v0.2.36 (motores `0.1.87.1` y `0.1.87.2`, 21-12 a 23-12)
 
 Ejecuciones completas del mismo formato (`results.json` «schema 1» de `tools/strata_bench.py`)
 con su auditoría. Todas las parejas se corrieron con el protocolo de la skill `ventana-limpia`

@@ -44,7 +44,7 @@
   Desde el 18-12 (noche) el journal está activo en todos los brazos, promovido tras pasar
   sus gates y el uso real.
 - **IL-mmvq en la ruta HIP** (desde los motores `0.1.57.91`/`0.1.62.9x` hasta la variante
-  «mmB» que viaja en la serie actual, `0.1.80.1` → `0.1.85.1`): el trabajo
+  «mmB», en uso desde `0.1.81.1` y hoy en la serie actual `0.1.93.2`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Porté esas mejoras a nuestra base, abrí las
   familias de kernels a HIP y añadí el control de paridad; el porteo lo verifiqué aquí
@@ -61,7 +61,7 @@
   rama `q4-turbo-gfx1100`); yo lo porté a nuestra base y lo activé por config.
   Publicado primero como parche suelto (`patches/era-actual/0010-serve-guardas-de-bucle-opt-in-del-fork-AlligatorDan.patch`),
   desde la era `.34` viaja dentro de `series-serve-v0.2.34.patch` y en la actual dentro de
-  `series-serve-v0.2.36.patch`. No está enviado a Strata.
+  `series-serve-v0.2.41.patch` (sonda 28-12: las guardas están en ese fichero). No está enviado a Strata.
   Sus PRs abiertos en ese fork no los porté (decisión propia del 18-12, ADR-U12, revisada
   el 20-12: `v0.2.35` no los absorbió — grep de los ids en la etiqueta = vacío — y siguen en
   lista de espera): si upstream los absorbe algún día, vendrán del clon sin trabajo nuestro.

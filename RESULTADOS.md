@@ -5,7 +5,7 @@
 
 Este fichero tiene dos bloques separados, porque la caja cambió de base el 18-11:
 
-- **Era actual** (motores propios `0.1.62.9x` … `0.1.80.1`, bases v0.2.16 → v0.2.31): lo
+- **Era actual** (motores propios `0.1.62.9x` … `0.1.93.2`, bases v0.2.16 → v0.2.41): lo
   publicado desde el 19-11.
 - **Histórico — era 0.1.57.x** (base v0.2.11 para el motor, del 21-10 al 16-11): todo lo
   publicado hasta el 17-11, tal cual se publicó. Sigue siendo válido para aquella base.

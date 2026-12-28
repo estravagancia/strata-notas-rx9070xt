@@ -207,7 +207,8 @@ está atribuido en [CREDITOS.md](CREDITOS.md)):
 | serie journal | v0.2.33 (18-12) | el journal KV fase a fase (F1–F6, la crónica de arriba) |
 | diff acumulado | v0.2.34 (18-12 noche) | la misma cadena re-plantada sobre la base del día |
 | serie | v0.2.35 (19-12 noche) | la misma serie re-plantada que la generación siguiente, sin el arreglo del índice (la ventana K/V elástica viaja como interruptor del motor, no como parche) |
-| serie actual | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
+| serie | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
+| serie actual | v0.2.41 (24-12) | la misma cadena re-plantada sobre la base nueva (tramo P17), con el arreglo del índice incluido |
 
 Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
 **ninguna de estas series fue absorbida por upstream hasta `v0.2.38`** — `conversation_disk*`,
@@ -310,7 +311,7 @@ números delante.
 | La librería standalone publicada, su documentación, sus medidas crudas y el informe del ejercicio de integración | [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal) — `docs/INTEGRATION-EXERCISE.md`, `docs/STATUS.md`, `docs/measurements/` |
 | Arquitectura, diagrama con la rama de rechazo y riesgos conocidos | [ARQUITECTURA.md](ARQUITECTURA.md), «por qué el journal KV es un subsistema y no un apaño» |
 | Diseño y plan, en markdown: plan de **5 fases** (F1–F5, siendo F5 el despliegue) | [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) — los dos primeros parches. La F6 no tiene plan en markdown: entró después, como parche adicional (0007 en [journal-kv-0234/](patches/era-actual/journal-kv-0234/)) |
-| Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y la serie [series-engine-v0.2.36.patch](patches/era-actual/) |
+| Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y la serie [series-engine-v0.2.41.patch](patches/era-actual/) |
 | A/B off/on y evidencia en vivo del 18-12 | [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) |
 | Fichas de medida del mecanismo y del arreglo del índice | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 y A15 |
 | Cómo leer el journal desde el registro de producción | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
