@@ -679,3 +679,27 @@ la configuración de la caja), la plantilla de ventana limpia y sus defectos de 
 de la procedencia de un `.so` propio mal etiquetado: nada de eso afirma nada sobre esta máquina. Lo
 que sí se trasladó: el cambio de base con sus gates, la factura de VRAM medida y el knob que la
 revierte a medias, la paridad del IL en nuestro brazo, y la decisión de no mover a los Qwen4 todavía.
+
+## Actualización fechada (28-12-2026): cierres posteriores, sin cambio de era
+
+Fragmentos del 27 y 28 de diciembre que completan el séptimo addendum sin tocar sus bloques:
+
+- **`STRATA_Q6_PACKED` (24-12) cerrado el 27-12**: el A/B de velocidad con chunk fijado **no se
+  corre** (decisión del usuario). Queda medido el lado de VRAM y acierto: con `=1`, el mismo
+  `0.1.93.2` da 2.969 slots y h 61,9–65,3 % frente a 3.975–3.984 slots y h 75,1 % con `=0`
+  (≈ −10 pp de acierto); el beneficio en tok/s queda sin medir por decisión. El 28-12 `=0` se
+  espejó a los 9 brazos operativos (5 IQ3_S + 4 Qwen4; fuera `journal-test` y glimmer) con
+  rollback por brazo en `terminal/_old/<config>.pre-q6packed-mirror`; un brazo recién espejado
+  descarta su espejo en disco una vez al arrancar.
+- **Expertos en VRAM (27-12)**: auditoría de capacidad, calentamiento y presupuesto de
+  adaptación; el A/B de `--adapt-every 1 --adapt-swaps 384` da +1,53 pp de acierto y
+  −2,9 % chat / −7,5 % 4K_dec / −10,4 % 16K_dec / −5,2 % agente → **no se adopta** (ADR-U17).
+- **ROCm nightly `a20261203` (27-12)**: evaluado y **no adoptable tal cual**; producción sigue
+  con `0.1.93.2` y el bundle `10.3.0a20261030`.
+- **Journal KV público (27-12)**: veredicto «cerrado temporalmente» y ADR-U16 (sonda de fase 7
+  antes de decidir modelo de porte si se asume un P18).
+- **Familias**: cuarto brazo Qwen4 (`strata-qwen4-iq3xxs`, GSQ-RCO IQ3_XXS, 26-12 noche) y brazo
+  glimmer indexado (motor `strata-glimmer 0.1.94`, sin mediciones). Los cuatro Qwen4 siguen en
+  el árbol `0236b-mmb-q4lite` (`.36b`), con la decisión de moverlos abierta.
+- **Origin**: re-checks del 27 y 28-12 sin novedad — máximo `v0.2.44`, `origin/main` en
+  `464a7bde8`, veredicto sin P18 sin cambio; si se rebasa, candidata única `.44`.

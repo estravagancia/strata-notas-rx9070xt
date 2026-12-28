@@ -89,6 +89,14 @@ el USB.
 (ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
 exige volver a generarla.
 
+**Actualización 27-12: el nightly `10.3.0a20261203` se evaluó y no se adopta.** Gates sobre
+árboles nuevos: engine ctest 10/524 (tres candidatas nuevas sin atribuir: `arch_defaults_test`,
+`native_dense_types_parity`, `r9700_suffix_sam_test`), py-serve verde, q4_lite sin baseline; y el
+A/B en el brazo QFN salió **no comparable** (el chunk efectivo difiere con el mismo env y el
+runtime nuevo no usa la tabla hipBLASLt). Decisión del usuario: seguir con `0.1.93.2` y el bundle
+`10.3.0a20261030`; la línea nightly queda cerrada por ahora
+([LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)).
+
 **Siguiente paso declarado (23-12, aceptado de [OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md))**:
 escribir una **segunda receta solo con ROCm público** — compilar y medir en el árbol del motor
 (`~/Strata-upstream`) — para que otro pueda reproducir la *arquitectura* aunque no las *cifras*
@@ -135,10 +143,12 @@ saber cuántos clientes van a entrar a la vez.**
 
 ## Cómo encaja el hardware en el rendimiento
 
-Etiqueta de modelos: la producción actual es **IQ3_S**; **IQ3_XXS** fue la producción del
-20-10 al 12-11 y quedó fuera de uso: el 21-12 ya no hay ningún `.gguf` de esa cuantización en la
-caja (`find ~ -xdev -iname '*iq3_xxs*.gguf'` → sin coincidencias). Ninguna de estas cifras es
-intercambiable entre los dos.
+Etiqueta de modelos: la producción actual es **IQ3_S**; **IQ3_XXS de Qwen3.8-Flash-Next** fue la
+producción del 20-10 al 12-11 y quedó fuera de uso: el 21-12 ya no había ningún `.gguf` de ese
+modelo en esa cuantización (`find ~ -xdev -iname '*iq3_xxs*.gguf'` → sin coincidencias). Ojo con
+la homonimia: desde el 26-12 sí hay **IQ3_XXS de otras familias** — el cuarto brazo Qwen4
+(`Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS`) y el brazo Muse-Glimmer — que no son el mismo modelo ni se
+comparan con estas cifras. Ninguna de estas cifras es intercambiable entre modelos.
 
 - Tamaños del modelo en disco (medidos el 13-11 sobre los shards GGUF de
   `~/Strata-data/models/`): **IQ3_S, 83,6 GB** (2 shards de 51+27 GiB); **IQ3_XXS, 75,8 GB**

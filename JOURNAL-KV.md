@@ -17,6 +17,12 @@ Lo que existe y cómo se verifica está en [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.
 usarlo fuera de Strata (propuesta, no construida) en
 [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
 
+**Actualización 27-12-2026:** la extracción pública del journal (`kv-journal`) queda **cerrado
+temporalmente** como archivo/puerta de entrada (la estabilidad no viaja con el código extraído);
+el ejercicio de integración sobre Strata limpio midió 34,9 s → 7,8 s al primer token a 120.031
+tokens y un techo ~150k atribuido a la RAM de la caja. Si se asume un P18, se corre antes la sonda
+de fase 7 (ADR-U16). Detalle en [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
+
 ## Qué es
 
 Un subsistema nuestro: en vez de reescribir la caché entera en disco cada turno, añade el trozo

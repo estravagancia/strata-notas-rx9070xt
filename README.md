@@ -137,9 +137,12 @@ quedan documentadas en sus carpetas. El brazo en producción al documentarse est
 knob `STRATA_ROUTE_TAIL_SKIP=7`, que dio **+19,45 % en chat** (A/B con su gate de calidad en
 [benches/0.1.87/](benches/0.1.87/), ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A14), y
 `STRATA_Q6_PACKED=0` desde el 24-12 para devolver 1.006 slots al caché de expertos
-(A17); como familia alternativa sirve también **Qwen4-35B-A3B UD-Q8_K_XL** con visión (motor
-principal, geometría q4_lite, drafter DFlash2 w4 — todavía sobre el árbol de la base
-`.36`); el usuario elige el brazo en cada arranque.
+(A17), cerrado el 27-12 y espejado el 28-12 a los nueve brazos operativos (5 IQ3_S + 4 Qwen4);
+como familia alternativa sirven **cuatro brazos Qwen4-35B-A3B** (tres UD-Q8_K_XL con visión,
+motor principal, geometría q4_lite, drafter DFlash2 w4, y desde el 26-12 noche el IQ3_XXS
+GSQ-RCO con MTP embebido — todos todavía sobre el árbol de la base `.36`), más un brazo
+**Muse-Glimmer-1.5-30B** con motor propio `strata-glimmer 0.1.94` sin mediciones registradas;
+el usuario elige el brazo en cada arranque.
 
 De las tres pasadas, la que mejor se parece a lo que esta caja está haciendo ahora mismo es la
 pareja del knob del 21-12: los dos brazos llevaban los mismos argumentos y entorno del engine que el
@@ -200,7 +203,46 @@ DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheK
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
 era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
 
-## Estado actual (26-12-2026)
+## Estado actual (28-12-2026)
+
+Motor **propio `0.1.93.2`** sin cambio de base ni de brazo en producción (Qwen3.8-Flash-Next
+IQ3_S, config `spec5kv16`, techo 262.144, `STRATA_ROUTE_TAIL_SKIP=7`, `STRATA_Q6_PACKED=0`,
+`STRATA_JOURNAL_KV=1`). Lo nuevo desde el cierre del 26-12 son cierres de pendientes y una
+medida, ninguno cambia la era:
+
+- **`STRATA_Q6_PACKED` queda cerrado (27-12)**: el usuario decidió **no correr** el A/B de
+  velocidad con el chunk fijado. Lo medido es el lado de VRAM y acierto —con `=1` el mismo
+  `0.1.93.2` deja 2.969 slots y h 61,9–65,3 %, frente a 3.975–3.984 slots y h 75,1 % con
+  `=0`, ≈ −10 pp de acierto por el empaquetado—; el beneficio en tok/s queda sin medir por
+  decisión. El 28-12 `=0` se **espejó a los 9 brazos operativos** (5 IQ3_S + 4 Qwen4; fuera
+  `journal-test` y el brazo glimmer); ningún brazo en uso cambió, y un brazo recién espejado
+  descarta su espejo en disco una vez al arrancar. Ampliado en A17 de
+  [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
+- **Experts en VRAM y presupuesto de adaptación (27-12)**: la cadena de perfiles quien ya
+  mantiene calientes los experts más usados (el hueco de calentamiento de d0 desapareció:
+  76,65 % frente a 76,31 % de media del resto); la capacidad es **plana por encima de ~3,9k
+  slots** y 10,06 ms de cada 35,91 ms de decode (28,0 %) se van en CPU calculando experts
+  fuera de VRAM. El A/B de subir el presupuesto de adaptación (`--adapt-every 1
+  --adapt-swaps 384`) dio +1,53 pp de acierto pero **−2,9 % chat / −7,5 % 4K_dec / −10,4 %
+  16K_dec / −5,2 % agente** → **no se adopta** (descarte y cifras en
+  [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md), medidas en [RESULTADOS.md](RESULTADOS.md)).
+- **ROCm nightly `a20261203` evaluado (27-12) → no adoptable tal cual**: tres ctest candidatas
+  nuevas, la tabla hipBLASLt incompatible con el runtime nuevo y cambio de chunk efectivo que
+  invalida el A/B; decisión del usuario: seguir con `0.1.93.2` + bundle `10.3.0a20261030`
+  ([HARDWARE.md](HARDWARE.md), [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)).
+- **Journal KV público cerrado temporalmente (27-12)**: la extracción pública queda como
+  archivo/puerta de entrada (la estabilidad no viaja con el código extraído); el ejercicio de
+  integración sobre Strata limpio midió 34,9 s → 7,8 s al primer token a 120.031 tokens y un
+  techo ~150k atribuido a la RAM de la caja. Si algún día se asume un P18, se corre antes la
+  sonda de fase 7 (ADR-U16). En [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
+- **Origin sin novedad** (re-checks del 27 y 28-12): máximo `v0.2.44`, `origin/main` en
+  `464a7bde8`, sin P18.
+
+Pendientes que siguen: la pasada de referencia con la receta `.41`, la decisión sobre el
+árbol `.41` para los cuatro brazos Qwen4 (siguen en `.36b`) y la medición de calidad/velocidad
+del brazo glimmer.
+
+## Estado actual entonces (26-12-2026)
 
 Motor **propio `0.1.93.2`** = tag oficial v0.2.41 + nuestra serie re-plantada el 24-12 (tramo
 **P17**: journal KV F1–F6, escritor asíncrono, IL-mmvq mmB re-plantado sobre el código nuevo con

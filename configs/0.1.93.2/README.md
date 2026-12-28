@@ -17,7 +17,11 @@ coste en VRAM medido de este cambio de base están en el séptimo addendum de
 salida + cabezal del borrador MTP + 128 matrices densas Q6_K). Coste medido del rebase sin tocarlo:
 el caché de expertos bajó de **4.058 a 2.969 slots** (−26,8 %). Apagándolo volvió a **3.975 / 7,59
 GiB** (+1.006, arranque del 24-12 12:25). La cuenta completa, el A/B que NO fue comparable y la verificación en vivo están en
-[LO-QUE-FUNCIONO.md](../../LO-QUE-FUNCIONO.md) A17.
+[LO-QUE-FUNCIONO.md](../../LO-QUE-FUNCIONO.md) A17. **Cierre y espejo (27–28-12):** el A/B de
+velocidad con chunk fijado no se corre (decisión del usuario; el beneficio en tok/s queda sin
+medir por decisión, el coste en acierto es ≈ −10 pp con `=1`: h 61,9–65,3 % frente a 75,1 %), y
+`STRATA_Q6_PACKED=0` se espejó a los 9 brazos operativos (5 IQ3_S + 4 Qwen4; fuera `journal-test`
+y el brazo glimmer), con rollback por brazo en `terminal/_old/<config>.pre-q6packed-mirror`.
 
 Dos avisos para quien copie esta config:
 

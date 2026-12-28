@@ -16,6 +16,22 @@ lo pueda leer y ejecutar una persona o una IA sin adivinar.
 > cabecera está ligada a su identidad. La base de lo construido está en
 > [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md).
 
+> [!IMPORTANT]
+> **Estado a 27-12-2026: cerrado temporalmente.** La extracción pública
+> (`github.com/estravagancia/kv-journal`, seed standalone del journal anclado en
+> `local/kvjournal-0236`, `a3f930bf8`) queda como archivo/puerta de entrada sin más esfuerzo por
+> ahora: juicio del usuario, la estabilidad no viaja con el código extraído —reside en meses de
+> uso real, los fixes de esta línea y el andamiaje operativo—, y la ruta de restore del seed
+> diverge en la parte que importa (su API materializa K/V en `std::vector`; el motor restaura
+> desde fichero). La vía de portarlo sobre una base limpia sí quedó andada y cuantificada en un
+> ejercicio de integración aparte (26–27-12, 9 fases en verde, sobre `v0.2.36` y `v0.2.44`): A/B a
+> 120.031 tokens en ventana limpia, primer token **34,9 s → 7,8 s** (≈4,5×), prefijo compartido
+> entre conversaciones en verde, y techo ~150k atribuido con dos sondas a la RAM de la caja
+> (62 GiB), no a la librería. **ADR-U16:** si algún día se asume un P18, primero se corre la sonda
+> de fase 7 (diff de tipos frontera + rebuild del adaptador + `kvj_flow_test`) sin tocar
+> producción, y se decide el modelo de porte con sus números. Lo que falta es escala y andamiaje,
+> no código.
+
 ## Prerrequisitos en esta caja (antes de prometer nada)
 
 El journal funciona en este equipo y tiene pruebas, pero están dentro del árbol del motor y falta

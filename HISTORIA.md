@@ -555,6 +555,23 @@ barrieron tres versiones más por si había prisa: no la hay (veredicto: esperar
 día se rebasa, la única candidata es la última). Y la restauración del cuaderno siguió funcionando
 en la era nueva en uso real: 112.458 tokens recuperados en 673 milisegundos, contado en su ficha.
 
+## 27 y 28 de diciembre: cerrar pendientes sin cambiar de motor
+
+Tres días después de la factura de VRAM, la caja se dedicó a cerrar lo que había quedado abierto,
+sin tocar la base. El apagado del empaquetado Q6 cerró su cuenta sin la prueba de velocidad que
+quedaba pendiente: se decidió no correrla, porque lo que sí está medido —unos diez puntos de
+acierto de caché a favor del apagado— ya justifica dejarlo apagado, y la mejora de velocidad que
+quedaba por saber era pequeña frente al ruido del banco; además, el interruptor se extendió a
+todos los brazos de la caja para que no quedara uno solo arrancando de fábrica. La otra mitad del
+día miró donde de verdad se va el tiempo: la cadena que mantiene calientes los expertos más usados
+ya funcionaba (el calentamiento de antes había desaparecido), la capacidad en VRAM estaba en zona
+plana, y el 28 % del tiempo de generación se iba en la CPU calculando los expertos que no caben;
+subir el presupuesto de intercambio dio más acierto pero **perdió velocidad** en todas las
+medidas, así que se descartó. El nightly nuevo de ROCm tampoco pasó: el A/B no era comparable y
+quedaban pruebas rojas sin atribuir, así que el toolchain de siempre se queda. Y el journal, ya
+fuera del motor, recibió su veredicto honesto: como semilla pública queda archivado; la
+estabilidad la dan los meses de uso real y la maquinaria de esta caja, no el código extraído.
+
 ## Qué se logró, en números comprensibles
 
 Estos son los números que ha ido publicando esta misma caja, columna a columna como se

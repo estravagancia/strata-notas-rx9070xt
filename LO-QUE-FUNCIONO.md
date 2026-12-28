@@ -258,6 +258,14 @@ herramienta: en el control de calidad, el entorno interno de la herramienta pisa
 y fija el knob a 0 — lo único que lo enciende es su flag `--env`; el primer intento dio dos
 salidas byte-idénticas (top-1 100 %, KL 0) y quedó registrado como intento inválido.
 
+**Probado en 6 en uso real (27-12): cerrado sin medición.** El usuario puso `STRATA_ROUTE_TAIL_SKIP`
+a 6 en el brazo de producción y lo devolvió a 7 en el config antes de volver a medir; la prueba se
+cerró sin medición (el config queda como estado deseado para el próximo arranque y el proceso vivo
+puede llevar el valor anterior). Los contadores de saltos de los dos arranques no son comparables
+entre sí (ventanas y tráfico distintos: 94,30 % con 7 frente a 92,64 % con 6) y la dirección
+medida —más saltos con 6, menos entradas calculadas en CPU— no tiene magnitud atribuible sin
+bench; el fuente avisa de que «only 7 is measured». Sigue en 7 en los nueve brazos operativos.
+
 ## A15. Encontrar un fallo nuestro usándolo, y cerrarlo con el mismo método de siempre (21-12, `0.1.87.2`)
 
 **Qué:** el espejo en disco dejaba de indexar en sesiones muy largas. Síntoma en producción: la
@@ -345,7 +353,7 @@ el arranque vivo sigue en **3.976 slots / 7,59 GiB** con el flag en el entorno d
 automático elegía chunk 15616 y sin él 16.384, así que la diferencia de tokens/s no es atribuible
 al flag. Las observaciones brutas daban +11–17,8 % sin el packing, pero quedan como anecdóticas y
 confundidas con el chunk; **la comparación con chunk fijado (`STRATA_GFX12_CHUNK=16`) quedó
-aplazada por decisión del usuario**. Verificarlo exige además mirar el hit-rate del caché de
+aplazada por decisión del usuario** (cerrada el 27-12: no se corre; ver el párrafo final). Verificarlo exige además mirar el hit-rate del caché de
 expertos, porque devolver slots y cambiar el chunk mueven las dos cosas.
 
 **Coste real que sí se pagó, una sola vez:** cambiar el `env` cambia la clave del espejo en disco y
@@ -358,6 +366,19 @@ el registro de la config publicada está en [configs/0.1.93.2/](configs/0.1.93.2
 método vale más que el knob: **un cambio de base puede cambiar la geometría de la VRAM sin tocar
 ninguna config**, y por eso los valores absolutos de una era no son comparables a través del corte
 (avisado en el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+
+**Cierre del pendiente (27-12) y espejo a todos los brazos (28-12):** el usuario decidió **no
+correr** el A/B de velocidad con `STRATA_GFX12_CHUNK=16`; el pendiente queda cerrado. Lo medido es
+el lado de VRAM y acierto: con `=1`, el mismo `0.1.93.2` deja 2.969 slots / 5,69 GiB y h
+61,9–65,3 % en runs de ~2.900 slots, frente a 3.975–3.984 slots / 7,59 GiB y h global 75,1 % con
+`=0` (dos lecturas a 4 min: 75,15 % y 75,13 %; los globales se mueven mientras producción escribe
+su log) — ≈ **−10 pp de acierto por el empaquetado**. La mitad de velocidad (si el camino
+empaquetado aporta tok/s) queda **sin medir por decisión**, no por aplazamiento: tras ADR-U17 subir
+h no se tradujo en velocidad, el control A-A propio es ±4,4 % y con `=0` en producción desde el
+24-12 no apareció degradación en los runs propios. El 28-12 `"STRATA_Q6_PACKED": "0"` se **espejó
+a los 9 brazos operativos** (5 IQ3_S + 4 Qwen4; quedan fuera `journal-test` y el brazo glimmer),
+con rollback por brazo en `terminal/_old/<config>.pre-q6packed-mirror`; ningún brazo en uso cambió
+y un brazo recién espejado descarta su espejo en disco una vez al arrancar.
 
 ---
 

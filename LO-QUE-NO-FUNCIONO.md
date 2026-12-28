@@ -321,6 +321,47 @@ IQ4_XS y del test con saltos pertenece a la cadena del rebase y está en el sép
 
 ---
 
+## Subir el presupuesto de adaptación de experts (`--adapt-every 1 --adapt-swaps 384`) → no: +1,5 pp de acierto y −3 a −10 % de velocidad (27-12, `0.1.93.2`, ADR-U17)
+
+**Qué probamos:** si aumentar el presupuesto de adaptación del caché de experts (`--adapt-every 1
+--adapt-swaps 384` frente a `every 2 / swaps 192`) mejora la tasa de acierto en VRAM y con ella la
+velocidad, sobre el brazo de producción (`spec5kv16`, chunk fijado 16.384, perfil sembrado idéntico
+en los dos brazos, ventana limpia).
+
+**Lo que se midió:** el acierto global sube **+1,53 pp** (77,25 % → 78,78 %) y el primer decil
+**+5,23 pp** (69,72 % → 74,95 %), pero la velocidad en run2 **baja**: chat −2,89 %, 4K_dec −7,53 %,
+16K_dec −10,40 %, agente −5,22 % (16K_prompt −4,52 %). En el mecanismo medido, las ventanas sí
+aceleran (`ms_win` −2,7 %, `verify` −6,8 %) pero el intercambio sube (`swaps/ventana` 53,35 → 91,07,
+rondas ×1,94) y el coste de adaptación cae fuera de las ventanas (`adapt wait` 0,17 → 0,34 ms,
+`draft` +37,7 %). La hipótesis de que el límite era el presupuesto de swaps queda refutada en este
+brazo; el punto actual (`every 2`/`192`) está cerca del óptimo local.
+
+**Veredicto y estado:** **no se adopta** (decisión registrada como ADR-U17); la producción no cambia.
+A/B ejecutado en ventana limpia; muestras en la fuente, **no publicadas aquí**. Contexto de la
+auditoría de experts y las cifras observacionales en [RESULTADOS.md](RESULTADOS.md).
+
+---
+
+## ROCm nightly `a20261203` → no adoptable tal cual (27-12)
+
+**Qué probamos:** el SDK nightly `rocm-10.3-a20261203` frente al bundle `10.3.0a20261030` de la
+caja, con árboles de ambas familias (`-1203`), ctest de engine y q4_lite, py-serve y un A/B en el
+brazo QFN con `STRATA_GFX12_CHUNK=16` forzado en ambos.
+
+**Lo que se midió:** engine ctest 10/524 (5 conocidas + 5 nuevas; dos de las nuevas pasaron en
+re-ejercicio suelto — intermitentes ya documentadas — y **tres candidatas reales**:
+`arch_defaults_test`, `native_dense_types_parity`, `r9700_suffix_sam_test`, con la atribución
+SDK-vs-era pendiente); py-serve 4/4 shards verde; q4_lite 18/475 sin baseline de era. El A/B salió
+**no comparable**: con el mismo env el chunk efectivo difiere (15.616 vs 15.360) y el runtime nuevo
+no usa la tabla de ajuste hipBLASLt (`tabla=None`); los números brutos (chat 79,11 → 72,87) no
+tienen valor de conclusión.
+
+**Veredicto y estado:** **no adoptar**; decisión del usuario del 27-12: «dejamos la actual». La
+producción sigue con `0.1.93.2` + bundle `rocm-10.3` (`10.3.0a20261030`); la línea nightly queda
+cerrada por ahora sin más pasos. En [HARDWARE.md](HARDWARE.md).
+
+---
+
 # HISTÓRICO — era 0.1.57.x (publicado hasta el 17-11)
 
 ## `STRATA_IQ_POPCOUNT=1` — popcount Zen 5 en los expertos IQ3 → **−1,5 % chat**

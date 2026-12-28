@@ -371,6 +371,24 @@ día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el sépti
 llano ([IA-EN-TU-CASA.md](IA-EN-TU-CASA.md)) y la confirmación del journal en la era nueva en la
 ficha A11.
 
+## 27–28-12 — Cierres sin cambio de era: `Q6_PACKED`, experts, ROCm nightly, journal público
+
+- **`STRATA_Q6_PACKED` (27-12)**: cerrado el pendiente del A/B de velocidad con chunk fijado —
+  decisión del usuario de no correrlo. Medido el lado de VRAM/acierto (`=1`: 2.969 slots, h
+  61,9–65,3 %; `=0`: 3.975–3.984, h 75,1 %). El 28-12 el flag `=0` se espejó a los 9 brazos
+  operativos (fuera `journal-test` y glimmer) con backups `.pre-q6packed-mirror`.
+- **Experts en VRAM (27-12)**: cadena del perfil activa (calentamiento d0 desaparecido: 76,65 %
+  frente a 76,31 %); capacidad plana por encima de ~3,9k slots; 28,0 % de los 35,91 ms/ventana de
+  decode en CPU por experts fuera de VRAM. A/B de `--adapt-every 1 --adapt-swaps 384` (+1,53 pp h,
+  −2,9 % chat, −7,5 % 4K_dec, −10,4 % 16K_dec, −5,2 % agente) → **no adoptado** (ADR-U17).
+- **ROCm nightly `a20261203` (27-12)**: no adoptable (3 ctest candidatas, tabla hipBLASLt
+  incompatible, chunk efectivo distinto); decisión: seguir con `0.1.93.2` + bundle `10.3.0a20261030`.
+- **Journal KV público (27-12)**: cerrado temporalmente; ejercicio de integración sobre Strata
+  limpio con 34,9 s → 7,8 s al primer token a 120.031 tokens; ADR-U16 (sonda de fase 7 antes de
+  un P18). Ver [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
+- **Prueba `ROUTE_TAIL_SKIP=6` (27-12)**: cerrada sin medir; sigue en 7 en los nueve brazos.
+- **Origin**: re-checks 27 y 28-12 sin novedad (máximo `v0.2.44`, `origin/main` `464a7bde8`, sin P18).
+
 ---
 
 # HISTÓRICO — era 0.1.57.x (cronología 18-10 → 17-11)
