@@ -1,12 +1,18 @@
 # Journal KV fuera de Strata: característica por desarrollar
 
-**Propuesta, no trabajo hecho.** Hoy el journal KV es nuestro de diseño a gates, pero vive acoplado
-al árbol de Strata; desacoplarlo para que otro motor de inferencia pueda reutilizarlo es una
-dirección aceptada el 23-12 a partir de una revisión externa
-([OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md), puntos sobre el journal) y **no está
-construido, ni medido, ni presupuestado**. Lo que sigue dice qué habría que tener antes, qué
-contrato tendría el componente y qué pasos y criterios tendría que seguir quien lo porte, para que
-lo pueda leer y ejecutar una persona o una IA sin adivinar.
+**Fue propuesta (23-12); hoy es librería publicada y ejercicio andado (26–27-12).** La dirección
+aceptada a partir de una revisión externa ([OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md),
+puntos sobre el journal) se ejercitó de verdad: el journal se extrajo a una librería propia y
+publicada —[github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal),
+de la misma cuenta que este repo; tags `v0.1.0`→`v0.3.0`, 18/18 pruebas en CPU— y un ejercicio
+de integración la consumió desde un Strata limpio con **9 fases en verde y cero acoplamientos de
+API**. Lo que sigue **sin hacer**: el pase a la producción de este motor (decisión del usuario:
+cerrado temporalmente, ADR-U16) y el andamiaje de escala para ese uso. La crónica con todas las
+medidas está en «La extracción pública» de [JOURNAL-KV.md](JOURNAL-KV.md). Lo que sigue en esta
+página conserva su valor de ficha para un porteo a **otro** motor: qué habría que tener antes,
+qué contrato tiene el componente y qué pasos y criterios seguiría quien lo porte, para que los
+pueda leer y ejecutar una persona o una IA sin adivinar; cada punto lleva ahora lo que la
+librería ya cerró.
 
 > [!NOTE]
 > «Usarlo fuera de Strata» significa **reutilizar el mecanismo** (journal incremental, cadena de
@@ -17,49 +23,73 @@ lo pueda leer y ejecutar una persona o una IA sin adivinar.
 > [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md).
 
 > [!IMPORTANT]
-> **Estado a 27-12-2026: cerrado temporalmente.** La extracción pública
-> (`github.com/estravagancia/kv-journal`, seed standalone del journal anclado en
-> `local/kvjournal-0236`, `a3f930bf8`) queda como archivo/puerta de entrada sin más esfuerzo por
-> ahora: juicio del usuario, la estabilidad no viaja con el código extraído —reside en meses de
-> uso real, los fixes de esta línea y el andamiaje operativo—, y la ruta de restore del seed
-> diverge en la parte que importa (su API materializa K/V en `std::vector`; el motor restaura
-> desde fichero). La vía de portarlo sobre una base limpia sí quedó andada y cuantificada en un
-> ejercicio de integración aparte (26–27-12, 9 fases en verde, sobre `v0.2.36` y `v0.2.44`): A/B a
-> 120.031 tokens en ventana limpia, primer token **34,9 s → 7,8 s** (≈4,5×), prefijo compartido
-> entre conversaciones en verde, y techo ~150k atribuido con dos sondas a la RAM de la caja
-> (62 GiB), no a la librería. **ADR-U16:** si algún día se asume un P18, primero se corre la sonda
-> de fase 7 (diff de tipos frontera + rebuild del adaptador + `kvj_flow_test`) sin tocar
-> producción, y se decide el modelo de porte con sus números. Lo que falta es escala y andamiaje,
-> no código.
+> **Estado a 28-12-2026.** La extracción pública (`github.com/estravagancia/kv-journal`, de la
+> misma cuenta que este repo) **ya no es un seed anclado**: es una librería publicada con tags
+> `v0.1.0`→`v0.3.0` (26 y 27-12, serie actual `v0.3.x`), partida de la rama `local/kvjournal-0236`
+> (`a3f930bf8`), con API propia, 18/18 pruebas en CPU (incluida inyección de fallos), documentación
+> de posicionamiento y comparación, y medidas con su crudo. El ejercicio de integración sobre Strata
+> limpio (26–27-12, sobre `v0.2.36` y `v0.2.44`) quedó **cerrado en verde**: cero acoplamientos de
+> API, A/B a 120.031 tokens con primer token **34,9 s → 7,8 s**, restauración entre procesos de
+> 79.388 tokens en 0,1 ms (carga `86526 = 79388 reused + 7138 read in 5131 ms`, ~21 s ahorrados)
+> y cierre controlado con 79.818 tokens aparcados en 13,0 s y restaurados en 0,0 ms. La cota de
+> tamaño resultó ser un rango (25,7–33,8 KB/token con la cuantización K/V de esta caja) y la cota
+> de escala, **la RAM de la caja, no la librería** (dos sondas, 27-12: rechazado sin crash con
+> presupuesto 2048 MiB; con 4096 MiB se escribe `parked 120031 tokens` y el watchdog aborta a
+> ~60,5/62 GiB). Una sesión real de 171.301 tokens no llegó a aparcar y tropezó con el issue
+> propio del motor (#481), sin intervención del journal. El objetivo B (independencia de
+> `strata::core`) quedó resuelto: tipos renombrados a `kv_journal::{core,kernels,artifact}` y
+> lectura cruzada entre versiones en verde.
+> La decisión del usuario del 27-12 sigue igual: **como entrada a la producción de este motor,
+> cerrado temporalmente** — la estabilidad no viaja con el código extraído; lo que falta es escala
+> y andamiaje, no código. **ADR-U16:** si algún día se asume un P18, primero se corre la sonda de
+> fase 7 (diff de tipos frontera + rebuild del adaptador + `kvj_flow_test`) sin tocar producción,
+> y se decide el modelo de porte con sus números.
 
 ## Prerrequisitos en esta caja (antes de prometer nada)
 
-El journal funciona en este equipo y tiene pruebas, pero están dentro del árbol del motor y falta
-una verificación propia que pueda leer alguien de fuera. Esto es lo que quedaría por afianzar, con
-lo que cerraría cada punto:
+El journal funciona en este equipo y tiene pruebas. Dentro del árbol del motor siguen en vigor los
+avisos de esta lista; la extracción a librería (26–27-12, ver «La extracción pública» de
+[JOURNAL-KV.md](JOURNAL-KV.md)) cerró varios puntos **de su lado**, y cada bullet lo dice. Los
+cuadrados se refieren al motor de esta caja: lo cerrado fuera no viaja dentro sin el pase que
+decide el usuario (ADR-U16).
 
 - [ ] **Pruebas de recuperación propias fuera del árbol del motor**: el inventario actual está en
       [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md); un verificador independiente y un corpus de ficheros
       (v1, v2, cadena de N segmentos, compactado, cortado a mitad, con hueco, corrupto) permitirían
       comprobar el formato sin compilar Strata. Cierra cuando el verificador coincide con el lector
-      del motor en todo el corpus.
-- [ ] **Política de compactación medida**: hoy decide el tope de diseño (32 segmentos o media base).
-      Cierra midiendo cuándo sale a cuenta consolidar los segmentos.
+      del motor en todo el corpus. **Cerrado en la librería**: 18/18 pruebas CPU sobre su propio
+      formato (incluida inyección de fallos y recovery) y autocomprobador externo guionizado
+      (`tools/external-check.sh`). Para los ficheros que escribe el motor, sigue abierto.
+- [ ] **Política de compactación medida**: hoy decide el tope de diseño (32 segmentos o media base),
+      en el motor y en la librería. Lo que aportó la librería fue el **coste** de la cadena
+      (+0,33 ms a 32 segmentos, acotado por la guarda); la política de cuándo consolidar sigue
+      sin medir.
 - [ ] **Aislamiento entre brazos**: la vía de incompatibilidad borra la entrada; dos brazos que
       comparten directorio se purgan entre sí. Cierra separando «no es compatible» de «se va».
+      **Cerrado en la librería (`v0.2.0`)**: `name_space` + «no usar ≠ eliminar». En el motor,
+      sigue en vigor (cada brazo con su kv-disk).
 - [ ] **Reanudar transferencias asíncronas interrumpidas**: hoy se limpian al arrancar. Cierra con
-      trabajo de motor.
+      trabajo de motor. **Cerrado en la librería (F4, con caveat)**: manifiesto durable y
+      comprometer-o-descartar al abrir; no reanuda byte a byte un corte a mitad de stage.
 - [ ] **Identidad por contenido**: la propuesta de [LO-PROPIO.md](LO-PROPIO.md) y
       [ARQUITECTURA.md](ARQUITECTURA.md); sin ella, una clave de entrada no debería ser la línea de
-      argumentos entera.
+      argumentos entera. La librería dio el paso intermedio (`v0.2.0`): identidad aportada por el
+      consumidor y omitir sin borrar. La identidad **por contenido** sigue abierta en los dos lados.
 - [ ] **Un segundo consumidor de prueba**: un consumidor mínimo (aunque sea una herramienta sin
       inferencia) que use el contrato de almacenamiento sin los tipos del motor demuestra que la
-      interfaz no queda pegada a Strata.
+      interfaz no queda pegada a Strata. **Cerrado por el ejercicio (26–27-12)**: un adaptador
+      fuera del árbol consumió la API pública sin tipos del motor, con cero acoplamientos
+      registrados; la librería trae además un test de consumidor (`kv_journal_consumer_test`).
+      Como patrón estable dentro del motor, sigue abierto.
 - [ ] **Presupuesto y medida de esa separación**: trabajo de motor en `~/Strata-upstream`, con gates
-      y medición; este repo no re-mide.
+      y medición; este repo no re-mide. El ejercicio ya puso precios a la ruta externa (restauración
+      y cotas, en `docs/INTEGRATION-EXERCISE.md`); lo que falta es el presupuesto del pase a
+      producción (P18).
 
-Mientras esos puntos sigan abiertos, esta página es una dirección y no un plan cerrado. La casilla
-«desacoplarlo del motor» de [JOURNAL-KV.md](JOURNAL-KV.md) sigue sin marcar.
+Mientras los puntos del motor sigan abiertos, la casilla «desacoplarlo del motor» de
+[JOURNAL-KV.md](JOURNAL-KV.md) sigue sin marcar para la producción de esta caja (decisión
+ADR-U16). La vía como librería para **otros** consumidores ya no es una dirección: es un repo
+publicado con pruebas y medidas.
 
 ## Contrato mínimo del componente
 
@@ -121,11 +151,15 @@ final `journal_plan` como ejemplo de integración en un motor.
 
 ## Pasos para portarlo a otro motor (para una persona o una IA)
 
-Estos pasos son la forma que habría que validar; no se ha ejecutado ninguno en otro motor.
+Estos pasos son la forma que habría que validar; se validaron sobre un Strata limpio con el
+ejercicio de integración (26–27-12, 9 fases en verde). En un motor **distinto** de Strata no se
+ha ejecutado ninguno.
 
 1. **Leer las dos páginas**: esta y [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md). No dar por hecho que
-   las funciones o tipos de Strata existen en el motor destino; en este repo no están publicados
-   como biblioteca.
+   las funciones o tipos de Strata existen en el motor destino. No hace falta sacar el código del
+   árbol: el journal está publicado como librería con `find_package(kv_journal)` en
+   [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal) — ese puede
+   ser el punto de partida.
 2. **Abrir una rama en el motor destino** (no en este repo de notas) y anotar el commit de partida.
    Para llama.cpp, el punto de partida es su repositorio oficial
    ([ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp), consultado el 23-12-2026): su guía
@@ -185,9 +219,11 @@ pareada en el motor destino. Aquí no hay ninguna hecha.
 
 - **No es interoperabilidad de K/V entre motores.** El payload es la geometría y el formato del
   motor que lo escribió. Portar el journal es portar el mecanismo, no los ficheros.
-- **Licencia**: los parches del journal son nuestros pero siguen la licencia de Strata (MIT) y no
-  llevan licencia propia declarada ([CREDITOS.md](CREDITOS.md)); antes de llevarlo a otro proyecto,
-  revisar la compatibilidad con su licencia.
+- **Licencia**: los parches del journal en el motor son nuestros pero siguen la licencia de Strata
+  (MIT) y no llevan licencia propia declarada ([CREDITOS.md](CREDITOS.md)). La librería publicada
+  sí declara las suyas: MIT-0 para lo original del proyecto y la MIT de Strata para lo extraído
+  (su `LICENSE` y `LICENSES/`, con un `NOTICE.md` que enlaza esta cuenta de créditos). Antes de
+  llevarlo a otro proyecto, revisar la compatibilidad con su licencia.
 - **Seguridad**: los hashes son de corrupción accidental, no criptográficos; los ficheros son
   privados del usuario y pueden contener información de la conversación en las celdas K/V. No se
   comparten ni se exponen.
