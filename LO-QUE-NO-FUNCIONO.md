@@ -60,7 +60,7 @@ por los rebases en seco. No toda versión nueva exige trabajo: primero la cuenta
 
 ## El desvío a un modelo más grande (Qwen4 35B, 08–10-12) → no entra y la variante pequeña pierde calidad
 
-Con el contexto que usamos de verdad (≥64.000), la memoria KV y los expertos residentes de
+Con el contexto que uso de verdad (≥64.000), la memoria KV y los expertos residentes de
 ese modelo no caben en esta tarjeta; con descargue parcial los datos de la comunidad y las
 sondas propias apuntaban a velocidades inhábiles. Y su cuantización más pequeña
 (GSQ-RCO-IQ3_XXS), medida con nuestro propio yardstick de top-1/KL contra la Q6, perdió
@@ -71,7 +71,7 @@ escrito en el cuaderno, así que no lo atribuimos.
 Posdata (17-12), para que el descarte no se lea como veredicto eterno: Qwen4 volvió como
 **familia alternativa** por otra vía —motor principal con geometría q4_lite y cuantización
 UD-Q8_K_XL, contexto >64k verificado en vivo—, conviviendo con IQ3_S sin sustituirlo. Lo que
-sigue sin entrar es la vía que probamos en diciembre. Ver A12 en
+sigue sin entrar es la vía que probé en diciembre. Ver A12 en
 [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
 
 ## `STRATA_DISK_CACHE_ASYNC` → sin beneficio medible (aun así se queda)
@@ -250,7 +250,7 @@ bien implementada y aun así no tener caso en otra forma de usar la máquina.
 
 ## «Las copias literales largas fallan siempre» → no se reproduce con payloads versionados (21-12)
 
-Lo dijimos nosotros, a partir de sondas que pedían al motor copiar textos de sesiones reales del
+Lo dije, a partir de sondas que pedían al motor copiar textos de sesiones reales del
 asistente: a partir de cierto tamaño la copia se truncaba a la mitad o devolvía un texto
 incompleto. Con payloads **fijos y versionados** (13k y 20k tokens) y la receta actual: **8/8
 copias byte-exactas con el knob sospechoso y 8/8 sin él**, más 4/4 en la producción viva. La
@@ -444,13 +444,13 @@ y una señal positiva consistente en chat (+2,6/+2,7 %). Muestras y detalle en
 Esta es la historia de un negativo que resultó falso, y por eso va aquí y no en
 [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) §8.
 
-- **Antes del 03-11** no lo intentamos: lo descartamos de oídas, fiados de un supuesto
+- **Antes del 03-11** no lo intenté: lo descarté de oídas, fiado de un supuesto
   reporte de upstream en RDNA 4 (*"gfx1201 (R9700): slower on every prompt"*) que nunca
-  replicamos. **Comprobado el 17-11: esa frase no está en la documentación actual de
+  repliqué. **Comprobado el 17-11: esa frase no está en la documentación actual de
   upstream**, y su release v0.2.10 medía DFlash2 en R9700 **+6,6 % en prompts cortos y
-  +4,2 % en largos**. De dónde salió aquel recuerdo no lo sabemos; el descarte inicial no
+  +4,2 % en largos**. De dónde salió aquel recuerdo no lo sé; el descarte inicial no
   se apoyó en ninguna medida verificada.
-- **El 03-11 sí lo medimos**, con el motor 0.1.56 y A/B en frío del mismo día contra el
+- **El 03-11 sí lo medí**, con el motor 0.1.56 y A/B en frío del mismo día contra el
   cabezal MTP (IQ3_XXS, contexto 131.072): chat **+5,5 % en la mediana** (81,2 vs 77,0),
   4K y 16K planos. **Se adoptó** y es hoy la config de producción (`--draft dflash2`,
   `--draft-fallback none`, `--draft-conf 0.7`).

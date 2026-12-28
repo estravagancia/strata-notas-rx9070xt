@@ -1,4 +1,4 @@
-# Resultados y cómo medimos
+# Resultados y cómo los mido
 
 > Antes de leer ninguna fila: qué vara usa cada tabla y qué la invalida, en
 > [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md). Los términos, en [GLOSARIO.md](GLOSARIO.md).
@@ -142,7 +142,7 @@ Todo dentro del ruido de repetición. v0.2.20 no aportó nada a nuestra ruta; la
 | chat tok/s | 70,3 | 69,5 (ruido) |
 
 La única ganancia de rendimiento clara de toda la cadena, y vino de fuera: el tramo
-v0.2.21 mejoró la ruta de prefill y nosotros solo llevamos nuestros parches encima. El
+v0.2.21 mejoró la ruta de prefill y yo solo llevo encima nuestra serie de parches. El
 primer token de 4K bajó de 1,75 s a 1,63 s. Promovido a producción el 24-11.
 
 ### `0.1.69` vs `0.1.67` (26-11) — base v0.2.22: plano, sin regresión
@@ -558,7 +558,7 @@ Muestra en [benches/0.1.87/2026-12-21-longcopy-ab/](benches/0.1.87/2026-12-21-lo
 ### La guarda de coste de lectura (idea externa): funciona, y en esta caja no tiene caso (21-12)
 
 Un fork externo decide si compensa leer el espejo en disco o volver a procesar el prefijo. Lo
-implementamos como knob propio opt-in y lo medimos en dos fases y un caso dirigido. La cadena
+implementé como knob propio opt-in y lo medí en dos fases y un caso dirigido. La cadena
 completa sí funciona y da la magnitud de lo que ahorra: el espejo restaura **81.135 tokens en
 641 ms** frente a **23.550 ms** de prefill en frío del mismo binario. Pero la primera versión de
 la puerta saltó la lectura y **perdió ~0,7 s**: no conocía ni el coste fijo de una pasada ni la
@@ -569,7 +569,7 @@ Con esos costes realistas, saltar la lectura solo compensaría con entradas de m
 las entradas de esta caja rondan **1,85 GB**: la guarda no tendría caso nunca aquí. **Archivada**
 sin promoverla a la rama de la era, con la rama de estudio conservada. Lo que sí se quedó es el
 suelo de RAM libre para el espejo (`--conversation-cache-min-free-mib`), que sí tenía caso: el flag
-**viene de la rama de Vop3p que estábamos portando**, y lo nuestro fue bajar su suelo de fábrica
+**viene de la rama de Vop3p que yo estaba portando**, y lo nuestro fue bajar su suelo de fábrica
 (2.560 → 1.024 y, por decisión del usuario, 128 MiB), porque con el suelo de fábrica el espejo nunca
 escribía. Autorías completas en [CREDITOS.md](CREDITOS.md).
 
@@ -604,7 +604,7 @@ transfiere**: el propio motor publicó 58-67 tokens/s para este modelo en una **
 el pack Compact y ~52 GiB de expertos en RAM del host —esta caja tiene 16 GiB de VRAM y 64 GB de RAM
 nominales, y el pack probado fue el Ultra, que es el que venía descargado con el motor. Aviso de fuente (21-12): al
 re-visar su ficha de Hugging Face hoy, la tabla que publica es otra (64-77 con Ultra, 78-90 con
-Compact, en máquinas distintas a la nuestra) y ese par 58-67/3090 ya no aparece; no lo usamos como
+Compact, en máquinas distintas a la mía) y ese par 58-67/3090 ya no aparece; no lo uso como
 argumento en ningún sentido. **Descartado** y purgado. No es un defecto del motor ni un error de
 configuración: es el coste propio de ese modelo con esta VRAM. Su procedencia y su licencia, en
 [CREDITOS.md](CREDITOS.md).
@@ -1126,7 +1126,7 @@ memoria. Aun así supera en ~3,4 % al 3.055,5 de la config anterior con IQ3_XXS 
 profundo (05-11). El resto de métricas de esa ejecución cuadra con la tabla: chat 88,4 de
 media y 80,3 en la mediana, acierto del agente 69,74 %; la decodificación por turno del
 agente salió más baja (79,6 de mediana frente a 88,0), pero es la métrica más ruidosa de
-todas (depende de cuántos borradores acepta el drafter en cada turno) y no la usamos para
+todas (depende de cuántos borradores acepta el drafter en cada turno) y no la uso para
 nada.
 
 Y la consecuencia práctica, comprobada el 14-11 a las 09:35: la producción se había

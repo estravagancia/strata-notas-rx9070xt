@@ -66,7 +66,7 @@ cadena de rebases fue barata en horas, no en días.
 **Qué:** para promocionar un motor basta con (a) suites de pruebas del proyecto verdes y (b)
 un A/B sin regresión contra el motor en uso, misma suite y chunk. Si mide plano se promociona
 igual —es mantenimiento—; si baja algo, se para. Y si la sonda en seco dice que el tag no
-aporta nada a nuestra ruta, se deja pasar sin abrir fase (v0.2.23/.24/.25, ADR-U06; v0.2.30).
+aporta nada a lo que traigo entre manos, lo dejo pasar sin abrir fase (v0.2.23/.24/.25, ADR-U06; v0.2.30).
 
 **Verificación:** siete promociones y dos rechazos entre el 22-11 y el 14-12 sin una sola
 regresión en producción detectada tarde; todas las parejas medidas están en
@@ -176,7 +176,7 @@ cuesta volver a procesar un prefijo de ese tamaño:
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
 **Qué:** el descarte de diciembre («Qwen4 35B no entra») sigue siendo cierto para la vía que
-probamos entonces, pero el modelo grande revivió por otra ruta: servido por el **motor
+probé entonces, pero el modelo grande revivió por otra ruta: servido por el **motor
 principal con geometría q4_lite** (no el host separado), en su cuantización máxima
 UD-Q8_K_XL, como brazo alternativo del usuario. El 17-12 se le cambió el drafter tras un A/B
 de tres caras: DFlash2 ventana 4 sustituyó al cabezal MTP.
@@ -498,7 +498,7 @@ mejoran prompts medianos.
 misma que upstream midió en gfx1201 (R9700), así que el kernel cubre las dos variantes.
 El contrato de la ruta (`docs/GDN_CONTRACT.md` de v0.2.9) dice que usa **un único buffer
 de trabajo por dispositivo**: no está pensada para dos prefills simultáneos en la misma
-tarjeta. En nuestro servidor los requests se encolan, así que antes de adoptarla hicimos
+tarjeta. En mi servidor los requests se encolan, así que antes de adoptarla hice
 un *soak* de 3 clientes concurrentes (12 requests) y 10 minutos de carga continua
 (872 requests, 0 fallos, primer token mediano 2,0 s) — prueba informal en el servidor
 de la caja, sin muestra publicada en `benches/0.1.57.x/muestras/` y sin protocolo desglosado —.
@@ -564,7 +564,7 @@ ajeno — [kinoyu-ai/Strata-CacheKV-kinoyu](https://github.com/kinoyu-ai/Strata-
 añade un nivel de disco que **sobrevive al reinicio**: dos flags nuevas,
 `--conversation-cache-dir <dir>` y `--conversation-cache-persist`, que espejan al final de
 cada respuesta las conversaciones aparcadas y las restauran al volver a arrancar.
-**No es un parche de Strata y no está enviado arriba**: lo aplicamos nosotros sobre la
+**No es un parche de Strata y no está enviado arriba**: lo apliqué yo sobre la
 etiqueta v0.2.11 (el diff está en [patches/](patches/era-anterior/CacheKV-fork-kinoyu-sobre-v0.2.11.patch)).
 
 **Cómo se monta sin recompilar a mano:** `scripts/0.1.57.x/install-01590.sh` aplica el diff sobre el
@@ -600,7 +600,7 @@ tok/s**, está en el primer token tras cada arranque — por eso la métrica út
 la tabla del A/B.
 
 **Los dos niveles en la práctica (13-11, logs de producción en vivo — no protocolo de
-bench frío; fuente: `strata-iq3_s.log`):** al día siguiente de publicarlo lo probamos en
+bench frío; fuente: `strata-iq3_s.log`):** al día siguiente de publicarlo lo probé en
 vivo y quedó clara la frontera entre el nivel de RAM y el de disco:
 
 | Situación real (13-11 00:14–00:16, IQ3_S) | Lo que mostró el log |
