@@ -368,7 +368,7 @@ modelos y plataformas que no uso. El rebase en seco sobre `.44` se detiene en `6
 (nuestro porte de guards a `server.py`, que upstream tocó +166/−45). **Veredicto: sin P18; si algún
 día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el séptimo addendum de
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
-llano ([IA-EN-TU-CASA.md](IA-EN-TU-CASA.md)) y la confirmación del journal en la era nueva en la
+llano (hoy [README.md](README.md), la portada de acceso) y la confirmación del journal en la era nueva en la
 ficha A11.
 
 ## 27–28-12 — Cierres sin cambio de era: `Q6_PACKED`, experts, ROCm nightly, journal público

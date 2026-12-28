@@ -88,7 +88,7 @@ relevantes coinciden campo a campo.
 ---
 
 [^1]: Fila del 22-12 con la configuración actual: media 88,6 y mediana 82,8 sobre los mismos
-  nueve requests. [README.md](README.md) tabla de referencia y
+  nueve requests. [QUE-ES-ESTE-PROYECTO.md](QUE-ES-ESTE-PROYECTO.md) tabla de referencia y
   [benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/).
 [^2]: Corrección publicada el 22-12: donde las notas decían que la producción medía a
   temperature 0,7 en el banco, no era exacto. [RESULTADOS.md](RESULTADOS.md) 22-12.

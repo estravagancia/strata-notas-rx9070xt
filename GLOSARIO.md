@@ -25,7 +25,7 @@ sola cosa. No lo es — ver [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 
 | término | qué significa aquí | dónde se ve de verdad |
 |---|---|---|
-| **IQ3_S** | la versión recortada del modelo grande que uso en esta caja (83,6 GB en disco). Si cambio el `.gguf`, cambian todas las cifras | [HARDWARE.md](HARDWARE.md), [README.md](README.md) |
+| **IQ3_S** | la versión recortada del modelo grande que uso en esta caja (83,6 GB en disco). Si cambio el `.gguf`, cambian todas las cifras | [HARDWARE.md](HARDWARE.md), [QUE-ES-ESTE-PROYECTO.md](QUE-ES-ESTE-PROYECTO.md) |
 | **techo** / `--max-context` | el máximo de tokens de conversación que el motor acepta. **No es** lo mismo que los tokens que puedo usar sin que empiece a penalizar | [ARQUITECTURA.md](ARQUITECTURA.md), [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13 |
 | **ventana K/V elástica** (`--kv-grow`) | hace que el espacio de la memoria de clave/valor crezca según se usa, en vez de reservarse entero al arrancar. Es lo que me dejó subir el techo: pago por lo que uso, no por el techo | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13 |
 | **kv-disk** / **espejo en disco** | la caché de conversación en disco del motor (`--conversation-cache-*`). Cada brazo tiene su carpeta: si cambio el exe o el entorno, se descarta una vez | [configs/0.1.93.2/README.md](configs/0.1.93.2/README.md) |
