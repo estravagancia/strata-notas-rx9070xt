@@ -1,8 +1,8 @@
 # Cómo leer una tabla de este repo (y cuándo no fiarse de una fila)
 
-Esta página existe porque la mayoría de las discusiones sobre rendimiento de LLMs en local
-giran sobre números que **no son comparables entre sí** y nadie lo dice. Aquí cada tabla
-declara su vara; esta página dice qué significa cada declaración.
+Escribí esta página porque casi todo lo que leía sobre rendimiento de modelos en local giraba
+sobre números que **no eran comparables entre sí**, y nadie lo decía. Aquí cada tabla declara su
+vara; esta página dice qué significa cada declaración.
 
 ## Hay dos varas, y no se mezclan
 
@@ -11,9 +11,9 @@ declara su vara; esta página dice qué significa cada declaración.
 | **Banco** (`strata_bench.py`) | una suite fija, consola fría, producción parada | comparar dos configuraciones entre sí | [RESULTADOS.md](RESULTADOS.md) «El método», [skills/ventana-limpia.md](skills/ventana-limpia.md) |
 | **Observacional** (registro del motor) | lo que el motor hizo mientras se usaba de verdad | saber qué se siente al usarlo y dónde aparecen los fallos | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
 
-Un número de una vara **no** se compara con el de la otra, ni siquiera pareciendo el mismo
-concepto. Un banco en frío no ve la concurrencia ni las sesiones de 200.000 tokens; un
-registro vivo no tiene suite fija ni pasadas repetidas.
+Un número de una vara **no** se compara con el de la otra, aunque parezca el mismo concepto. Un
+banco en frío no ve la concurrencia ni las sesiones de 200.000 tokens; un registro vivo no tiene
+suite fija ni pasadas repetidas.
 
 ## Qué significa lo que pone debajo de una cifra
 
@@ -25,7 +25,7 @@ registro vivo no tiene suite fija ni pasadas repetidas.
   para la misma ejecución[^1]). Si una tabla no dice cuál usó, la fila no se puede comparar.
 - **«n=2»**: dos ejecuciones válidas por brazo. Suficiente para ver una señal que se repite
   con el mismo signo en las dos parejas; **no** suficiente para afirmar que una mejora pequeña
-  sea universal. Lo decimos explícitamente en las tablas que tienen n=2.
+  sea universal. Lo digo explícitamente en las tablas que tienen n=2.
 - **«Δ»**: la diferencia **de una pareja** (misma sesión, un solo campo cambiado). Dos Δ de
   dos pares distintos se reportan separadas, no promediadas, precisamente para que se vea si
   la señal se repite.
@@ -40,7 +40,7 @@ registro vivo no tiene suite fija ni pasadas repetidas.
 > varias parejas con el mismo signo, o bien un control aparte (un control de calidad, un
 > contador del propio motor).
 
-## Cómo se puede re-auditar una fila sin fiarse de nosotros
+## Cómo se puede re-auditar una fila sin fiarse de mí
 
 Cada muestra publicada trae la materia prima:
 
@@ -56,7 +56,7 @@ Si una afirmación no tiene por dónde re-audirse, en este repo va marcada como 
 aparece.
 
 <details>
-<summary>Cinco modos de leer mal una tabla (casos que nos pasaron de verdad)</summary>
+<summary>Cinco modos de leer mal una tabla (casos que pasaron de verdad en esta caja)</summary>
 
 1. **Comparar entre eras.** Dos bases distintas, otro servidor y otros controles: las cifras no
    son comparables ni parecidas. Está declarado arriba de cada bloque de
@@ -71,7 +71,7 @@ aparece.
    (191 → 230 → 294 rechazos en la misma jornada). O se espera al cierre, o se publica como
    instantánea con su hora.
 5. **Dar por cierto el estadístico nombrado.** Publicar «mediana» cuando la tabla usa la media
-   del `run2`. Nos pasó; quedó como lección en la memoria del repo.
+   del `run2`. Pasó aquí, y quedó como lección apuntada en la memoria del repo.
 
 </details>
 
