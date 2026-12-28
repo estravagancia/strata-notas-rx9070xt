@@ -22,7 +22,7 @@ Y eso es lo que ocupa este mes.
 
 ## El método: nunca actualizar a ciegas
 
-Casi todo lo que sigue obedece a una sola regla que nos impusimos desde el primer día:
+Casi todo lo que sigue obedece a una sola regla que me impuse desde el primer día:
 
 > **Ninguna mejora se adopta porque "suena bien" o porque el fabricante la anuncia.**
 > Primero se mide contra lo que ya teníamos funcionando, con la misma prueba, en las mismas condiciones,
@@ -58,7 +58,7 @@ y se mide que no compensa: se queda la que había. **Cada descarte queda documen
 
 ### 26–27 de octubre · Proteger lo conseguido
 
-Antes de seguir avanzando, nos cubrimos las espaldas: un archivo de respaldo de recuperación
+Antes de seguir avanzando, me cubrí las espaldas: un archivo de respaldo de recuperación
 tras desastre (configuraciones, parches propios, la serie completa de mediciones) en un disco
 externo; un repositorio de copia de seguridad del trabajo propio; y un repositorio público
 de notas en español, donde está lo que funcionó y lo que no, para quien tenga una tarjeta parecida.
@@ -98,7 +98,7 @@ La forma en que se actualiza un componente sin tocar el resto merece un artícul
 *engine 0.1.55 oficial, ruta GDN chunked*
 
 Una ruta nueva del motor para procesar documentos largos aprovecha mejor la tarjeta.
-Cuatro pruebas independientes, las cuatro por encima del umbral que nos fijamos:
+Cuatro pruebas independientes, las cuatro por encima del umbral que me fijé:
 **+6 % releer textos de 4.000 y 16.000 tokens**, y la máquina tarda
 un poco menos en empezar a responder. Antes de adoptarlo, una prueba de resistencia: una hora
 de carga continua con varios usuarios a la vez, cientos de peticiones, cero fallos.
@@ -133,10 +133,10 @@ Le pedí al modelo que buscase en los fork de Strata a ver si había algo intere
 Alguien más se había encontrado con el mismo problema: al apagar el equipo se pierde la memoria de
 lo que ya se había leído, y a la mañana siguiente la primera respuesta vuelve a tardar lo que costó
 leer todo. Un fork público ([kinoyu-ai](https://github.com/kinoyu-ai/Strata-CacheKV-kinoyu))
-guarda esa memoria en el disco. Nos lo aplicamos nosotros sobre la versión oficial y lo compilamos
+guarda esa memoria en el disco. Yo lo apliqué sobre la versión oficial y lo compilé
 (seis minutos). Medido con un reinicio de verdad:
 **la relectura de una conversación de 29.000 tokens pasa de 8,7 segundos a 0,6
-(−92,7 %)**; en la sesión real más larga que teníamos abierta, restaurar 41.600 tokens
+(−92,7 %)**; en la sesión real más larga que tenía abierta, restaurar 41.600 tokens
 fueron 192 milisegundos. Y aquí llegó la lección incómoda: **el banco de pruebas de siempre no
 veía nada**, las dos mediciones salían idénticas, porque ese arreglo no cambia nada en el uso
 continuo —solo cobra por adelantado lo que se paga al encender. Hubo que inventar una prueba
@@ -151,9 +151,9 @@ equipo**, una conversación muy larga a la que la memoria rápida ya no llegaba 
 tardar lo de siempre: quince segundos de lectura completa. (Era una expectativa nuestra
 equivocada: lo que guarda el disco entra en juego al encender, no a mitad de una charla.)
 **Apagando y volviendo a encender**, en cambio, funcionó tal cual —y con un registro
-aún mayor del que habíamos anotado. Aquella primera marca (64.000 tokens en tres décimas)
+aún mayor del que había anotado. Aquella primera marca (64.000 tokens en tres décimas)
 se quedó corta: en otro reinicio, **77.944 tokens se recuperaron del disco en 0,66
-segundos**, y la primera pregunta tardó **un segundo en vez de unos dieciocho**. La mayor recuperación que hemos llegado a ver en
+segundos**, y la primera pregunta tardó **un segundo en vez de unos dieciocho**. La mayor recuperación que he llegado a ver en
 los registros es de **81.166 tokens en 629 milisegundos**. (Estos récords salen de los
 registros del motor en uso real; esos registros no viajan publicados en este repo.) Y se vio
 el límite honesto del sistema: el espacio que el programa se asigna a sí mismo para esto
@@ -164,8 +164,8 @@ algún día hiciera falta.
 ### 14 de noviembre · La factura del seguro: cuánto cuesta de verdad guardar la conversación
 *banco en frío, pareja controlada*
 
-El arreglo del 12 tenía que tener un precio, y hasta ahora solo sabíamos que no se veía en el
-bench normal. Lo medimos con la pareja que faltaba: la configuración de producción, una copia
+El arreglo del 12 tenía que tener un precio, y hasta ahora solo sabía que no se veía en el
+bench normal. Lo medí con la pareja que faltaba: la configuración de producción, una copia
 llevando la conversación también en disco y otra sin él, las dos con la misma condición de
 arranque. El precio salió pequeño y, sobre todo, **conocido**: alrededor de un 1 % al escribir
 conversación (entre cifras que se solapan con el ruido de fondo) y entre 1,4 % y 2,9 % en
@@ -178,14 +178,14 @@ pruebas que nunca se apaga a mitad no puede ver. Tabla completa en
 ### 15 de noviembre · La actualización nueva, probada… y rechazada
 *gate fijado antes de medir*
 
-Salió un motor oficial nuevo (el 0.1.60 de la v0.2.14). Lo instalamos y lo probamos contra
+Salió un motor oficial nuevo (el 0.1.60 de la v0.2.14). Lo instalé y lo probé contra
 nuestra línea base con una regla escrita **antes** de medir: qué pérdidas son aceptables y
 cuáles no. El motor nuevo aceptaba algo más de borradores, pero era **más lento justo donde
 más importa**: un 5 % más lento en las tareas de mucho ida y vuelta y cerca de un 9 % más
 lento descifrando textos de 32.000 tokens — esta última señal se repitió en las dos
 ejecuciones, que es la firma de algo real y no del azar. La regla lo rechazó: instalado, pero
 sin ponerlo en marcha; la producción se quedó en el 0.1.57.90 de siempre. Esa misma noche
-probamos también a mover la sensibilidad con la que el borrador se acepta (más laxa y más
+probé también a mover la sensibilidad con la que el borrador se acepta (más laxa y más
 estricta); las dos variantes fueron peores que el valor de siempre. De aquella noche quedó
 otra regla más mundana y muy útil: una de las primeras parejas de medidas quedó inservible
 porque la ventana de producción estaba ocupando memoria — **hay que cerrarla antes de cada
@@ -193,17 +193,17 @@ prueba de banco**. Muestras: [benches/0.1.57.x/muestras/](benches/0.1.57.x/muest
 
 ### 16 de noviembre · Un diccionario nuevo para los borradores, y una palanca que no movió nada
 
-El drafter elige las palabras candidatas de su continuación según un vocabulario; sustituimos el suyo
+El drafter elige las palabras candidatas de su continuación según un vocabulario; sustituí el suyo
 por uno nuestro generado con español actual (47.047 palabras, ver [data/README.md](data/README.md)).
 Aceptó 1,7 puntos más de borradores, pero la conversación bajó un 1,7 % y las tareas de agente
 bajaron más. Y aquí viene la parte honesta: ese día todos los ensayos compartían el diccionario
-nuevo y la comparación es contra una ejecución de otro día — **no sabemos separar cuánto es del
-diccionario y cuánto es del día**. Lo declaramos así, y lo adoptamos igual: los borradores de
+nuevo y la comparación es contra una ejecución de otro día — **no sé separar cuánto es del
+diccionario y cuánto es del día**. Lo declaré así, y lo adopté igual: los borradores de
 palabras en tu idioma son el camino a seguir. La otra palanca del día (que el borrador se
 auto-ajuste durante el uso) se probó dos veces independientes y dio resultados con signos
 contradictorios: ruido. Cerrada. Y la memoria volvió a jugar una pasada: una de las parejas
 bajó solo su tamaño de lectura por falta de memoria libre, pese a la ventana cerrada; la
-repetimos con la máquina más limpia y esa sí fue válida. Las muestras publicadas son las de la
+repetí con la máquina más limpia y esa sí fue válida. Las muestras publicadas son las de la
 repetición limpia.
 
 ### 17–19 de noviembre · El cambio de era
@@ -211,23 +211,23 @@ repetición limpia.
 Estos tres días cambiaron la forma de trabajar más que ninguna mejora concreta, así que van
 en su propio capítulo (el detalle técnico y las cifras, en [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
 
-Hasta ahora seguíamos el proyecto actualizando una copia vieja: su servidor y sus documentos
+Hasta entonces seguía el proyecto actualizando una copia vieja: su servidor y sus documentos
 se mantenían como espejo de la última versión oficial y encima volvía a aplicar nuestros
 arreglos. El 17 llegó una versión oficial que reorganizó todo el proyecto por dentro, y el
-espejo dejó de tener dónde mirarse: las carpetas que copiábamos ya no existían con esos
-nombres. Al mismo tiempo habíamos medido que las versiones nuevas "en crudo" iban más lentas
-que nuestra copia arreglada —le faltaba un truco de aceleración que solo tenemos nosotros—,
-y el 18 probamos a cerrar el ciclo en el sitio viejo y desistimos: mezclar dos historias de
+espejo dejó de tener dónde mirarse: las carpetas que copiaba ya no existían con esos
+nombres. Al mismo tiempo había medido que las versiones nuevas "en crudo" iban más lentas
+que nuestra copia arreglada —le faltaba un truco de aceleración que solo tengo yo—,
+y el 18 probé a cerrar el ciclo en el sitio viejo y desistí: mezclar dos historias de
 medidas distintas en un mismo sitio era peor el remedio.
 
 La solución fue limpia y aburrida: una copia nueva y ordenada de la versión oficial más
 reciente, y llevar encima solo lo nuestro que sigue haciendo falta —la red de seguridad que
 mantiene viva la conversación al reiniciar el PC y el truco de aceleración que faltaba. Con
-eso compilamos un motor nuevo y lo pusimos a funcionar el mismo 18. El 19 repetimos la
-compilación con un compilador más moderno —el que esta caja ya usaba por dentro—, medimos el
-uno contra el otro con el mismo protocolo de siempre, y no encontramos ninguna caída clara:
+eso compilé un motor nuevo y lo puse a funcionar el mismo 18. El 19 repetí la
+compilación con un compilador más moderno —el que esta caja ya usaba por dentro—, medí el
+uno contra el otro con el mismo protocolo de siempre, y no encontré ninguna caída clara:
 alguna escritura algo más rápida, resultados desiguales en tareas de agente (aquí no
-afirmamos por qué, con una sola pareja de medidas). Nos quedamos con el moderno y guardamos
+afirmo por qué, con una sola pareja de medidas). Me quedé con el moderno y guardé
 el otro como recambio, que se cambia con una línea. También ese día la caja dejó de atender
 solo a sí misma y pasó a compartir el modelo con el resto de la casa, y el borrador cambió de
 vocabulario: cosas de uso, no del motor.
@@ -252,12 +252,12 @@ bajaba algo, se paraba. Los números de cada pareja están en [RESULTADOS.md](RE
 Lo que midieron esos A/B, dicho sin rodeos: **casi todo fue plano**. La única ganancia clara
 de todo el tramo (un +7,3 % releyendo textos de 4.000 tokens, el 24-11) la trajo una versión
 de fuera, no un cambio nuestro. Fue honesto aceptarlo: varias promociones siguientes se
-justificaron solo por no quedarse atrás en la base oficial, y lo decimos tal cual.
+justificaron solo por no quedarse atrás en la base oficial, y lo digo tal cual.
 
 Tres cosas pasaron en medio y merecen constar:
 
 - **Un parche nuestro murió de buena muerte.** El 4 de diciembre una versión oficial trajo su
-  propia caché de conversación en disco —la misma idea que nosotros llevábamos encima desde
+  propia caché de conversación en disco —la misma idea que yo llevaba encima desde
   noviembre— y nuestro porte dejó de hacer falta. Es la mejor suerte posible para un parche
   local: que dejen de necesitarlo. Solo sobrevivió su variante asíncrona, que upstream aún no
   trae (y aun así, su medida del 14-12 no mostró ganancia: se quedó por cero regresión).
@@ -267,12 +267,12 @@ Tres cosas pasaron en medio y merecen constar:
   probó a varias calidades y se volvió a IQ3_S el 9. Las dos lecciones medidas: ese modelo no
   cabe con contexto largo en esta tarjeta, y su cuantización más pequeña perdió unos 7 puntos
   de acierto en nuestro propio yardstick de calidad. El motivo del cambio de vuelta no quedó
-  escrito en ninguna parte, así que no lo atribuimos.
+  escrito en ninguna parte, así que no lo atribuyo.
 
 Y el cierre del tramo fue, precisamente, la prueba del seguro. El 14 de diciembre a las 22:09
 el motor de producción tropezó con el fallo conocido de los contextos largos (unos valores
 se vuelven «no número» y el motor tira su estado; le había pasado seis veces bajo un motor
-anterior y lo vigilábamos). Esta vez el motor cayó y fue reiniciado (el log no deja escrito
+anterior y lo vigilaba). Esta vez el motor cayó y fue reiniciado (el log no deja escrito
 quién lo relanzó), y el request siguiente reconstruyó la conversación de 71.577 tokens
 **completamente en frío** — cero reuso de caché — : el motor la leyó en 21,6 segundos, a
 3.317 tokens/s, y desde el request siguiente la caché de conversación en disco tomó el
@@ -292,8 +292,8 @@ regresión) y tres historias que importan más que las versiones.
 **Decirle «no» a upstream con datos delante.** El 15-12 la base nueva trajo su propia palanca
 para el camino de expertos cuantizados (un knob de instrucción extendida para AMD). Chocaba
 con nuestra portación de ese camino, que viene de la era anterior y está verificada bit a bit.
-En vez de plegarnos automáticamente, montamos **las dos variantes en paralelo** —la de adoptar
-el knob oficial y la de mantener el nuestro— y medimos paridad en ambas. Elegimos mantener el
+En vez de plegarme automáticamente, monté **las dos variantes en paralelo** —la de adoptar
+el knob oficial y la de mantener el nuestro— y medí paridad en ambas. Elegí mantener el
 nuestro (variante «mmB»), con la diferencia declarada: si algún día upstream demuestra ser
 mejor ahí, esto se reabre. Es la primera vez en estas notas que una decisión va explicitamente
 *a contracorriente* de la versión oficial, y por eso queda escrita.
@@ -313,7 +313,7 @@ para sobrevivir a los reinicios reescribía **~1,9 GB en cada turno**. La idea e
 la traía: no reescribir el fichero entero, solo añadir el trozo nuevo. Cuatro fases de código
 en una rama aparte, con diseño fail-closed (si un delta no encaja, se rechaza y se vuelve al
 write completo; nunca se guarda nada sospechoso), gates completos y un A/B sin regresión. La
-prueba final fuimos nosotros: un día entero de trabajo real sobre una sesión viva que llegó a
+prueba final la puso el uso real: un día entero de trabajo sobre una sesión viva que llegó a
 **más de 105.000 tokens**, con los añadidos costando **10–35 ms** en lugar de gigabytes, la
 restauración tras reinicio leyendo **114.693 tokens en 775 ms**, y la velocidad de escritura
 del modelo sin tocar (63–79 tokens/s a 105k de contexto, la banda normal). Los dos rechazos
@@ -325,7 +325,7 @@ siguiente paso pendiente.
 **El mismo 18-12, por la noche, el salto se hizo solo.** Lo que a mediodía era una sonda en
 seco era por la tarde la era nueva: rebase de nuestra serie sobre v0.2.34 (187 commits) con
 exactamente los cuatro conflictos que la sonda había anunciado, gates completos verdes —con
-una sorpresa: los dos defectos del servidor que arrastrábamos desde v0.2.33 los había
+una sorpresa: los dos defectos del servidor que arrastraba desde v0.2.33 los había
 arreglado upstream—, y un A/B de cierre de era que por primera vez se corrió **con la
 configuración de producción** (el mismo pack de borrador y el mismo muestreo que los brazos
 vivos): sin regresión, motor `0.1.84.1` adoptado, siete brazos alineados, swap lanzado por el
@@ -343,20 +343,20 @@ resetea la caché de conversación (su clave incluye hasta las variables de ento
 de los «no número» cambió de forma —dos episodios a 28.547 y 36.199 tokens, cuando todos los
 anteriores estaban por encima de 52.000— con la recuperación funcionando en ambos. Y una
 decisión de no-hacer: los parches abiertos del fork amigo que nos dio las guardas no se
-portan; si upstream los absorbe en la siguiente versión, los traemos gratis. Con esto sigue la
+portan; si upstream los absorbe en la siguiente versión, los traigo gratis. Con esto sigue la
 crónica; el método es el mismo desde octubre.
 
 ### 19 y 20 de diciembre: la versión del día, la ventana elástica y la prueba de los 236.000
 
-El viernes 19 salió **v0.2.35** (595 commits sobre la base que teníamos) y por primera vez no
-esperamos: la sonda en seco no encontró ningún parche nuestro absorbido y anunciaba los cuatro
+El viernes 19 salió **v0.2.35** (595 commits sobre la base que tenía) y por primera vez no
+esperé: la sonda en seco no encontró ningún parche nuestro absorbido y anunciaba los cuatro
 conflictos de siempre, así que la serie se re-plantó el mismo día. Gates completos verdes —la
 suite del servidor, **3.177 comprobaciones, cero defectos**— y el motor `0.1.85.1` instalado.
 El A/B de adopción contra `0.1.84.1` no mostró regresión; quedó una duda (un posible −10 %
 en relecturas cortas) y el usuario la cerró con un criterio que ya es costumbre de esta caja:
 **no gastar más mediciones en una diferencia que no pasa del ruido entre ejecuciones.** También
 se revisaron los PRs abiertos del fork amigo que nos dio las guardas: `v0.2.35` no los
-absorbió, siguen en lista de espera, no los portamos.
+absorbió, siguen en lista de espera, no los porto.
 
 Esa misma semana cerró el experimento de reciclaje de expertos con un veredicto honesto: la
 política de recencia **no** ganaba nada (el perfil de expertos ya decide por frecuencia, y
@@ -366,9 +366,9 @@ difíciles sin mover la velocidad. Se quedó con eso y se dejó lo demás.
 
 Y apareció algo nuevo en esta historia: una receta **venida de fuera**. Leyendo **PolyStrata**
 ([simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata))
-—otro proyecto, independiente, construido sobre el motor de Strata— probamos su combinación de
+—otro proyecto, independiente, construido sobre el motor de Strata— probé su combinación de
 especulación y memoria (lo que aquí se convirtió en el brazo `spec5kv16`): primero en su
-campo, luego con nuestros bancos. No cambió la cifra media; mejoró la cola (nadie se cae de
+campo, luego con mis bancos. No cambió la cifra media; mejoró la cola (nadie se cae de
 velocidad), que es donde se nota en el uso.
 
 El 20 se encendió la última pieza del tramo: la **ventana K/V elástica** en todos los brazos
@@ -379,7 +379,7 @@ frío, sino el registro completo de una jornada de uso real con una conversació
 casi 228.000 tokens —262 generaciones, **ninguna por debajo de 45 tokens/s en el corte por
 segmentos del pase de 26 días; en esta noche, 1 de 262 (0,38 %)**, y el coste de
 empezar de cero resultó ser una fórmula simple: unos **3.300 tokens por segundo**, medida a
-169.000 y a 222.000, plana hasta donde probamos—. La lección invierte el consejo que se da
+169.000 y a 222.000, plana hasta donde probé—. La lección invierte el consejo que se da
 siempre cuando la memoria es el límite: con ventana elástica **se paga por uso, no por
 techo**, y el techo bajo era lo que hacía daño (a 131.000, cruzarlo en una conversación
 perdía el trabajo hecho de golpe: 49 segundos para volver a leerlo todo).
@@ -388,7 +388,7 @@ Para cerrar el mes, el presentimiento del usuario sobre los «bajones» de veloc
 en dato: un pase de 26 días de registros de la caja (165 arranques, unas 14.000
 generaciones) mostró que las caídas eran reales y dependían de la configuración —el peor
 tramo histórico tenía un 16 % de generaciones lentas, pegado a su techo de memoria—, y que
-la receta actual tiene la cola más estrecha que hemos medido nunca **al doble de contexto**
+la receta actual tiene la cola más estrecha que he medido nunca **al doble de contexto**
 que cualquier época anterior. Qué factor exacto lo consigue quedó sin dirimir, y se dice tal
 cual: habría hecho falta un banco controlado y no se pidió.
 
@@ -404,10 +404,10 @@ tests nuevos —**hay que comparar los fallos por nombre, no los totales**—, y
 compilan el worktree de la re-plantación, no el checkout principal, así que un parche puesto en el
 sitio equivocado no llegaba al binario.
 
-Ese mismo día encontramos **un defecto nuestro**, y es la parte de la historia que más nos interesa
+Ese mismo día encontré **un defecto nuestro**, y es la parte de la historia que más me interesa
 como método: el espejo en disco dejaba de indexar en conversaciones muy largas. Se veía en producción
 (captura escrita, commit fallido, y al arrancar `indexed 0 entries` → prefijo en frío completo, dos
-veces, 46-47 s). Primero reproducimos con material real —exportar la conversación de verdad antes de
+veces, 46-47 s). Primero reproduje con material real —exportar la conversación de verdad antes de
 tocar nada y alargarla turno a turno hasta cruzar la frontera—; apareció la curva: el último éxito
 con 130.801 tokens, el primer fallo con 133.683, **102 fallos** en esa ejecución. La causa estaba en
 nuestro propio subsistema: la reserva añadía 1 MiB fijos por etapa y el índice serializado de la
@@ -420,7 +420,7 @@ Después llegó lo mejor del día: un **regalo ajeno que ya estaba dentro de nue
 proyecto, que sirve el mismo modelo en una tarjeta mucho más modesta, publica un interruptor del propio
 motor (`STRATA_ROUTE_TAIL_SKIP`) y le atribuye un subidón de decodificación. Nuestro registro de
 configuración decía una cosa sobre ese interruptor y el fuente de la versión decía otra: mandó el
-fuente. Lo medimos con la receta de producción y la identidad auditada (mismo pack, mismo contexto
+fuente. Lo medí con la receta de producción y la identidad auditada (mismo pack, mismo contexto
 recidente, mismo perfil): **+19,45 % en escribir conversación, +14,75 % en tareas de agente**, sin
 tocar la relectura ni el primer token. Antes de encenderlo en la máquina de diario se le hizo un
 **control de calidad**: en 4.995 posiciones del mundo real, el modelo con el interruptor sigue
@@ -435,7 +435,7 @@ con costes de esta caja, **solo compensaría con entradas de más de 2,3 GiB y l
 1,85 GB**: no tiene caso aquí. Quedó archivada sin activarse, con la rama de estudio conservada. La
 idea no estaba mal; lo que no cruzó fue la forma de usar la máquina.
 
-También hubo un control negativo que desdijo algo que **nosotros** habíamos dicho: que las copias
+También hubo un control negativo que desdijo algo que **yo** había dicho: que las copias
 literales largas se rompían. Con textos fijos y versionados, la misma pareja de brazos hizo **8/8
 copias exactas con el interruptor sospechoso y 8/8 sin él**, más 4/4 en la producción viva. La
 afirmación queda corregida y el interruptor exonerado; el aviso que queda es de proceso: **el material
@@ -444,8 +444,8 @@ de una sonda hay que versionarlo en el momento**, si no, la atribución no se pu
 La última lección del día es la más incómoda: **el límite de esta caja es la RAM, no la tarjeta**.
 Con el techo subido a 262.144 y siete clientes a la vez, la caja llegó a ~2,4 GiB libres, la guarda
 del espejo rechazó capturas y el kernel tenía cuatro muertes por memoria acumuladas desde que la
-máquina está encendida (`oom_kill 4`, un contador que no sabemos repartir entre esa noche y lo anterior);
-la cadena de producción entera murió y volvió a arrancar sola. La causa exacta no la dimos por
+máquina está encendida (`oom_kill 4`, un contador que no sé repartir entre esa noche y lo anterior);
+la cadena de producción entera murió y volvió a arrancar sola. La causa exacta no la di por
 demostrada (sin el registro del kernel no se
 puede señalar al muerto), y se dice así. Sin concurrencia, la misma guarda apareció igual, en dos
 jornadas distintas: el proceso abierto la madrugada del 20-12 llegó a 227.876 tokens con **309 capturas
@@ -463,16 +463,16 @@ comprobar el canal por el que arranca.
 
 ## 22 y 23 de diciembre: medir la foto entera, decidir esperar y poner al día a la segunda familia
 
-Estos días empezaron cerrando una laguna que habíamos declarado nosotros: hasta entonces, todo lo
+Estos días empezaron cerrando una laguna que yo había declarado: hasta entonces, todo lo
 comparado se medía **sin** lo que el motor de diario usa de verdad (la visión y su lector de
 imágenes, el vector de control). Corrió el config real tal cual y su gemelo despojado, dos veces
 cada uno con el orden alternado: la configuración completa **dio 2,6 y 2,7 % más en conversación**
 (≈93 tokens/s reales) y **4,5 % menos en tareas de agente**, con un 7 % menos en decodificación
 corta. Qué pieza de las dos decide cada signo **queda sin dirimir**: separarlas costaba otro brazo y
-decidimos no gastarlo. Lo que la foto sí dejó claro: la visión en CPU **no roba VRAM** al modelo —
+decidí no gastarlo. Lo que la foto sí dejó claro: la visión en CPU **no roba VRAM** al modelo —
 los huecos K/V de la tarjeta no se movieron ni un punto.
 
-Segunda decisión de esos días: **no movernos**. Sondeamos las bases nuevas del proyecto madre (.37 y
+Segunda decisión de esos días: **no moverme**. Sondeé las bases nuevas del proyecto madre (.37 y
 .38): ningún parche nuestro absorbido, nuestro arreglo del índice seguía sin estar arriba, y
 replantarse sobre la primera significaba tres conflictos grandes en el commit que reescribió las
 tripas del generador. La regla que quedó escrita: **el coste de actualizar es proporcional a lo que
@@ -480,10 +480,10 @@ arriba toque tu territorio propio**. Días después apareció un .39 sin publica
 desarrollo: sigue sin haber nada que invite a moverse.
 
 La tercera cosa de esos días fue una pregunta sobre los cimientos: «¿cómo es posible que
-compilemos con un ROCm que no existe en ningún índice público?». La respuesta fue nuestra propia
+compile con un ROCm que no existe en ningún índice público?». La respuesta fue nuestra propia
 arqueología: los builds **no descargan** ROCm; compilan contra un bundle de 4,4 GB preservado en
 disco desde octubre, y ese snapshot ya no está en ningún feed público (los índices nightly se podan).
-Aquí corregimos nuestra propia redacción: «no es reproducible desde fuera» era ambiguo y mezclaba
+Aquí corregí mi propia redacción: «no es reproducible desde fuera» era ambiguo y mezclaba
 tres cosas distintas, que ahora tienen nombre: **repetir el build en esta caja** (posible mientras
 el bundle sobreviva), **llevárselo a otra caja** (técnicamente posible, sujeto al entorno) y
 **volver a descargarlo** (no garantizado). Y para que la copia sea identificable: 16.878 ficheros,
@@ -538,18 +538,18 @@ Y entonces, al relanzar, apareció una factura que nadie había pedido: **el caj
 memoria de la gráfica se había encogido un 27 %** (de 4.058 a 2.969 huecos) sin tocar ninguna
 configuración nuestra. Comparar dos arranques con los mismos argumentos del día anterior con los del
 día siguiente lo explicó: la base nueva guarda en la gráfica casi dos gigabytes extra en formatos
-empaquetados. Apagamos uno de esos guardados —una opción del propio motor, con salida bit a bit
-idéntica según su fuente— y **devolvimos 1.006 huecos**. Lo que no devolvimos fue el veredicto de
+empaquetados. Apagué uno de esos guardados —una opción del propio motor, con salida bit a bit
+idéntica según su fuente— y **devolví 1.006 huecos**. Lo que no devolví fue el veredicto de
 velocidad: la primera comparación salió inválida porque el propio motor eligió un tamaño de bloque
 distinto en cada brazo, y eso no se disimula: queda declarado y con la repetición pendiente.
 
 Quedó también medida la lección que manda desde hace meses: **algunas mejoras son reales y no llegan
 al usuario final si no actúan sobre el cuello de la caja**. El entrelazado gana un 32 % donde gana
-(en familias de pesos que aquí no usamos); en nuestro brazo completo, la comparación con cuatro
+(en familias de pesos que aquí no uso); en nuestro brazo completo, la comparación con cuatro
 repeticiones alternadas dio **paridad**. Se queda encendido igual, porque tampoco cuesta nada
 medido, pero la ficha lo cuenta como lo que es.
 
-Lo que aún no hicimos, declarado: repetir la foto de referencia con la base nueva, mover o no a la
+Lo que aún no hice, declarado: repetir la foto de referencia con la base nueva, mover o no a la
 segunda familia, y el A/B de velocidad del apagado con el bloque fijado. El 26 de diciembre se
 barrieron tres versiones más por si había prisa: no la hay (veredicto: esperar otra vez, y si algún
 día se rebasa, la única candidata es la última). Y la restauración del cuaderno siguió funcionando
@@ -696,7 +696,7 @@ Niko1221 y contribuidores), y el modelo y el borrador los instala su propio setu
 pieza por pieza, en [CREDITOS.md](CREDITOS.md). Si quieres repetir el camino:
 [PASOS.md](PASOS.md) y [RESULTADOS.md](RESULTADOS.md).*
 
-### 22 de diciembre: una referencia con lo que usamos hoy, y dos puertas que cerramos sin abrirlas
+### 22 de diciembre: una referencia con lo que uso hoy, y dos puertas que cerré sin abrirlas
 
 El día empezó pidiendo una cosa práctica: la tabla del README llevaba desde el 14-12 con cifras de
 otra configuración. Se corrió una pasada de **referencia** con la configuración actual —el brazo de
@@ -707,10 +707,10 @@ tareas de agente, relectura de 4.000 a 2.372 tokens/s**. Su muestra está public
 portada es esa desde hoy. La comparación contra el 14-12 **no es un A/B**: cambiaron a la vez motor,
 drafter, interruptores y techo.
 
-Al hacerla salió una corrección que afectaba a todas las tablas del repo: decíamos que el banco
+Al hacerla salió una corrección que afectaba a todas las tablas del repo: decía que el banco
 muestreaba a temperatura 0,7. Falso — la herramienta de banco **fija temperatura 0 en cada request**;
 el campo `temperature` de los ficheros de configuración del brazo es decorativo y nunca se usó. Son
-notas que dábamos por ciertas porque estaban escritas: corregidas en PASOS y RESULTADOS, con su
+notas que daba por ciertas porque estaban escritas: corregidas en PASOS y RESULTADOS, con su
 historial a la vista. Y con ello cayó otra frase obsoleta: la producción no usa el pack de borradores
 `strata1` desde hace eras, produce con el cabezal MTP (verificado en la línea de mandos del motor en
 marcha).
@@ -734,8 +734,8 @@ Después, dos puertas que se cierran **sin** gastar una prueba cara:
   **nuestro territorio**. Se espera, con dos condiciones explícitas para cambiar de opinión y una
   sonda para vigilar que ese territorio no se mueva.
 
-Y una tercera cosa, esta sí medida de principio a fin: probamos la idea de **re-ranquear el
-vocabulario de los borradores con nuestras propias conversaciones** en vez de texto genérico (viene
+Y una tercera cosa, esta sí medida de principio a fin: probé la idea de **re-ranquear el
+vocabulario de los borradores con mis propias conversaciones** en vez de texto genérico (viene
 de un paper y de un hilo donde reportan +9 % con este mismo modelo en otra máquina). Funcionó en lo
 que prometía: **los borradores aceptados subieron 2,75 puntos, consistente en las cuatro parejas del
 A/B**. Y no dio ni un token por segundo más: en esta caja el cuello está en traer expertos por el
