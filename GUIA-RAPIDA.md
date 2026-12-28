@@ -20,17 +20,17 @@ cualquiera.
 - **RAM del sistema abundante.** En esta caja el techo lo pone la RAM, no la VRAM: cada token de
   conversación cuesta unos 15.300 bytes de espejo[^1]. Con 64 GB, las conversaciones de
   150.000 tokens ya se quedan sin margen.
-- Tiempo para medir. Sin mediciones propias, lo que leas aquí — incluido lo nuestro — es una
+- Tiempo para medir. Sin mediciones propias, lo que leas aquí — incluido lo que cuento yo — es una
   anécdota, no una medida.
 
-## Los seis pasos que seguiremos si volviéramos a empezar
+## Los seis pasos que seguiría si volviera a empezar
 
 1. **Aprenderse el raro del hardware antes de tocar nada.** `HARDWARE.md` y las notas de
-   arquitectura: en octubre perdimos tiempo buscando fallos que eran el nombre de la tarjeta.
+   arquitectura: en octubre perdí tiempo buscando fallos que eran el nombre de la tarjeta.
 2. **Anclarse a un tag oficial y no tocar el checkout viejo.** Nuestro clon vive aparte y
    comparte datos, no historia (decisiones ADR-U01 y ADR-U02, en [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
 3. **Sondear el rebase en seco antes de compilar.** Un rebase de prueba que solo cuenta
-   conflictos: es lo que nos dijo el 22-12 que `v0.2.38` no valía la pena todavía
+   conflictos: es lo que me dijo el 22-12 que `v0.2.38` no valía la pena todavía
    (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
 4. **Compilar y pasar las suites del proyecto, no solo las nuestras.** Un gate verde del
    proyecto es la señal de que tu serie no rompió nada.
@@ -75,15 +75,15 @@ de muestra, está en [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md).
 1. **No aceptar nada porque prometa.** Un cambio que sube la aceptación de borradores 2,75
    puntos y pierde un 1,98 % en decodificación larga cuatro veces de cuatro se archiva con sus
    dos cifras: [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md).
-2. **No actualizar sin disparador.** Varias bases oficiales se dejaron pasar sin abrir fase, y
+2. **No actualizar sin disparador.** Varias bases oficiales las dejé pasar sin abrir fase, y
    la decisión quedó registrada con su motivo: [PASOS.md](PASOS.md) 02–04-12.
 3. **Publicar lo que no funcionó.** Es lo que hace fiable lo demás. Ahí está el inventario
    completo de descartes, con su tamaño de muestra.
 
-## Lo que no copiaríamos de nosotros
+## Lo que no copiaría de mi configuración
 
-- **La configuración como si fuera neutral.** Nuestro brazo de producción lleva un knob de ruteo
-  que cambia las respuestas un poco; lo aceptamos con un control de distribuciones y la cuenta
+- **La configuración como si fuera neutral.** Mi brazo de producción lleva un knob de ruteo
+  que cambia las respuestas un poco; lo acepté con un control de distribuciones y la cuenta
   de la calidad generada sigue abierta ([COMO-EMPEZO-ESTO.md](COMO-EMPEZO-ESTO.md) y
   [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A14).
 - **El techo grande como objetivo.** Subir el máximo de contexto no cuesta casi nada con la
