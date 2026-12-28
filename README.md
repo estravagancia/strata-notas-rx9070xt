@@ -2,7 +2,7 @@
 
 Esta caja sirve un modelo de 83,6 GB (Qwen3.8-Flash-Next en IQ3_S) con 16 GB de VRAM y una ventana
 de 262.144 tokens, y en lugar de volver a procesar las conversaciones las recupera del disco: la
-restauración más grande leída del registro son **209.242 tokens en 727,8 ms** (22-12, motor
+restauración más grande que leí de su registro son **209.242 tokens en 727,8 ms** (22-12, motor
 `0.1.87.2`). Hay dos condiciones que van delante del número, no detrás: el journal KV propio
 encendido y RAM de sobra en la máquina. Sin ellas el número no ocurre, y lo que ocurre en su lugar
 es procesar un prefijo de ese tamaño desde cero, que cuesta **66,9 s** (221.955 tokens, medidos el
@@ -10,10 +10,11 @@ es procesar un prefijo de ese tamaño desde cero, que cuesta **66,9 s** (221.955
 [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 y §6, y el mecanismo que la hace posible, en
 [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11.
 
-Esto **no es un fork ni un parche oficial**: son las notas de lo que hicimos funcionar (y
-lo que no) para montar [Strata](https://github.com/Niko1221/Strata) en un PC de casa con
-gráfica AMD **Radeon RX 9070 XT** y Linux. Todos los números son **medidos en esta caja**, con
-la fecha y la versión del motor que los produjo. Donde no hay medida, lo decimos.
+Esto **no es un fork ni un parche oficial**: son las notas de lo que hice funcionar (y de lo que
+no) para montar [Strata](https://github.com/Niko1221/Strata) en un PC de casa con gráfica AMD
+**Radeon RX 9070 XT** y Linux. No soy ingeniero ni trabajo en esto: probé, rompí cosas y fui
+apuntando qué salía y qué no. Todos los números son **medidos en esta caja**, con la fecha y la
+versión del motor que los produjo. Donde no hay medida, lo digo.
 
 Es una sola máquina, y lo dice ella misma. A quien tenga una RDNA 4 o una RDNA 3.5 con Linux
 probablemente le ahorre semanas: el caso raro de esta caja (la tarjeta se reporta con el nombre de
@@ -41,12 +42,12 @@ página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en
 | Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco**: pasada de referencia con el run1 de calentamiento descartado y el run2 válido, con su vara declarada | [RESULTADOS.md](RESULTADOS.md), pasada de referencia del 22-12 |
 | Coste por turno y restauraciones del journal KV | **medido en el registro, no en banco**: es una cifra observacional y se lee con otras varas | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 |
 | `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS.md](RESULTADOS.md), pareja del 21-12 |
-| De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidimos no correr | [RESULTADOS.md](RESULTADOS.md), auditoría con visión del 22-12 |
+| De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS.md](RESULTADOS.md), auditoría con visión del 22-12 |
 | Uso con un cliente real | **no medido**. Lo más cerca es la medida observacional del 20-12, publicada con su método y sus avisos | [RESULTADOS.md](RESULTADOS.md), entrada del 20-12 |
 | Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.44` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241` | [patches/README.md](patches/README.md) y el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
-| Que esto valga para tu máquina | **n=1**. Lo que sí podemos decir es qué parte es transportable: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
+| Que esto valga para tu máquina | **n=1**. Lo que sí puedo decir es qué parte se puede copiar: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 
-Lo que no está en esa tabla no se afirma. Y una cifra sí medida puede aun así no salir como titular:
+Lo que no está en esa tabla no lo afirmo. Y una cifra sí medida puede aun así no salir como titular:
 **93,0 tokens/s** con la configuración completa de producción es una medida real del 22-12, pero es
 n=2 con suite corta y su ganancia no está atribuida entre el vector de control y la vía de visión.
 Como titular se leería como una promesa; como fila de tabla, con sus Δ pareados, sirve
@@ -107,7 +108,7 @@ rodeos:
 
 ## Dos eras en un mismo fichero
 
-La caja cambió de base el 18-11: pasamos de una línea local (motores `0.1.57.x`) a un clon
+La caja cambió de base el 18-11: pasé de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
 upstream rebase tras rebase hasta v0.2.41 (hoy motor `0.1.93.2`, adoptado el día que salió cada
 base; la última, el 24-12).
@@ -117,7 +118,7 @@ era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuev
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
 de [HISTORIA.md](HISTORIA.md).
 
-La regla que hay que respetar con cualquier cifra de este fichero: **no comparar cifras entre eras**.
+La regla que me pongo con cualquier cifra de este fichero: **no comparar cifras entre eras**.
 Un cambio de base cambia el motor, los flags y a veces el modelo, así que una cifra de la era
 anterior no es un punto de la serie de esta. Los cinco modos de leer mal una fila, con ejemplos de
 esta caja, en [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
@@ -176,7 +177,7 @@ Es una cifra observacional del registro, no una pasada del banco; sus varas est�
 Tres avisos de comparabilidad que van pegados a esas tablas, no aparte:
 
 - La atribución entre el vector de control y la vía de visión **no está dirimida**: separarla pide un
-  tercer brazo (`--vision` sin cvec) que decidimos no correr el 22-12. No hay decisión de cambio: la
+  tercer brazo (`--vision` sin cvec) que decidí no correr el 22-12. No hay decisión de cambio: la
   producción sigue con su configuración, ahora con su rendimiento auditado.
 - La columna anterior del banco (la pareja del 14-12, motor `0.1.80` frente a `0.1.77`) queda
   etiquetada como **configuración de validación**: usaba el pack de borrador antiguo
@@ -194,7 +195,7 @@ comparativa de [RESULTADOS.md](RESULTADOS.md) y en la serie
 
 Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
 versión midieron **plano**: esta caja no ha vuelto a ganar velocidad, y las últimas
-promociones se justifican por mantenimiento. Es un resultado honesto y lo decimos tal cual.
+promociones se justifican por mantenimiento. Es un resultado honesto y lo digo tal cual.
 La única ganancia de velocidad del tramo final (15–18/12) es para el brazo alternativo Qwen4:
 el drafter DFlash2 w4 le dio **+3,8 % en chat**; IQ3_S sigue plano.
 
@@ -345,13 +346,13 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    qué está medido en cada una.
 2. [HARDWARE.md](HARDWARE.md) — qué PC es este y la rareza de la arquitectura gfx1200/gfx1201.
 3. [PASOS.md](PASOS.md) — la cronología, con su bloque histórico debajo.
-4. [RESULTADOS.md](RESULTADOS.md) — las tablas de rendimiento y cómo medimos (para que
-   puedas comparar tus propios números con los nuestros). **No comparar cifras entre eras.**
+4. [RESULTADOS.md](RESULTADOS.md) — las tablas de rendimiento y cómo las mido (para que
+   puedas comparar tus propios números con los míos). **No comparar cifras entre eras.**
    Si usas OpenCode y quieres correr estos benches tú mismo sin contaminar la medida, el
    protocolo como skill lista para instalar: [skills/ventana-limpia.md](skills/ventana-limpia.md).
 5. [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) y [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) —
    el resultado de cada experimento, positivos y negativos. Y si te interesa dónde está la
-   línea entre lo nuestro y lo que el mundo hace desde hace tiempo (con las fuentes de cada
+   línea entre lo propio de esta caja y lo que el mundo hace desde hace tiempo (con las fuentes de cada
    lado): [LO-PROPIO.md](LO-PROPIO.md).
 6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
    actual, con las generaciones completas (las divergencias sobre v0.2.16, las 4 sobre
