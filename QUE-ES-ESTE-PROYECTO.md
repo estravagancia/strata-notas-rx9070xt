@@ -385,7 +385,7 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
    salen de un banco) directamente en el registro de tu motor: los mandos exactos de cada lectura y los
    tres modos de leerla mal. Empieza aquí si quieres comprobar las cifras del 20-12 y del 21-12 en tu
    propia máquina.
-10. [CREDITOS.md](CREDITOS.md) — de dónde viene cada pieza (incluidas las pistas ajenas que acabaron
+10. [CREDITOS.md](CREDITOS.md) (y su aviso de licencia, [NOTICE.md](NOTICE.md)) — de dónde viene cada pieza (incluidas las pistas ajenas que acabaron
     medidas aquí, y lo que es trabajo propio).
 11. [GLOSARIO.md](GLOSARIO.md) y [ARQUITECTURA.md](ARQUITECTURA.md) — las palabras que aquí significan
     algo concreto, y el mapa de por dónde pasa un token con cada mejora en su sitio.

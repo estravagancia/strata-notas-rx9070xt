@@ -198,6 +198,20 @@ licencia documentada en su fuente (Qwen Community 1.0 / Apache-2.0, filas arriba
 **Quedan sin sonda**: el pack Ultra de NemoChonk y la dirección de negativa (huihui-ai a través
 de alesha-pro).
 
+### El aviso de licencia: `LICENSE` y `NOTICE.md` (añadido el 29-12)
+
+El texto MIT de este repo está en [LICENSE](LICENSE) **sin notas intercaladas**. Hasta el 29-12
+llevaba un párrafo mío incrustado entre la cláusula de atribución y la de garantía, con la
+procedencia de `patches/`. Sonda del problema: GitHub lo publicaba como licencia
+`NOASSERTION` («Other») —`gh api repos/estravagancia/strata-notas-rx9070xt/license`, 29-12—, mientras
+el mismo mando sobre el fork de kinoyu-ai devuelve `MIT`. Comparé mi fichero párrafo a párrafo con
+el MIT canónico: cuatro párrafos idénticos y dos ajenos (la línea de copyright, que es normal en
+cualquier MIT, y ese párrafo intercalado). **Inferencia etiquetada**: el párrafo extra es lo que rompe
+el emparejamiento automático; no hice la prueba de moverlo y medir.
+
+Lo que decía ese párrafo está ahora en [NOTICE.md](NOTICE.md), que enlaza a esta ficha para el detalle.
+No añade condiciones: solo atribuye, y deja la licencia detectable. No es asesoramiento legal.
+
 Los parches C1/C2 están **preparados pero no enviados** a Strata; si algún día se
 publican arriba, aquí se enlazará el hilo correspondiente. Las notas de los motores
 0.1.52/0.1.54/0.1.55 y del runtime ROCm propio (incluidos los negativos: defaults de

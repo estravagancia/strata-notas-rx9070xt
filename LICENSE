@@ -12,12 +12,6 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-Portions of the code in patches/ are derived from Strata
-(https://github.com/Niko1221/Strata), MIT License, Copyright (c) 2026 Niko1221
-and the Strata contributors. The CacheKV patch in patches/ is derived from
-kinoyu-ai (https://github.com/kinoyu-ai/Strata-CacheKV-kinoyu); the original
-author is kinoyu-ai, not this repository.
-
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
