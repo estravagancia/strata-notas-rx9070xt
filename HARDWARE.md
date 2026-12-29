@@ -97,7 +97,7 @@ runtime nuevo no usa la tabla hipBLASLt). Decisión del usuario: seguir con `0.1
 `10.3.0a20261030`; la línea nightly queda cerrada por ahora
 ([LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)).
 
-**Siguiente paso declarado (23-12, aceptado de [OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md))**:
+**Siguiente paso declarado (23-12)**:
 escribir una **segunda receta solo con ROCm público** — compilar y medir en el árbol del motor
 (`~/Strata-upstream`) — para que otro pueda reproducir la *arquitectura* aunque no las *cifras*
 exactas de este repo. Sus resultados no serán idénticos y se etiquetarán como tales. Todavía no

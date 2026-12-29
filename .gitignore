@@ -1,2 +1,6 @@
 .opencode/
 .vscode/
+
+# reseñas externas: solo locales, fuera del repo público (29-12)
+RESENA-*.md
+OBSERVACIONES-EXTERNAS.md

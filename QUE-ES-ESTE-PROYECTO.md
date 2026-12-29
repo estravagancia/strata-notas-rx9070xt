@@ -35,12 +35,11 @@ diario de una IA en tu casa, sin tecnicismos y sin números nuevos,
 página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
-Cuatro documentos largos del repo se partieron el 29-12 por sus fronteras naturales, sin mover una
+Tres documentos largos del repo se partieron el 29-12 por sus fronteras naturales, sin mover una
 cifra: cada uno conserva su portada con el índice de sus piezas. Son [RESULTADOS.md](RESULTADOS.md)
 (el método y las fichas de cada tramo), [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) (el corte original y
-sus siete addenda), [HISTORIA.md](HISTORIA.md) (la crónica por tramos) y
-[OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md) (una reseña externa por documento). Si
-buscas una cifra concreta, entra por el índice: cada pieza es un tramo.
+sus siete addenda) y [HISTORIA.md](HISTORIA.md) (la crónica por tramos). Si buscas una cifra
+concreta, entra por el índice: cada pieza es un tramo.
 
 ## Lo que está medido y lo que no
 

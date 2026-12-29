@@ -1,8 +1,7 @@
 # Journal KV fuera de Strata: característica por desarrollar
 
 **Fue propuesta (23-12); hoy es librería publicada y ejercicio andado (26–27-12).** La dirección
-aceptada a partir de una revisión externa ([OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md),
-puntos sobre el journal) se ejercitó de verdad: el journal se extrajo a una librería propia y
+aceptada (23-12, puntos sobre el journal) se ejercitó de verdad: el journal se extrajo a una librería propia y
 publicada —[github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal),
 de la misma cuenta que este repo; tags `v0.1.0`→`v0.3.0`, 18/18 pruebas en CPU— y un ejercicio
 de integración la consumió desde un Strata limpio con **9 fases en verde y cero acoplamientos de
