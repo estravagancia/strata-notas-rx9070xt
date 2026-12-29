@@ -180,6 +180,10 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > acotación en el registro está más abajo.
 >
 > [![Grabación de la restauración: cerrar todo y volver a la misma sesión](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)
+>
+> **La misma grabación, editada y con sus cifras en pantalla (97 s), en YouTube:**
+> [youtu.be/8EJrGdBdQSo](https://youtu.be/8EJrGdBdQSo). El montaje añade los dos rótulos con las medidas de
+> abajo (455 ms / 67 s) y recorta el centro; no cambia ninguna cifra ni añade mediciones.
 
 **La lectura del registro que corresponde a esa grabación (29-12, `0.1.93.2` en producción).** El arranque
 grabado es el proceso abierto a las **10:48:47**: la grabación empieza a las 10:47:42 y este proceso arrancó a
