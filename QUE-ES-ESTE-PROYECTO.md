@@ -35,23 +35,30 @@ diario de una IA en tu casa, sin tecnicismos y sin números nuevos,
 página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en su propia voz, en
 [NOTAS.md](NOTAS.md).
 
+Cuatro documentos largos del repo se partieron el 29-12 por sus fronteras naturales, sin mover una
+cifra: cada uno conserva su portada con el índice de sus piezas. Son [RESULTADOS.md](RESULTADOS.md)
+(el método y las fichas de cada tramo), [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) (el corte original y
+sus siete addenda), [HISTORIA.md](HISTORIA.md) (la crónica por tramos) y
+[OBSERVACIONES-EXTERNAS.md](OBSERVACIONES-EXTERNAS.md) (una reseña externa por documento). Si
+buscas una cifra concreta, entra por el índice: cada pieza es un tramo.
+
 ## Lo que está medido y lo que no
 
 | afirmación | estado | dónde está la cuenta |
 |---|---|---|
-| Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco**: pasada de referencia con el run1 de calentamiento descartado y el run2 válido, con su vara declarada | [RESULTADOS.md](RESULTADOS.md), pasada de referencia del 22-12 |
+| Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco**: pasada de referencia con el run1 de calentamiento descartado y el run2 válido, con su vara declarada | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
 | Coste por turno y restauraciones del journal KV | **medido en el registro, no en banco**: es una cifra observacional y se lee con otras varas | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 |
-| `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS.md](RESULTADOS.md), pareja del 21-12 |
-| De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS.md](RESULTADOS.md), auditoría con visión del 22-12 |
-| Uso con un cliente real | **no medido con banco**. Sí medido como **cuenta observacional**: desde el 28-12 tengo un guion de producción (`bench/uso-real.py`) que pasa el registro del brazo por semanas y reproduce las cuentas del 20 y 21-12. Cada semana mezcla motores y techos, así que describe el uso de la caja, no una serie comparable | informe en `~/Strata-upstream/bench/results/uso-real/`; método en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y entrada del 20-12 en [RESULTADOS.md](RESULTADOS.md) |
-| Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.44` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241` | [patches/README.md](patches/README.md) y el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
+| `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md) |
+| De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
+| Uso con un cliente real | **no medido con banco**. Sí medido como **cuenta observacional**: desde el 28-12 tengo un guion de producción (`bench/uso-real.py`) que pasa el registro del brazo por semanas y reproduce las cuentas del 20 y 21-12. Cada semana mezcla motores y techos, así que describe el uso de la caja, no una serie comparable | informe en `~/Strata-upstream/bench/results/uso-real/`; método en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y entrada del 20-12 en [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
+| Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.44` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241` | [patches/README.md](patches/README.md) y el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md) |
 | Que esto valga para tu máquina | **n=1**. Lo que sí puedo decir es qué parte se puede copiar: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 
 Lo que no está en esa tabla no lo afirmo. Y una cifra sí medida puede aun así no salir como titular:
 **93,0 tokens/s** con la configuración completa de producción es una medida real del 22-12, pero es
 n=2 con suite corta y su ganancia no está atribuida entre el vector de control y la vía de visión.
 Como titular se leería como una promesa; como fila de tabla, con sus Δ pareados, sirve
-([RESULTADOS.md](RESULTADOS.md) 22-12).
+([RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md)).
 
 ## Si tienes otra caja: qué se copia y qué no
 
@@ -78,7 +85,7 @@ porque la portada enlaza y no repite cifras.
 - **El journal KV: escribir cada turno y releer la conversación desde el disco** →
   [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11, la entrada del mecanismo con las escrituras de una
   jornada y la restauración más grande medida.
-- **Una línea de entorno que cambia el ruteo de expertos** → [RESULTADOS.md](RESULTADOS.md), la
+- **Una línea de entorno que cambia el ruteo de expertos** → [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md), la
   pareja del `STRATA_ROUTE_TAIL_SKIP` del 21-12, con su control de calidad delante de la tabla.
   Su réplica del 23-12 en la familia alternativa (**+6,46 % en chat**, Qwen4) está en la misma
   sección y **no la sacamos como anuncio**: esa pareja no es de una sola variable (también
@@ -103,7 +110,7 @@ rodeos:
   `v0.2.41` (motor `0.1.93.2`)**, porque entre medias upstream tocó justo nuestra zona (el overhaul
   Qwen4 reescribe el sitio donde vive nuestro journal KV). Sus criterios de re-evaluación del 23-12 y
   la entrada del 24-12 están en [PASOS.md](PASOS.md); las sondas, en el sexto y el séptimo addendum de
-  [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). El barrido del 26-12 (hasta `v0.2.44`) vuelve a concluir: sin
+  el [sexto](CAMBIO-DE-ERA-ADDENDUM-06.md) y el [séptimo](CAMBIO-DE-ERA-ADDENDUM-07.md) addendum. El barrido del 26-12 (hasta `v0.2.44`) vuelve a concluir: sin
   siguiente base por ahora.
 
 ## Dos eras en un mismo fichero
@@ -116,7 +123,7 @@ Este README abre con la
 **era actual**; debajo queda como **Histórico** todo lo publicado hasta el 17-11 sobre la
 era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md); la crónica del tramo 22-11 → 14-12, en su capítulo
-de [HISTORIA.md](HISTORIA.md).
+de [HISTORIA-CRONOLOGIA-DIC.md](HISTORIA-CRONOLOGIA-DIC.md).
 
 La regla que me pongo con cualquier cifra de este fichero: **no comparar cifras entre eras**.
 Un cambio de base cambia el motor, los flags y a veces el modelo, así que una cifra de la era
@@ -129,7 +136,7 @@ La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco
 motor propio **`0.1.93.2`** —base tag v0.2.41 + nuestra serie re-plantada otra vez el 24-12 (P17):
 journal KV propio F1–F6 + escritor asíncrono de caché en disco + variante mmB de IL-mmvq
 re-plantada sobre el código nuevo + **nuestro arreglo del índice del espejo** (la cadena completa y
-su coste, en el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)), compilado con el SDK
+su coste, en el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md)), compilado con el SDK
 ROCm 10.3—, servido en la red local. Los configs reales alineados están en
 [configs/0.1.93.2/](configs/0.1.93.2/); las eras anteriores (`0.1.87.2`, `0.1.85.1`, `0.1.84.1`)
 quedan documentadas en sus carpetas. El brazo en producción al documentarse esta era usa **contexto
@@ -168,7 +175,7 @@ esa herramienta saca para el proceso del 20-12 (72,2 tok/s) no coincide con la d
 (70,2) porque sus filtros de decode son distintos; la reconciliación está abierta en producción y,
 mientras no la cierre, **esas dos cifras no son la misma vara**.
 
-Las cifras auditadas de esta era están en [RESULTADOS.md](RESULTADOS.md). La portada no las copia:
+Las cifras auditadas de esta era están en el índice de [RESULTADOS.md](RESULTADOS.md), que lleva a la ficha de cada tramo. La portada no las copia:
 dos tablas con los mismos números en dos ficheros son dos sitios donde equivocarse, y ya pasó. Lo
 que hace falta saber aquí es qué pasadas existen y hasta dónde llegan:
 
@@ -201,7 +208,7 @@ Tres avisos de comparabilidad que van pegados a esas tablas, no aparte:
 La instantánea del 14-12 (motor `0.1.80` con la **configuración de validación**: 79,2 de chat, 2.564
 y 3.575 en relectura, techo de 94.000 y un incidente real de 71.577 tokens releídos en 21,6 s tras un
 corte) ya no va en la portada. Está con su run2 válido y sus medias de `audit-bench.py` en la tabla
-comparativa de [RESULTADOS.md](RESULTADOS.md) y en la serie
+comparativa de [RESULTADOS-2211-1412-cadena.md](RESULTADOS-2211-1412-cadena.md) y en la serie
 [benches/0.1.65-0.1.80/](benches/0.1.65-0.1.80/). No es el estado del arte y no debe leerse como tal.
 
 Desde el motor `0.1.67` (24-11, +7,3 % en 4K sobre su control) los siguientes saltos de
@@ -213,7 +220,7 @@ el drafter DFlash2 w4 le dio **+3,8 % en chat**; IQ3_S sigue plano.
 Lo que hizo posible esta caja no desapareció con el corte: la ruta GDN chunked, el drafter
 DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheKV e IL-mmvq
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
-era anterior, con sus tablas abajo y en [RESULTADOS.md](RESULTADOS.md).
+era anterior, con sus tablas abajo y en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md).
 
 ## Estado actual (28-12-2026)
 
@@ -237,7 +244,7 @@ medida, ninguno cambia la era:
   fuera de VRAM. El A/B de subir el presupuesto de adaptación (`--adapt-every 1
   --adapt-swaps 384`) dio +1,53 pp de acierto pero **−2,9 % chat / −7,5 % 4K_dec / −10,4 %
   16K_dec / −5,2 % agente** → **no se adopta** (descarte y cifras en
-  [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md), medidas en [RESULTADOS.md](RESULTADOS.md)).
+  [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md), medidas en [RESULTADOS-2712-experts.md](RESULTADOS-2712-experts.md)).
 - **ROCm nightly `a20261203` evaluado (27-12) → no adoptable tal cual**: tres ctest candidatas
   nuevas, la tabla hipBLASLt incompatible con el runtime nuevo y cambio de chunk efectivo que
   invalida el A/B; decisión del usuario: seguir con `0.1.93.2` + bundle `10.3.0a20261030`
@@ -262,7 +269,7 @@ las celdas IQ4_XS apagadas y su test saltando lo que el motor no usaría, arregl
 espejo, guards y stamp local). El rebase no fue gratis: 12 de nuestros commits chocaron porque el
 mega-commit del overhaul Qwen4 reescribe la zona donde vive nuestro journal KV; la cadena, los gates
 (5 rojos conocidos + 2 ajenos documentados + 1 intermitente sin causa) y el coste, en el séptimo
-addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) y [PASOS.md](PASOS.md) (entrada del 24-12). El
+addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md) y [PASOS.md](PASOS.md) (entrada del 24-12). El
 promotor de la era fue un hecho externo, no una elección nuestra: seis versiones nuevas en un día
  tocando nuestro territorio.
 
@@ -301,7 +308,7 @@ lectura **archivada** por no tener caso en esta caja y el arreglo del índice de
 fallos a 0 en la ejecución de verificación). El agotamiento de RAM del 21-12 con siete sesiones
 concurrentes queda documentado **sin atribución cerrada**. El trabajo vive en `~/Strata-upstream`,
 rama `local/up14-rebase-0236`. Lo abierto: la lista de deseos del capítulo 13 de
-[HISTORIA.md](HISTORIA.md) (la capa caliente estática de expertos), seguir #879 (sin arreglo
+[HISTORIA-CRONOLOGIA-DIC.md](HISTORIA-CRONOLOGIA-DIC.md) (la capa caliente estática de expertos), seguir #879 (sin arreglo
 oficial) y decidir qué hacer si se repite la presión de RAM. Y decidir la siguiente base: al cerrar
 estas notas existía **`v0.2.37` (motor `0.1.89`, publicado el 21-12 a las 17:24, incluye el hotfix
 `v0.2.36.1`)** — 11 commits sobre nuestra base, sin re-plantar todavía; la sonda y su contenido, en
@@ -315,7 +322,7 @@ es `.38`. **Decidido por el usuario (22-12): no se avanza.** El beneficio medido
 cero, y una reconstrucción en seco sobre esas bases se detiene en el commit 2/262 de nuestra serie
 con tres conflictos gordos. Ningún parche nuestro fue absorbido: el journal KV y el interruptor de
 ruteo seguirían siendo nuestros hasta la `.38`, y #879 sigue sin arreglo (los tres negativos, con su
-mando, en el sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+mando, en el sexto addendum de [CAMBIO-DE-ERA-ADDENDUM-06.md](CAMBIO-DE-ERA-ADDENDUM-06.md)).
 
 ### Estado a 20-12 (publicado el 20-12)
 
@@ -330,7 +337,7 @@ funcionan con la **ventana K/V elástica** (sin reserva fija de K/V), el calenta
 expert-cache `STRATA_ADAPT_MID=1`, journal KV + escritor asíncrono y vector de control— y
 **Qwen4-35B-A3B UD-Q8_K_XL con visión** (geometría q4_lite, drafter DFlash2 w4). La primera
 medida observacional a 228k de conversación viva (1 sola generación lenta en 262 —0,38 %—,
-coste en frío ≈ tokens ÷ 3.300) está en [RESULTADOS.md](RESULTADOS.md). El trabajo vive en
+coste en frío ≈ tokens ÷ 3.300) está en [RESULTADOS-2012-medida-observacional.md](RESULTADOS-2012-medida-observacional.md). El trabajo vive en
 `~/Strata-upstream`, rama de la era re-baseada sobre el tag v0.2.35.
 
 ### Estado a 18-12 (publicado el 18-12, noche)
@@ -429,7 +436,7 @@ La producción de esta caja es hoy **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en d
 runtime **ROCm 10.3 propio** (ver más abajo). Es la ejecución auditada `run2` del brazo de
 producción con disco del 14-11 (`benches/0.1.57.x/muestras/cachekv-0.1.57.90-disk-16384-iq3s/`, con su
 control sin disco del mismo día al lado); el control vigente del 16-11 y las series completas
-están en [RESULTADOS.md](RESULTADOS.md):
+están en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md):
 
 | Métrica | Valor |
 |---|---|
@@ -451,7 +458,7 @@ cifra que hay que leer como **cota baja** en esas condiciones de memoria.
 Como referencia histórica: la config anterior con IQ3_XXS y anillo profundo (05-11) daba
 ~3.055 tokens/s en 32K. Los porcentajes de DFlash2 (+12 %/+13 %) y del anillo (+11 %/+14 %) son
 estimaciones previas al A/B; las ganancias auditadas de esos A/B son **+5,5 % de chat
-(mediana)** y **+10,7 % en 4K**, con sus tablas en [RESULTADOS.md](RESULTADOS.md).
+(mediana)** y **+10,7 % en 4K**, con sus tablas en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md).
 
 Las cuatro ganancias grandes medidas aquí vienen de upstream o de un fork ajeno, y están
 cada una en su fecha: la ruta **GDN chunked con tensor cores en gfx12** (motor 0.1.55:
@@ -461,7 +468,7 @@ preparación de prompt más profundo** (motor 0.1.57: **+11 %/+14 % en 4K**) y e
 disco que sobrevive a los reinicios** (parche CacheKV del fork kinoyu-ai, 12-11:
 **−92,7 % del prefill tras arrancar**, que en el bench continuo no se ve). Y una quinta,
 menos obvia: el motor oficial corre **sin recompilar** sobre wheels de ROCm más nuevos que
-los que empaqueta la release. Todo, en frío y con su tabla en [RESULTADOS.md](RESULTADOS.md)
+los que empaqueta la release. Todo, en frío y con su tabla en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)
 y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md).
 
 Lo interesante no es la cifra, sino **por qué** se llegó a ella y qué experimentos
@@ -481,7 +488,7 @@ como alternativa (contexto 131.072). El proyecto Strata sigue sobre el clon v0.1
 endurecimiento propio; el servidor y la documentación del clon son espejo de **v0.2.15** con
 el endurecimiento local reaplicado (ojo: los docs describen v0.2.15 mientras el motor en
 marcha es el 0.1.57 parcheado; el 0.1.60 de v0.2.14/0.2.15 está instalado
-en esta caja, pero NO se adoptó: gate de no-regresión fallado, ver [RESULTADOS.md](RESULTADOS.md)).
+en esta caja, pero NO se adoptó: gate de no-regresión fallado, ver [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)).
 Desde v0.2.15 el servidor retiró la elección automática de DFlash2 en gfx1201: por eso las
 dos configs de [configs/0.1.57.90/](configs/0.1.57.90/) declaran `"drafting": "dflash2"` explícitamente.
 

@@ -34,7 +34,7 @@ es lo que da la verificación de A1.
 compilaban como CUDA (error). Con el parche, `install-016291.sh` produce `0.1.62.91`, que fue
 el motor en producción del 19-11 hasta la cadena de rebases del 22-11 (addendum en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)). Comparado con el `.90` (ROCm apt): sin caída
-sistemática; tablas en [RESULTADOS.md](RESULTADOS.md), serie del 19-11.
+sistemática; tablas en [RESULTADOS-19-11-control-era.md](RESULTADOS-19-11-control-era.md).
 
 ## A4. El servidor nuevo (`terminal/serve`) con el endurecimiento local reaplicado
 
@@ -171,7 +171,7 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > reinicios reales del brazo devolvieron **25.494 tokens en 87,2 ms → 121.658 en 255,6 ms → 141.391 en
 > 361,7 ms → 174.162 en 440,1 ms**: coste lineal con el tamaño, sin saltos, y la generación se mantuvo
 > plana (mediana ~95 tok/s de 25k a 179k de contexto). Su ficha con los registros, en
-> [RESULTADOS.md](RESULTADOS.md) («Qwen4 al día con la receta completa»).
+> [RESULTADOS-2312-qwen4.md](RESULTADOS-2312-qwen4.md).
 
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
@@ -200,7 +200,7 @@ contexto»— solo vale con asignación estática.
 crecimientos escalonados sin un solo «could not grow», restauraciones cruzadas de 84k a
 114k, decodificación plana a 105–123k). Y el 20-12, la **medida observacional** con uso real
 a ~228k de conversación viva sobre `0.1.85.1` (262 generaciones, en
-[RESULTADOS.md](RESULTADOS.md)): **1 de 262 por debajo de 45 tok/s (0,38 %)** — la cola más
+[RESULTADOS.md](RESULTADOS-2012-medida-observacional.md)): **1 de 262 por debajo de 45 tok/s (0,38 %)** — la cola más
 estrecha registrada, al doble de contexto que ninguna época anterior — y el coste en frío resultó
 predecible: **prefill ≈ tokens ÷ 3.300** (50,2 s a 169k; 66,9 s a 222k, plano hasta ahí).
 Dónde termina lo propio y empieza la idea general (K/V paginado desde 2023), y cómo llegamos
@@ -248,7 +248,7 @@ ponga a 0». Es falsa para esta versión; la fuente manda sobre el registro.
 construir el árbol `0236b` de la geometría `q4_lite` (que no llevaba ni el arreglo del índice) y a
 medir allí. El control de calidad del solo knob en Qwen4 reproduce el perfil aceptado: top-1
 **91,43 %** / KL medio **0,0817** / PPL +1,05 % sobre el set fijo de 4.995 posiciones (tabla
-segmento a segmento en [RESULTADOS.md](RESULTADOS.md); `compare.txt` en
+segmento a segmento en [RESULTADOS-2312-qwen4.md](RESULTADOS-2312-qwen4.md); `compare.txt` en
 [benches/0.1.87/2026-12-23-q4-tailskip-qq/](benches/0.1.87/2026-12-23-q4-tailskip-qq/)). La
 pareja de velocidad de esa familia **no es de una sola variable** (también cambiaron binario y
 techo), así que su +6,5 % de chat se lee como mejora de la receta completa, no del knob. Con la
@@ -365,7 +365,7 @@ entries` y restauración normal.
 el registro de la config publicada está en [configs/0.1.93.2/](configs/0.1.93.2/). La lección de
 método vale más que el knob: **un cambio de base puede cambiar la geometría de la VRAM sin tocar
 ninguna config**, y por eso los valores absolutos de una era no son comparables a través del corte
-(avisado en el séptimo addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
+(avisado en el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md)).
 
 **Cierre del pendiente (27-12) y espejo a todos los brazos (28-12):** el usuario decidió **no
 correr** el A/B de velocidad con `STRATA_GFX12_CHUNK=16`; el pendiente queda cerrado. Lo medido es
@@ -391,7 +391,7 @@ generada con el afinador del propio Strata (`tune_hipblaslt --workspace-mib 32`)
 colocada en `tools/hip/gfx1200-hipblaslt-100200.txt`.
 
 **Cuánto:** prefill 4K **+1,2 %**, 16K **+2,0 %** (motor 0.1.47, 21-10; tabla arriba en
-[RESULTADOS.md](RESULTADOS.md)).
+[RESULTADOS.md](RESULTADOS-HISTORICO.md)).
 
 **Trucos que importan:**
 - Calibrar contra la hipBLASLt que el motor **realmente carga** (la de los wheels,
@@ -431,7 +431,7 @@ Cambiados a mano y en conjunto (no es un A/B de uno a uno):
 |---|---|
 | `--spec-min-p 0.5` (antes 0.70) | más borradores aceptados en chat; con MTP español no salió el problema de aceptaciones del experimento `--spec-min-p 0.75` |
 | `--vram-reserve-mib 1536` (antes 2940 libres) | liberó VRAM para la cache de expertos: de 3.777 a **4.471 ranuras** |
-| `STRATA_SELECT_WMMA=1` (warp-level matrix multiply en HIP) | el usuario midió **+17 % a 16K** el mismo día (cifra informal, nunca replicada en un A/B; sigue en producción como decisión anterior a la evidencia — ver el aviso en [RESULTADOS.md](RESULTADOS.md)) |
+| `STRATA_SELECT_WMMA=1` (warp-level matrix multiply en HIP) | el usuario midió **+17 % a 16K** el mismo día (cifra informal, nunca replicada en un A/B; sigue en producción como decisión anterior a la evidencia — ver el aviso en [RESULTADOS.md](RESULTADOS-HISTORICO.md)) |
 | `--conversation-cache-mib 5376` + `--prompt-cache-tail` | chats largos que siguen donde estaban; parte del salto 74→78 de chat entre series |
 
 Nota de estado (17-11): estos ajustes son los de la era 26-10. `--prompt-cache-tail`
@@ -630,7 +630,7 @@ Qué se sigue de esto, y qué no:
   una de 59.944 (etiquetada `(checkpoint)`, por debajo del mínimo declarado). El
   comportamiento exacto de ese umbral no lo aclara el log: no afirmamos por qué una
   sesión de ~55-60k se espeja o no.
-- **Récords de restauración citados en [HISTORIA.md](HISTORIA.md)** (77.944 tokens en
+- **Récords de restauración citados en [HISTORIA-CIFRAS-Y-APRENDIDO.md](HISTORIA-CIFRAS-Y-APRENDIDO.md)** (77.944 tokens en
   287 ms y 81.166 tokens en 629 ms, 13-11): salen de los logs de uso real de la caja,
   en arranques distintos al de la tabla de arriba; **no hay muestra de bench publicada**
   de esos dos arranques.
@@ -662,7 +662,7 @@ brazo con disco. Decisión del 14-11: **se mantiene el disco**, con el coste med
 (es una prima de seguro: lo que cubre —el prefill tras el reinicio— no aparece en un bench
 que no reinicia a mitad). Muestras:
 [benches/0.1.57.x/muestras/cachekv-0.1.57.90-disk-16384-iq3s/](benches/0.1.57.x/muestras/cachekv-0.1.57.90-disk-16384-iq3s/)
-y su control sin disco. Tabla completa en [RESULTADOS.md](RESULTADOS.md).
+y su control sin disco. Tabla completa en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md).
 
 **Lo que hay que saber:**
 - El disco **se autolimita**: `--conversation-cache-disk-mib` (default 12.288 MiB ≈ 12 GiB) es un
@@ -678,7 +678,7 @@ y su control sin disco. Tabla completa en [RESULTADOS.md](RESULTADOS.md).
   la pareja del A/B no usó `--long`; la única ejecución posterior con `--long` sobre esta
   config (13-11, en frío) dio 3.161 tok/s — cota baja, porque el motor le bajó el chunk de
   prompt por falta de RAM libre — y el CacheKV no mostró regresión a esa longitud (ver
-  [RESULTADOS.md](RESULTADOS.md)).
+  [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)).
 - El rollback: quitar las dos flags y volver al componente `0.1.57` (nuestro backup de la
   config es `strata-iq3_s.json.pre-cachekv-20261112.bak`).
 

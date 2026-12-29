@@ -325,7 +325,7 @@ números delante.
 | ¿El journal devuelve velocidad? | El A/B del 18-12 (suite corta, sin regresión): [la serie](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) |
 | ¿Qué pasa cuando el índice se desborda? | [A15](LO-QUE-FUNCIONO.md): reproducido con material real, causada y arreglada |
 | ¿Cuánto costó el fallo del presupuesto del delta? | El episodio del SSD, contado en [ARQUITECTURA.md](ARQUITECTURA.md) (cero corrupción) y en [PASOS.md](PASOS.md) |
-| ¿Cuánto cuesta un arranque en frío cuando no hay espejo? | La fórmula del coste en frío de la medida observacional del 20-12 ([RESULTADOS.md](RESULTADOS.md) y [HISTORIA.md](HISTORIA.md)) |
+| ¿Cuánto cuesta un arranque en frío cuando no hay espejo? | La fórmula del coste en frío de la medida observacional del 20-12 ([RESULTADOS-2012-medida-observacional.md](RESULTADOS-2012-medida-observacional.md) y [HISTORIA-CRONOLOGIA-DIC.md](HISTORIA-CRONOLOGIA-DIC.md)) |
 
 ## Lo que queda abierto
 

@@ -5,7 +5,7 @@ El motor es el componente instalado `0.1.93.2-linux-x86_64-hip-local`: tag v0.2.
 re-plantada (journal KV F1–F6 + escritor asíncrono + variante mmB de IL-mmvq **re-plantada sobre el
 código nuevo** + arreglo del índice del espejo + guards y stamp local). La cadena, los gates y el
 coste en VRAM medido de este cambio de base están en el séptimo addendum de
-[CAMBIO-DE-ERA.md](../../CAMBIO-DE-ERA.md).
+[CAMBIO-DE-ERA-ADDENDUM-07.md](../../CAMBIO-DE-ERA-ADDENDUM-07.md).
 
 | Fichero | Qué es |
 |---|---|

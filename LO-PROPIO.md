@@ -132,7 +132,7 @@ checkpoints de cliente—, sin crecer la ventana).
 
 Con ventana estática el consejo heredado era razonable: con 62 GiB de RAM, bajar el
 contexto. Con la ventana elástica se invierte, y lo medimos (entrada del 20-12 en
-[RESULTADOS.md](RESULTADOS.md), motor `0.1.85.1`, brazo de producción con
+[RESULTADOS-2012-medida-observacional.md](RESULTADOS-2012-medida-observacional.md), motor `0.1.85.1`, brazo de producción con
 `--max-context` 236.000):
 
 - Con el techo anterior (131.072), la conversación que lo cruzaba perdía el prefijo
@@ -307,7 +307,7 @@ atribuibles a un único monolito ajeno. La regla que sale es la contraria a la d
 si acaso»: el coste de una era de captura no depende de cuántos commits haya por delante sino de si
 upstream tocó **nuestro territorio**; acumular releases que no lo reescriben solo añade trabajo
 mecánico. Decisión del usuario: esperar, con dos gatillos explícitos y una sonda de vigilancia de
-deriva escrita en el sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+deriva escrita en el sexto addendum de [CAMBIO-DE-ERA-ADDENDUM-06.md](CAMBIO-DE-ERA-ADDENDUM-06.md).
 
 ### Qué hacen otros, y qué toca esto de lo que afirmamos (sondas propias, 21-12)
 
@@ -403,7 +403,7 @@ La afirmación defendible, que es la que queda de pie:
 
 - **Cifras propias** (19-12, 20-12): medidas en esta caja con la versión del motor
   indicada; los detalles completos, en A13 y en la entrada del 20-12 de
-  [RESULTADOS.md](RESULTADOS.md). La comparación cross-restart de este documento
+  [RESULTADOS-2012-medida-observacional.md](RESULTADOS-2012-medida-observacional.md). La comparación cross-restart de este documento
   usa la pareja ya publicada (restaurar 109.824 tokens en 900,5 ms frente a prefill
   frío ≈ tokens ÷ 3.300).
 - **Citas externas** (todas con su enlace también reunido en [CREDITOS.md](CREDITOS.md)): paper de

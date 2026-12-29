@@ -7,7 +7,7 @@ además lleva el registro de las mediciones desde el primer día; escribe en un 
 informal del que corresponde a una tabla, y eso también es parte de la historia.
 
 Lo que hay aquí abajo es el relato. Los números, todos, están en
-[RESULTADOS.md](RESULTADOS.md) con su fecha y su motor; si una frase de esta página te
+[la portada de resultados](RESULTADOS-2212-referencia.md) con su fecha y su motor; si una frase de esta página te
 interesa de verdad, búscala ahí antes de fiarte de mí.
 
 > [!WARNING]
@@ -102,9 +102,9 @@ no ha vuelto a ganar velocidad y las últimas promociones se justifican por mant
 
 | lo que probamos | qué salió | qué hicimos |
 |---|---|---|
-| vocabulario de borradores re-rankeado | aceptación de borradores **+2,75 puntos** (4 veces de 4) y decodificación larga **−1,98 %** (4 veces de 4) | archivado sin cambiar nada, 22-12, motor `0.1.87.2`; sus muestras no están publicadas · [los números](RESULTADOS.md) |
-| reaplicar nuestra serie sobre la base oficial `v0.2.38` (motor `0.1.90`) | la serie se detiene en el commit **2 de 262** con tres conflictos | esperar, con dos gatillos para reabrirlo · [la sonda](CAMBIO-DE-ERA.md) |
-| subir bases oficiales desde `0.1.67` | la única ganancia del tramo fue **+7,3 %** en un caso concreto (24-11, y era ajena a nosotros) | promocionar por mantenimiento, no por velocidad · [las tablas](RESULTADOS.md) |
+| vocabulario de borradores re-rankeado | aceptación de borradores **+2,75 puntos** (4 veces de 4) y decodificación larga **−1,98 %** (4 veces de 4) | archivado sin cambiar nada, 22-12, motor `0.1.87.2`; sus muestras no están publicadas · [los números](RESULTADOS-2212-referencia.md) |
+| reaplicar nuestra serie sobre la base oficial `v0.2.38` (motor `0.1.90`) | la serie se detiene en el commit **2 de 262** con tres conflictos | esperar, con dos gatillos para reabrirlo · [la sonda](CAMBIO-DE-ERA-ADDENDUM-06.md) |
+| subir bases oficiales desde `0.1.67` | la única ganancia del tramo fue **+7,3 %** en un caso concreto (24-11, y era ajena a nosotros) | promocionar por mantenimiento, no por velocidad · [las tablas](RESULTADOS-2312-qwen4.md) |
 
 ## «¿Y esto qué tiene que ver con lo libre y local?»
 
@@ -121,11 +121,11 @@ cómo.
 
 - [ ] La atribución entre el vector de control y la vía de visión: haría falta un tercer brazo
       que no corrimos, y así queda declarado
-      ([RESULTADOS.md](RESULTADOS.md) 22-12).
+      (la corrección está en la portada de [RESULTADOS.md](RESULTADOS-2312-qwen4.md), nota del 22-12).
 - [ ] La calidad **generada** del knob de ruteo: tenemos distribuciones, no comparaciones de
       respuestas largas ni de agente con herramientas.
 - [ ] Qué hace la caja bajo presión de RAM sostenida: siete sesiones concurrentes agotaron la
-      RAM el 21-12 y **no tiene atribución cerrada** ([RESULTADOS.md](RESULTADOS.md) 21-12).
+      RAM el 21-12 y **no tiene atribución cerrada** ([RESULTADOS-2112-series.md](RESULTADOS-2112-series.md)).
 - [ ] La velocidad del journal comparada con no tenerlo: su ganancia está medida como coste de
       escritura y como recuperación; no tiene un A/B de tok/s publicado.
 - [ ] Qué pasaría con una identidad de caché por contenido en vez de por la línea de
@@ -147,7 +147,7 @@ fichas**.
 - Con qué hay que tener cuidado al leer cualquier número: [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md)
 - Cómo encajan las piezas y qué toca cada mejora: [ARQUITECTURA.md](ARQUITECTURA.md)
 - Palabras que aquí significan algo concreto: [GLOSARIO.md](GLOSARIO.md)
-- La crónica larga, con fechas y versiones: [HISTORIA.md](HISTORIA.md)
+- La crónica larga, con fechas y versiones: [la crónica](HISTORIA-CRONOLOGIA-DIC.md)
 - Lo que salió mal, en detalle: [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)
 - La experiencia del usuario, en su propia voz: [NOTAS.md](NOTAS.md)
 

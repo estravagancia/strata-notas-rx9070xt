@@ -15,7 +15,7 @@
   compilado por nosotros con el `packaging/build_hip_linux.sh` del tag
   (`scripts/0.1.57.x/install-01590.sh`). El 15-11 se instaló además el motor oficial **0.1.60**
   (v0.2.14) para su gate: NO adoptado (falló la no-regresión; ver
-  [RESULTADOS.md](RESULTADOS.md)). La documentación y el servidor del clon están sincronizados
+  [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)). La documentación y el servidor del clon están sincronizados
   con **v0.2.15** (con el endurecimiento local reaplicado; los motores en marcha siguen
   siendo los de la familia 0.1.57).
 - **Versiones usadas (era actual, desde el 18-11)**: clon nuevo anclado a la etiqueta
@@ -72,7 +72,7 @@
   control y su gate de calidad antes de encenderlo, y publico la autoría de la pista. La cifra de
   ese fork no la transfiero: es de otra máquina.
 - **Modelo probado y descartado: NemoChonk-Nano-95B-A7B** (ensayo del 20-12, con su medición en
-  [RESULTADOS.md](RESULTADOS.md)). **Vino con el propio Strata**: la familia de packs la trae el motor,
+  [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md)). **Vino con el propio Strata**: la familia de packs la trae el motor,
   y su autoría se reparte — el modelo original es de **Mistral**
   ([mistralai/NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)),
   y el pack cuantizado que probé (`…-Ultra.strata`, 50,70 GB) es de los mantenedores de Strata en
@@ -154,7 +154,7 @@
   —`trunk40.gguf`, el pack, la PLE-Q8_0 standalone y el `mmproj-BF16.gguf`— los preparé
   en esta caja con el molde de Strata, reutilizando por hardlink lo que ya estaba). Su
   drafter, **DFlash2 (ventana 4)**, viene de la base oficial de Strata; el cambio de cabezal
-  MTP a DFlash2 fue una elección propia medida (A/B del 17-12, en [RESULTADOS.md](RESULTADOS.md)).
+  MTP a DFlash2 fue una elección propia medida (A/B del 17-12, en [RESULTADOS-1512-1812-series.md](RESULTADOS-1512-1812-series.md)).
 - **Vocabularios de borradores** (`data/draft_vocab_es.bin` y
   `data/draft_vocab_es-modern.bin`): propios, generados en esta caja a partir de corpus de
   chats reales en español; cómo se generan, en [data/README.md](data/README.md). El candidato

@@ -49,7 +49,7 @@ Cuatro de las siete promociones entre el 22-11 y el 14-12 (v0.2.20, v0.2.22, v0.
 v0.2.31) dieron A/B plano dentro del ruido medido. No fue tiempo perdido —el gate de
 no-regresión es lo que mantiene la producción sana—, pero conviene decirlo sin adornos:
 **actualizar mantenimiento no es gratis y casi nunca da velocidad**; la única ganancia del
-tramo (la de v0.2.21, +7,3 % en 4K) vino de un cambio ajeno. Tablas: [RESULTADOS.md](RESULTADOS.md).
+tramo (la de v0.2.21, +7,3 % en 4K) vino de un cambio ajeno. Tablas: [RESULTADOS-2211-1412-cadena.md](RESULTADOS-2211-1412-cadena.md).
 
 ## Seguir subiendo de versión «por si acaso» → v0.2.23/.24/.25 no merecieron fase
 
@@ -218,7 +218,7 @@ el motor glimmer, eso sería contenido para una fase de modelos — no un motivo
 Un MoE de 95 B con ~7 B activos por token, probado porque **la documentación del propio motor** le
 atribuía 58-67 tok/s (en una RTX 3090 de 24 GiB con su pack Compact y ~52 GiB de expertos en RAM del
 host; la cifra y su fuente, con el aviso de que la ficha de hoy publica otros números, en
-[RESULTADOS.md](RESULTADOS.md) y [CREDITOS.md](CREDITOS.md)). En esta
+[RESULTADOS.md](RESULTADOS-2112-series.md) y [CREDITOS.md](CREDITOS.md)). En esta
 caja: **2,7 tok/s estables** con prompt corto (388 tokens en 160 s) y el prefill del contexto
 residente de un cliente de código (**44.318 tokens**) sin terminar en más de 110 s. El porqué está
 en la aritmética de la VRAM: en 16 GiB caben **1.810-2.186 de 3.584 expertos**, así que alrededor
@@ -268,7 +268,7 @@ normales. **No afirmamos la causa** (sin acceso al registro del kernel no se pue
 muerte concreta; los candidatos quedan etiquetados como inferencia en la caja de trabajo). Lo que
 sí queda: con ventana elástica se paga por uso, y el uso incluye la concurrencia. Si se repite, las
 palancas son menos concurrencia o bajar `--conversation-cache-slots` / `-mib`. Medida observacional
-en [RESULTADOS.md](RESULTADOS.md).
+en [RESULTADOS.md](RESULTADOS-2112-series.md).
 
 Y **sin concurrencia también**, en dos jornadas distintas y con curvas que coinciden: el proceso abierto
 el 20-12 a las 01:38:46 llegó a **227.876 tokens vivos y 309 rechazos** de captura, y el proceso abierto
@@ -317,7 +317,7 @@ una mejora real de un subsistema que no es el cuello de esta caja no llega al us
 precedente es A16, el re-rankeo del vocabulario de borradores). Muestras del banco: 8 ejecuciones
 válidas en la fuente, **no publicadas aquí** por ser un resultado neutro. El caso del apagado de
 IQ4_XS y del test con saltos pertenece a la cadena del rebase y está en el séptimo addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-07.md).
 
 ---
 
@@ -338,7 +338,7 @@ brazo; el punto actual (`every 2`/`192`) está cerca del óptimo local.
 
 **Veredicto y estado:** **no se adopta** (decisión registrada como ADR-U17); la producción no cambia.
 A/B ejecutado en ventana limpia; muestras en la fuente, **no publicadas aquí**. Contexto de la
-auditoría de experts y las cifras observacionales en [RESULTADOS.md](RESULTADOS.md).
+auditoría de experts y las cifras observacionales en [RESULTADOS-2712-experts.md](RESULTADOS-2712-experts.md).
 
 ---
 
@@ -499,7 +499,7 @@ El gate pre-registrado de no-regresión falló por el agente y el 16K, y la deco
 32K peor se repitió en las dos ejecuciones realizadas. A cambio, los borradores aceptados
 subieron +1,0/+1,4 puntos. Sin swap: la producción sigue en 0.1.57.90. Muestra:
 [benches/0.1.57.x/muestras/engine-0.1.60-iq3s/](benches/0.1.57.x/muestras/engine-0.1.60-iq3s/); tabla en
-[RESULTADOS.md](RESULTADOS.md).
+[RESULTADOS.md](RESULTADOS-HISTORICO.md).
 
 ## `--draft-conf` 0,55 y 0,85 → los dos peores que 0,7 (15-11)
 

@@ -43,7 +43,7 @@ Cada config sustituido deja además su foto en `terminal/_old/*.pre-*`.
 
 **3. Cuánto llegó a medir una sesión viva.** No vale con el `grep` del mayor número del fichero: hay
 que emparejar cada banner con el arranque más próximo. Es el cálculo del «máximo vivo» que publicamos
-(el valor 222.943 de la nota de cierre del 21-12 en [RESULTADOS.md](RESULTADOS.md) salió de aquí, y con
+(el valor 222.943 de la nota de cierre del 21-12 en [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md) salió de aquí, y con
 él la corrección que se explica en el aviso 1 de abajo):
 
 ```sh
@@ -155,7 +155,7 @@ dirimida.
 
 - **Un fichero, muchas jornadas.** Sin emparejar con `engine started`, el máximo que saques puede ser de
   otra sesión de otro día. No es una advertencia teórica: nos pasó escribiendo la entrada del 21-12 de
-  [RESULTADOS.md](RESULTADOS.md). Un `grep` sin acotar mezcló **tres sesiones** del mismo fichero y salió
+  [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md). Un `grep` sin acotar mezcló **tres sesiones** del mismo fichero y salió
   una curva falsa (un primer rechazo que era de la sesión de las 18:49, un último rechazo de la de las
   20:32 y una cuenta de rechazos que no correspondía a ninguna), y un «máximo vivo de 214.012» resultó ser
   una **lectura a mitad de sesión**, no el máximo: la misma sesión cerró en 222.943. Los textos están
@@ -176,12 +176,12 @@ dirimida.
   tilde (`printf 'conversación\n' | grep -cP '\p{Han}'` da 1), así que ese mando no permite afirmar ni
   presencia ni ausencia. El protocolo completo de diagnóstico está en la skill `calidad-texto` de
   `~/Strata-upstream`, y dónde rompe la corrupción (en el razonamiento y en los argumentos de las
-  herramientas, no en la prosa) está medido en el quinto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+  herramientas, no en la prosa) está medido en el quinto addendum de [CAMBIO-DE-ERA-ADDENDUM-05.md](CAMBIO-DE-ERA-ADDENDUM-05.md).
 
 ## Cómo se publica una lectura de este tipo
 
 Igual que las demás, con su fecha y su versión, y distinguiendo lo medido de lo estimado. Ejemplo real
-de la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md): el tamaño de la entrada rechazada es un dato
+de la entrada del 21-12 en [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md): el tamaño de la entrada rechazada es un dato
 del registro; el «pagaría ~65 s de prefijo en frío» es una **estimación trasladada** de la medida del
 20-12 y va marcado entre corchetes. Y si algo contradice la regla de no comparar eras, se dice: estas
 lecturas son del motor y la configuración que nombra cada entrada, no de las demás.

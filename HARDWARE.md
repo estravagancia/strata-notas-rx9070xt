@@ -86,7 +86,7 @@ también [CREDITOS.md](CREDITOS.md)). Si el disco de la caja muere, el toolchain
 el USB.
 
 **La tabla de ajuste va pegada al toolchain**: la tabla hipBLASLt 100500 que da velocidad
-(ver más arriba y [RESULTADOS.md](RESULTADOS.md)) se generó con este SDK; cambiar de toolchain
+(ver más arriba y [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)) se generó con este SDK; cambiar de toolchain
 exige volver a generarla.
 
 **Actualización 27-12: el nightly `10.3.0a20261203` se evaluó y no se adopta.** Gates sobre
@@ -133,7 +133,7 @@ punto entre sus tokens. Las dos parejas publicadas lo cuadran por diferencia: en
 15.268 salen de tramos comparables más estrechos dentro de cada proceso. Lo que no cuadra es la
 **media** de cada punto suelto: 29,0 KB/token en el de 56.200 y 18,7 en el de 223.192, porque la
 recta de esos dos puntos arranca con un intercepto de unos 740 MiB propios del proceso (aritmética
-sobre las mismas cifras publicadas). Ver la entrada del 21-12 en [RESULTADOS.md](RESULTADOS.md).
+sobre las mismas cifras publicadas). Ver la entrada del 21-12 en [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md).
 El 21-12,
 con siete sesiones concurrentes sobre el brazo, la cadena entera murió y volvió a arrancar sola; el
 contador de muertes por memoria del kernel marcaba 4 (`oom_kill 4`, acumulado desde que la máquina está
@@ -171,7 +171,7 @@ comparan con estas cifras. Ninguna de estas cifras es intercambiable entre model
   es interno del motor y **no lo publica en GiB**, así que aquí solo van los arranques
   observados: el 13-11, con ~8,8 GiB libres (producción en marcha), el motor bajó el chunk
   de 16.384 a 8.192; el 16-11 a las 14:37 lo bajó también con 57,8 GiB disponibles
-  («faltaban ~2,7 GiB» según el registro, ver [RESULTADOS.md](RESULTADOS.md)); en cambio,
+  («faltaban ~2,7 GiB» según el registro, ver [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)); en cambio,
   las ejecuciones válidas del 14-11 partieron de 58,4 GiB y mantuvieron 16.384. Con esos
   tres datos **no se puede fijar el umbral** (la exigencia del motor varía con lo que
   estaba corriendo antes del arranque) y no lo afirmo.

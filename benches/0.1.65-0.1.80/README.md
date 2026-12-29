@@ -1,7 +1,7 @@
 # Benches de la era actual, tramo 0.1.65 → 0.1.80 (22-11 → 14-12)
 
 Crudos y resúmenes de las ejecuciones que sostienen las tablas de
-[RESULTADOS.md](../../RESULTADOS.md) en el bloque «22 de noviembre – 14 de diciembre».
+[RESULTADOS-2211-1412-cadena.md](../../RESULTADOS-2211-1412-cadena.md)
 Son **copias** de `~/Strata-upstream/bench/results/` (allí siguen las originales con los
 `runs/` completos); aquí no se re-mide nada.
 

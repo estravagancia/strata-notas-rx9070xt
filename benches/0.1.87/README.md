@@ -36,7 +36,7 @@ en [../../LO-QUE-NO-FUNCIONO.md](../../LO-QUE-NO-FUNCIONO.md); los artefactos de
 fichero de 55.789 ids y su corpus) viven fuera de este repo, en `~/Strata-data/mtp/dv-candidates/`
 y `~/Strata-data/es-corpus/agent-202611-12/`. Las ocho carpetas están en
 `~/Strata-upstream/bench/runs/` con el prefijo `2026-12-22-` y sufijo `-dvocab-cur` o
-`-dvocab-new`; sus rutas exactas, en [../../RESULTADOS.md](../../RESULTADOS.md). El contador
+`-dvocab-new`; sus rutas exactas, en [../../RESULTADOS-2212-referencia.md](../../RESULTADOS-2212-referencia.md). El contador
 publicado de la era es **34 brazos-run** (32 hasta la auditoría con configuración completa del
 22-12 + 2 de la pareja Qwen4 del 23-12). La carpeta `2026-12-23-0012-q4-diskidx` **no** suma: su
 unidad de recuento son las carpetas con `run1`, y esa es una validación del replayer, no un

@@ -306,7 +306,7 @@ Para quien quiera comprobar las cifras y ver exactamente qué ha pasado en cada 
 | Recuperar 209.242 tokens en 727,8 ms | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md), A11 |
 | Recuperar 112.458 tokens en 673,1 ms | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md), A11 |
 | Procesar 221.955 tokens desde cero en 66,9 segundos | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md), apartado 4 |
-| Pruebas con Qwen4 | [RESULTADOS.md](RESULTADOS.md) |
+| Pruebas con Qwen4 | [RESULTADOS-2312-qwen4.md](RESULTADOS-2312-qwen4.md) |
 | Guardar información en 10–35 ms | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md), A11 |
 | Qué partes son modificaciones propias y cuáles vienen de otros proyectos | [CREDITOS.md](CREDITOS.md) y [LO-PROPIO.md](LO-PROPIO.md) |
 

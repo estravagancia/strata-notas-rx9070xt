@@ -7,14 +7,14 @@
 
 **Actualizado el 22-12 con la sonda de las bases nuevas:** ninguna de estas series fue absorbida
 por upstream hasta `v0.2.38` (motor `0.1.90`). La comprobación, con su mando, en el sexto addendum
-de [../CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md): no existe `conversation_disk*` en `.37`/`.38`, y
+de [../CAMBIO-DE-ERA-ADDENDUM-06.md](../CAMBIO-DE-ERA-ADDENDUM-06.md): no existe `conversation_disk*` en `.37`/`.38`, y
 `STRATA_JOURNAL_KV` y `STRATA_DISK_CACHE_ASYNC` están ausentes en ambos. Cualquier adopción futura
 seguiría necesitando nuestros `env`.
 
 **Re-sondeado el 26-12 hasta `v0.2.44` (motores `0.1.94/.95/.96`): seguimos con cero absorción**
 (`git cherry` de nuestra serie contra `.42/.43/.44` → 294 `+`, 0 equivalencias; los seis `env`
 propios sin cambios en el rango). Mando y alcance completo en el séptimo addendum de
-[../CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
+[../CAMBIO-DE-ERA-ADDENDUM-07.md](../CAMBIO-DE-ERA-ADDENDUM-07.md).
 
 Contexto del corte: [CAMBIO-DE-ERA.md](../CAMBIO-DE-ERA.md).
 

@@ -1,7 +1,7 @@
 # Arquitectura de la caja: qué encaja con qué y dónde toca cada mejora
 
 Este documento es el mapa. Si buscas una cifra, no estás en el sitio correcto: está en
-[RESULTADOS.md](RESULTADOS.md). Aquí solo explico **por dónde pasa el trabajo** y qué pieza
+[la portada de resultados](RESULTADOS.md). Aquí solo explico **por dónde pasa el trabajo** y qué pieza
 propia o ajena actúa en cada tramo. Lo dibujé así por lo mismo que digo bajo el diagrama: para
 no confundir una mejora con otra.
 

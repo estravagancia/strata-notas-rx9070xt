@@ -37,7 +37,7 @@ compilaban como CUDA); con el parche `p5-rocm-sdk-103-build.patch` compiló **`0
 el mismo commit, otro compilador (receta: `install-016291.sh`). Serie de bench para comparar
 los dos (chunk 16.384 forzado): paridad bit a bit del IL entre ambos motores y sin caída
 sistemática; decisión de quedarse con el `.91` —el entorno real de la caja ya era ROCm 10.3—
-conservando el `.90` como vuelta atrás (allí ADR-U02). Tablas en [RESULTADOS.md](RESULTADOS.md),
+conservando el `.90` como vuelta atrás (allí ADR-U02). Tablas en [RESULTADOS.md](RESULTADOS-19-11-control-era.md),
 serie del 19-11. También ese día cambiaron decisiones de uso ajenas al motor: servir en la red
 local, muestreo explícito del cliente (temperature 0,7; nota del 22-12: el banco siempre midió a
 temperature 0, que es lo que fija su herramienta) y el pack del borrador a `strata1.q4_0-selq4`.
@@ -53,7 +53,7 @@ publican las 5 muestras del 19-11. El documento puente es [CAMBIO-DE-ERA.md](CAM
 Cuatro promociones en cinco días, todas con el mismo guion: sonda de rebase en seco (un
 rebase de prueba que solo cuenta conflictos), compilación del motor, suites de pruebas del
 proyecto, y A/B contra el motor en uso con la suite larga y chunk 16.384. Resultados en
-[RESULTADOS.md](RESULTADOS.md): `.65` (v0.2.19) con ganancia pequeña —adoptado por
+[RESULTADOS.md](RESULTADOS-2211-1412-cadena.md): `.65` (v0.2.19) con ganancia pequeña —adoptado por
 mantenimiento—; `.66` (v0.2.20) plano; `.67` (v0.2.21) **+7,3 % en 4K**, la única ganancia
 del tramo y ajena; `.69` (v0.2.22) plano, sin regresión. Los brazos y muestras:
 `scripts/0.1.80.x/` y `benches/0.1.65-0.1.80/`.
@@ -145,7 +145,7 @@ quedan documentados: cambiar solo el serve también descarta la caché en disco 
 incluye argv+env), y #879 apareció por primera vez a contextos pequeños (28.547/36.199) con
 recuperación funcionando. Decisión ADR-U12: no portar los PRs abiertos del fork de las
 guardas; esperar a v0.2.35+. Detalle completo en el tercer addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-03.md).
 
 ## 19-12 — v0.2.35, adoptada el día que salió; la ventana K/V elástica encendida
 
@@ -162,7 +162,7 @@ IQ3_S. Y apareció una receta venida de fuera: el brazo `spec5kv16` (spec 5 + 16
 K/V residentes) nació de mirar el proyecto **PolyStrata** ([simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata))
 —independiente, construido sobre el
 motor de Strata— y probar su receta con nuestros benches. Detalle en el cuarto addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-04.md).
 
 ## 20-12 — 236.000 de contexto en uso real: la medida que invierte el consejo
 
@@ -174,9 +174,9 @@ resultó ser una fórmula simple — **prefill ≈ tokens ÷ 3.300**, medido a 1
 222k (66,9 s)—. La lección contradice el consejo habitual de bajar el contexto cuando la
 memoria es el límite: con ventana elástica **se paga por uso, no por techo**, y a 131k cruzar el
 techo costaba perder el prefijo de golpe («0 reused» de 49 s en plena conversación). La
-medida completa, en [RESULTADOS.md](RESULTADOS.md) (entrada del 20-12); el pase de 165
+medida completa, en [RESULTADOS.md](RESULTADOS-2012-medida-observacional.md) (entrada del 20-12); el pase de 165
 segmentos de logs que convirtió los «bajones» en dato de colas por configuración queda
-descrito en el cuarto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+descrito en el cuarto addendum de [CAMBIO-DE-ERA-ADDENDUM-04.md](CAMBIO-DE-ERA-ADDENDUM-04.md).
 
 ## 20-12 (noche) — v0.2.36 sin un solo conflicto: motor `0.1.87.1`
 
@@ -231,12 +231,12 @@ conflictos en `conversation_cache.hpp` (±459 líneas), `native_mmvq.cu` (±1458
 nombre suelto (`q4_main.cpp`) dan falsos negativos sin el glob `*ruta*`, y el `range-diff` después
 de un `rebase --abort` es degenerado — lo que cubre la sonda es el punto de parada y la lista de
 conflictos, no el range-diff. La vigilancia de deriva y su mando, en el sexto addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-06.md).
 
 ## 21-12 — Un defecto propio encontrado usándolo, dos ideas externas medidas y el techo a 262.144
 
 **El defecto y su arreglo** (lo cuento entero en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A15 y
-con cifras en [RESULTADOS.md](RESULTADOS.md)). Receta que funciona para un fallo de este tipo:
+con cifras en [RESULTADOS.md](RESULTADOS-2112-series.md)). Receta que funciona para un fallo de este tipo:
 
 1. **Exportar la conversación real antes de tocar nada** (`bench/data/conv-diskindex-20261221.json`,
    153 mensajes) y extenderla turno a turno con un reproductor propio hasta pasar la frontera
@@ -302,7 +302,7 @@ La decisión del 22-12 (no abrir era de captura sobre `v0.2.38`) es una decisió
 y las decisiones de mantenimiento caducan. Esta entrada queda escrita para que su reevaluación no
 dependa del recuerdo de nadie:
 
-- **Gatillos que reabren la decisión** (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
+- **Gatillos que reabren la decisión** (sexto addendum de [CAMBIO-DE-ERA-ADDENDUM-06.md](CAMBIO-DE-ERA-ADDENDUM-06.md)):
   (a) que aparezca en el catálogo oficial un pack de la **sucesora** de Flash-Next, o (b) mejoras
   medibles para los modelos actuales de esta caja.
 - **Vigilancia de deriva**: en cada pase de revisión de upstream, el mando del addendum sobre
@@ -367,7 +367,7 @@ sin arreglo hasta `.44`, nuestros seis knobs sin cambios en el rango, y los 21 k
 modelos y plataformas que no uso. El rebase en seco sobre `.44` se detiene en `63f6b9f27`
 (nuestro porte de guards a `server.py`, que upstream tocó +166/−45). **Veredicto: sin P18; si algún
 día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el séptimo addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-07.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
 llano (hoy [README.md](README.md), la portada de acceso) y la confirmación del journal en la era nueva en la
 ficha A11.
 
@@ -476,7 +476,7 @@ Se ajustó la config de producción a mano (el modelo seguía siendo **IQ3_XXS**
 a **IQ3_S**, más calidad y 83,6 GB, no llegó hasta el A/B cerrado el 12-11 — ver más
 abajo—): contexto 131.072, `--spec-min-p 0.5`, reserva de VRAM 1.536 MiB y
 `STRATA_SELECT_WMMA=1`. Se midió ~17 % a 16K el mismo día (cifra informal; el A/B
-formal no llegó a hacerse —el aviso está en [RESULTADOS.md](RESULTADOS.md)—). Además: **subset de vocabulario en español** para el cabezal
+formal no llegó a hacerse —el aviso está en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md)—). Además: **subset de vocabulario en español** para el cabezal
 predictor MTP (ver [data/README.md](data/README.md)): +0,8 % en chat y +2,8 puntos
 porcentuales de borradores aceptados, con 93 MiB menos de VRAM.
 
@@ -620,7 +620,7 @@ no solo del servicio. Antes de comparar dos ejecuciones grandes, hay que mirar e
 Queda abierta una consecuencia incómoda: el 14-11 por la mañana la producción llevaba ~13
 min levantada con 3,3 GiB disponibles, y lo esperable es que el motor también le hubiera
 bajado el chunk al arrancar. No puedo confirmarlo (el endpoint no expone ese estado), así
-que lo dejé registrado como sospecha. Detalle en [RESULTADOS.md](RESULTADOS.md).
+que lo dejé registrado como sospecha. Detalle en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md).
 
 ## 14-11 — ¿Cuánto cuesta llevar el KV en disco? (chunk 16.384 forzado)
 
@@ -632,7 +632,7 @@ ruido) y **1,4–2,9 % en el agente**; el coste se ve en el log como 79 escritur
 de 120-140 ms al cerrar respuestas. Decisión: **se mantiene el disco**, con el coste medido
 y conocido — es una prima de seguro contra el prefill tras cada reinicio. Muestras:
 `benches/0.1.57.x/muestras/cachekv-0.1.57.90-disk-16384-iq3s/` y su control sin disco. Tabla en
-[RESULTADOS.md](RESULTADOS.md).
+[RESULTADOS.md](RESULTADOS-HISTORICO.md).
 
 ## 15-11 — Gate del motor 0.1.60: fallado; barrido de `--draft-conf`: se queda 0,7
 

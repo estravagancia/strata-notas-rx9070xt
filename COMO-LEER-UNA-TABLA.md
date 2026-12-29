@@ -60,7 +60,7 @@ aparece.
 
 1. **Comparar entre eras.** Dos bases distintas, otro servidor y otros controles: las cifras no
    son comparables ni parecidas. Está declarado arriba de cada bloque de
-   [RESULTADOS.md](RESULTADOS.md).
+   [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md).
 2. **Comparar suites distintas.** Una pareja de banco corto y una de banco largo dan relecturas
    que no se pueden poner en la misma columna; lo único comparable es el Δ del A/B.
 3. **Sumar jornadas de un mismo registro.** Un `grep` o un `tail` sin acotar mezcla días
@@ -91,7 +91,7 @@ relevantes coinciden campo a campo.
   nueve requests. [QUE-ES-ESTE-PROYECTO.md](QUE-ES-ESTE-PROYECTO.md) tabla de referencia y
   [benches/0.1.87/2026-12-22-ref872-iq3-s/](benches/0.1.87/2026-12-22-ref872-iq3-s/).
 [^2]: Corrección publicada el 22-12: donde las notas decían que la producción medía a
-  temperature 0,7 en el banco, no era exacto. [RESULTADOS.md](RESULTADOS.md) 22-12.
+  temperature 0,7 en el banco, no era exacto: la corrección está en la portada de [RESULTADOS.md](RESULTADOS.md), nota del 22-12.
 [^3]: Regla del protocolo de banco limpio del repo: pasadas cinco si la diferencia esperada es
   menor de 5 tokens/s, por la dispersión típica. [skills/ventana-limpia.md](skills/ventana-limpia.md).
 [^4]: Auditoría de la pareja del 21-12. [benches/0.1.87/2026-12-21-tailskip-iq3-s/](benches/0.1.87/2026-12-21-tailskip-iq3-s/).

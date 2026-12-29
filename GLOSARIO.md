@@ -13,11 +13,11 @@ sola cosa. No lo es — ver [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 
 | término | qué significa aquí | dónde se ve de verdad |
 |---|---|---|
-| **brazo** | así llamo a cada configuración que lanzo a probar (motor + ajustes + lanzador + su carpeta propia); y, por extensión, a cada ejecución de un lado de una comparación. Cuando comparo dos, digo «brazo ON» y «brazo OFF» | [RESULTADOS.md](RESULTADOS.md) «El método»; `configs/0.1.93.2/` |
-| **era** | cada tramo de la serie con su versión oficial y su motor: `v0.2.41` / `0.1.93.2` es la de ahora. Aprendí que las cifras de una era **no** se comparan con las de otra | [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) |
-| **run1 / run2** | cada sesión de las pruebas se ejecuta dos veces completas: `run1` es calentamiento y **se descarta**; `run2` es la que publico. Cuando una tabla dice «run1 daba la señal contraria», está contando que esa señal no era fiable | [RESULTADOS.md](RESULTADOS.md) «El método», línea 28 |
+| **brazo** | así llamo a cada configuración que lanzo a probar (motor + ajustes + lanzador + su carpeta propia); y, por extensión, a cada ejecución de un lado de una comparación. Cuando comparo dos, digo «brazo ON» y «brazo OFF» | [RESULTADOS.md](RESULTADOS.md) («El método»); `configs/0.1.93.2/` |
+| **era** | cada tramo de la serie con su versión oficial y su motor: `v0.2.41` / `0.1.93.2` es la de ahora. Aprendí que las cifras de una era **no** se comparan con las de otra | [la portada del cambio de era](CAMBIO-DE-ERA.md) |
+| **run1 / run2** | cada sesión de las pruebas se ejecuta dos veces completas: `run1` es calentamiento y **se descarta**; `run2` es la que publico. Cuando una tabla dice «run1 daba la señal contraria», está contando que esa señal no era fiable | [RESULTADOS.md](RESULTADOS.md) («El método») |
 | **consola fría / ventana limpia** (antes «bench limpio»: la palabra «bench» despistaba, porque no hace falta correr un bench — hace falta dejar la máquina sin consumidores) | medir con la producción parada y sin otros programas trabajando: la sesión del asistente mueve ~10 tokens/s las pruebas del motor que la sirve | [skills/ventana-limpia.md](skills/ventana-limpia.md) |
-| **media / mediana** | dos formas distintas de resumir los mismos datos. En las tablas digo cuál uso; mezclarlas da cifras falsas | [RESULTADOS.md](RESULTADOS.md) línea 31-34 |
+| **media / mediana** | dos formas distintas de resumir los mismos datos. En las tablas digo cuál uso; mezclarlas da cifras falsas | [RESULTADOS.md](RESULTADOS.md) («El método») |
 | **medida observacional** | lo que hizo el motor mientras trabajaba, leído de su propio registro. No es una prueba de banco y no se compara con una | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |
 | **brazo-run publicado** | la unidad con la que cuento las muestras: una carpeta de ejecución publicada — desde la era v0.2.32, la que tiene su `run1` (calentamiento) y su `run2`; en las carpetas de layout anterior, la carpeta de muestra con su `results.json`. Un contador de «series» no dice lo mismo | [benches/README.md](benches/README.md) |
 

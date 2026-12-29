@@ -3,7 +3,7 @@
 Selección representativa de los brazos alineados a la era `.36`. El motor de la era es primero el
 componente instalado `0.1.87.1` (tag `v0.2.36` + nuestra serie re-plantada) y desde el 21-12 el
 `0.1.87.2`, que añade **nuestro arreglo del índice del espejo en disco** (ver
-[RESULTADOS.md](../../RESULTADOS.md)). Los brazos Qwen4 apuntan al árbol de build
+[la portada de resultados](../../RESULTADOS.md)). Los brazos Qwen4 apuntan al árbol de build
 `build-rocm103d-0236b-mmb-q4lite` (creado el 23-12 con el arreglo del índice del espejo, validado
 con el replayer propio; el `-0236-mmb-q4lite` queda como vuelta atrás). Los configs reales conservan sus backups en
 `terminal/_old/*.pre-871` y `*.pre-01872`.
