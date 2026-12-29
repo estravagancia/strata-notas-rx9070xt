@@ -212,6 +212,10 @@ el emparejamiento automático; no hice la prueba de moverlo y medir.
 Lo que decía ese párrafo está ahora en [NOTICE.md](NOTICE.md), que enlaza a esta ficha para el detalle.
 No añade condiciones: solo atribuye, y deja la licencia detectable. No es asesoramiento legal.
 
+**Comprobado tras empujar (29-12, commit `dafe3c1`)**: la misma sonda ahora da
+`gh api repos/estravagancia/strata-notas-rx9070xt/license` → **`MIT` / «MIT License»**, ruta `LICENSE`.
+La inferencia de arriba queda confirmada por lo observado: era el párrafo intercalado.
+
 Los parches C1/C2 están **preparados pero no enviados** a Strata; si algún día se
 publican arriba, aquí se enlazará el hilo correspondiente. Las notas de los motores
 0.1.52/0.1.54/0.1.55 y del runtime ROCm propio (incluidos los negativos: defaults de
