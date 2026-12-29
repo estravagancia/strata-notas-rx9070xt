@@ -176,10 +176,32 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > **La secuencia entera, grabada en la pantalla de la caja (29-12):** apagué producción y el cliente, cerré
 > las ventanas de la consola, las volví a abrir, lancé producción y retomé la sesión que estaba abierta. Escribí
 > algo y respondió **en menos de un segundo**. La grabación dura 2 min 06 s —la mayor parte son los arranques—
-> y no lleva sonido ni marca la hora en pantalla: lo que prueban las cifras de arriba siguen siendo las líneas
-> del registro, no este vídeo.
+> y no lleva sonido ni marca la hora en pantalla: lo que prueba es el orden de los pasos, no una medida. Su
+> acotación en el registro está más abajo.
 >
 > [![Grabación de la restauración: cerrar todo y volver a la misma sesión](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)
+
+**La lectura del registro que corresponde a esa grabación (29-12, `0.1.93.2` en producción).** El arranque
+grabado es el proceso abierto a las **10:48:47**: la grabación empieza a las 10:47:42 y este proceso arrancó a
+los 65 s de empezar ella, que es lo que se ve en pantalla. Antes de ese hubo dos arranques más a las 10:45:36
+y 10:46:41 —la ventana de la grabación los incluye— y cada uno restauró su propia lectura. Las tres líneas del
+proceso de la grabación, acotado por su `engine started` (línea 234101) y sin banner de salida todavía a las
+11:03:
+
+| valor | línea del registro |
+|---|---|
+| lee el espejo: `disk cache: read 71939 reusable tokens in 632.8 ms` | 234183 |
+| lo restaura: `disk cache: restored 71939 tokens in 455.4 ms` y `conversation cache: restored 71939 tokens (live) in 455.4 ms; parked=0 bytes=0` | 234184-234185 |
+| mi primera petición tras el arranque: `prompt 71955 tokens = 71939 reused + 16 read in 1443 ms (11.1 tok/s), 88 generated in 1334 ms (65.9 tok/s)` | 234201 |
+
+*Letra pequeña: **el reloj de la grabación no está en el registro** — solo el arranque lleva hora, así que el
+«menos de un segundo» es lo que se ve en pantalla y no puedo acotarlo con una marca de tiempo del log. Lo que sí
+queda acotado: los 455,4 ms de restauración son anteriores a mi petición, y la primera respuesta tardó **1.443 ms
+de prefijo** (16 tokens nuevos) más **1.334 ms de generación**: por eso la frase publicable es «la conversación
+vuelve en menos de medio segundo y la primera respuesta llega en el segundo siguiente», no «respondió en menos de
+un segundo». Los otros dos arranques de la misma ventana dieron `71688 tokens en 426,6 ms` (líneas 233947-233949)
+y `71815 en 436,7 ms` (234059-234061): **tres lecturas del mismo tipo en cinco minutos**, no una media. El
+tamaño de esta conversación (~72k tokens) es un orden mucho menor que el titular de arriba: no lo sustituye.*
 
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
