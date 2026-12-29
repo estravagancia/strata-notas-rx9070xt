@@ -172,6 +172,14 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > 361,7 ms → 174.162 en 440,1 ms**: coste lineal con el tamaño, sin saltos, y la generación se mantuvo
 > plana (mediana ~95 tok/s de 25k a 179k de contexto). Su ficha con los registros, en
 > [RESULTADOS-2312-qwen4.md](RESULTADOS-2312-qwen4.md).
+>
+> **La secuencia entera, grabada en la pantalla de la caja (29-12):** apagué producción y el cliente, cerré
+> las ventanas de la consola, las volví a abrir, lancé producción y retomé la sesión que estaba abierta. Escribí
+> algo y respondió **en menos de un segundo**. La grabación dura 2 min 06 s —la mayor parte son los arranques—
+> y no lleva sonido ni marca la hora en pantalla: lo que prueban las cifras de arriba siguen siendo las líneas
+> del registro, no este vídeo.
+>
+> [![Grabación de la restauración: cerrar todo y volver a la misma sesión](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)](img/2026-12-29-1047-restauracion-sesion-cierre-consola.mp4)
 
 ## A12. Qwen4 como familia alternativa — y el drafter DFlash2 w4 (17-12)
 
