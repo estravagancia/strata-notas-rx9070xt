@@ -25,15 +25,18 @@
   **`0.1.62.91`** (el mismo commit con el SDK ROCm 10.3 del bundle; en producción desde el
   19-11). Recetas: `scripts/0.1.62.9x/install-016290.sh` e `install-016291.sh`. El checkout
   anterior sigue existiendo con su historia; conviven (ver [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)).
-  La era siguió rebaseando hasta **v0.2.41** (actualizado 26-12): el motor de
-  producción **`0.1.93.2`** es el tag v0.2.41 + nuestra serie (re-plantada completa el
-  24-12, P17), que publiqué como dos diffs acumulados por era —
-  [series-engine-v0.2.41.patch](patches/era-actual/) y
-  [series-serve-v0.2.41.patch](patches/era-actual/); los de v0.2.36, v0.2.35 y v0.2.34 quedan al lado como
+  La era siguió rebaseando hasta **v0.2.41**, y desde el 30-12 la base queda **congelada** con tres
+  portes sueltos encima: el motor de
+  producción **`0.1.93.3`** es el tag v0.2.41 + nuestra serie (re-plantada completa el
+  24-12, P17) + esos tres portes, que publiqué como dos diffs acumulados por era —
+  [series-engine-v0.2.41-ports.patch](patches/era-actual/) y
+  [series-serve-v0.2.41-ports.patch](patches/era-actual/); los de v0.2.36, v0.2.35 y v0.2.34 quedan al lado como
   historia de esas generaciones, y los serve de `.34` sustituyeron a su vez a los parches
   sueltos 0006 y 0010 de la era anterior: mismo contenido— (escritor asíncrono con ajuste
   ADR-U10, IL-mmvq variante mmB, guards de bucle del agente, guards q4lite, stamp local y
-  **nuestro arreglo del índice del espejo en disco**).
+  **nuestro arreglo del índice del espejo en disco**; los tres portes y su descarte, contados uno a
+  uno con sus hashes de origen en el octavo addendum de
+  [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md)).
   Además del journal KV, **el arreglo del índice del espejo (A15, 21-12) también es trabajo
   nuestro de principio a fin**: lo encontré usándolo, lo reproduje con material real y lo
   arreglé en quince líneas; viaja dentro de `series-engine-v0.2.36.patch` y no se envía arriba
@@ -44,7 +47,7 @@
   Desde el 18-12 (noche) el journal está activo en todos los brazos, promovido tras pasar
   sus gates y el uso real.
 - **IL-mmvq en la ruta HIP** (desde los motores `0.1.57.91`/`0.1.62.9x` hasta la variante
-  «mmB», en uso desde `0.1.81.1` y hoy en la serie actual `0.1.93.2`): el trabajo
+  «mmB», en uso desde `0.1.81.1` y hoy en la serie actual `0.1.93.3`): el trabajo
   material es de **bsorensen110**, fork público [github.com/bsorensen110/Strata](https://github.com/bsorensen110/Strata)
   (otro usuario de AMD RDNA 4). Porté esas mejoras a nuestra base, abrí las
   familias de kernels a HIP y añadí el control de paridad; el porteo lo verifiqué aquí

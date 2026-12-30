@@ -8,7 +8,7 @@ Este fichero tiene dos bloques: la **era actual** arriba y debajo el **Históric
 anterior (18-10 → 17-11), tal como se publicó. El contexto completo del corte está en
 [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — clon v0.2.16 → v0.2.41, motores 0.1.62.9x … 0.1.93.2 (desde el 17-11)
+# ERA ACTUAL — clon v0.2.16 → v0.2.41 + portes, motores 0.1.62.9x … 0.1.93.3 (desde el 17-11)
 
 ## 17-11 — Dos decisiones que prepararon el corte
 
@@ -388,6 +388,51 @@ ficha A11.
   un P18). Ver [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
 - **Prueba `ROUTE_TAIL_SKIP=6` (27-12)**: cerrada sin medir; sigue en 7 en los nueve brazos.
 - **Origin**: re-checks 27 y 28-12 sin novedad (máximo `v0.2.44`, `origin/main` `464a7bde8`, sin P18).
+
+## 29–30-12 — Medir antes de decidir: P18 aparcada, brazo de control, y la receta de los portes sueltos
+
+La entrada completa con sus cifras está en el octavo addendum de
+[CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md); aquí van los pasos repetibles y las trampas.
+
+- **P18 (29-12)**: rebase completo de la serie sobre `v0.2.46` (rama `local/up16-rebase-0246`, worktree
+  aparte). Gates con el mismo baseline de rojos de P17 + 1 test nuevo que al día siguiente resultó ser
+  **flake de `-j8`** (dos reproducciones, tres PASS aislados — antes de atribuir un rojo, ejecución
+  suelta y repetida). A/B en ventana limpia, chunk 16, `Q6_PACKED=0` en ambos: run2 chat
+  **86,09 → 76,34 (−11,3 %)** con MÁS slots el brazo nuevo. Decisión del usuario: **aparcada**.
+- **Brazo de control (30-12, idea del usuario: «clonar el repo original»)**: `git worktree add -b
+  local/base-0246 … v0.2.46` y build del pelado solo con el target `strata` (el pelado `.46` **no
+  enlaza su `expert_layout_test`** y **no conoce `--conversation-cache-dir`**: hay que quitar nuestros
+  flags del config de control, y dos ejecuciones se abortaron antes de enterarse). Resultado: pelado
+  75,27 vs nuestra serie sobre `.46` 76,34 — dentro del ruido — y ambos ~10–12 % bajo P17. La merma
+  es de upstream `.42–.46` en esta caja. Con esto, congelar P17 dejó de ser corazonada.
+- **Receta de porte suelto** (la estrategia vigente): candidato por hash desde la recolección
+  (`git log --oneline --no-merges v0.2.41..v0.2.46 -- engine/src/program engine/src/core
+  engine/include/strata/core terminal/serve/server.py` da los que tocan tu núcleo; aquí 112 de 539),
+  rama `port-*` con `git cherry-pick -x` (el hash upstream queda en el mensaje), build + ctest + A/B
+  propio, y registro del descarte. Dos trampas pagadas: (1) **el cherry-pick va a la rama de la serie,
+  no a la del checkout** — la serie P17 vive en `local/up15-rebase-0241`, el checkout principal es solo
+  portador de memoria/docs; (2) **un parche puede ser un eslabón**: `f9d15a26f` roto solo porque le
+  falta la cadena de cuatro del mismo fichero (`git log v0.2.41..v0.2.46 -- <fichero>` antes de porte
+  ninguno). Adoptados tres: `ea1392578`, `50bf2d73f` (el arreglo del #879, está en `.46` y mi barrido
+  hasta `.44/.45` lo pasó por alto — barrer hasta el último tag o declarar el corte), `4b43152b0`.
+- **A-B-B-A con auto-controles o no lo cuentes**: la primera medición de los portes («−3…−8 %») era
+  **ruido entre días**. El mismo exe contra sí mismo en la misma ventana varía **±5…10 % en decode**
+  y ±8 % en chat con la suite corta; n=2 no resuelve efectos <10 %. Los veredictos de «neutro» de este
+  tramo (portes, control) salen de esos auto-controles, no de comparar contra la ficha de otro día.
+- **Adopción por fast-forward, no cherry-pick repetido**: la serie avanzó al árbol exacto testeado
+  (`d54676f46`), así los hashes y el binario siguen valiendo; vuelta atrás con tag
+  (`pre-ports-up15-20261230`) y `git branch -f`. El árbol resultante es byte a byte el del A/B
+  (`git diff` vacío, salida pegada en la fuente).
+- **Promoción a componente (30-12)**: ventana limpia, build con la caja libre (~5,5 min), stamp
+  `c539885a1` solo de versión (0.1.93.2→.93.3), `add-build`, reescritura de los cinco configs IQ3_S
+  (backups `terminal/_old/*.pre-01933`), `strata-vision` compilado del mismo árbol, y verificación tras
+  rearme: health, `pgrep` del componente `.93.3`, y el log declarando el cabezal MTP (la comprobación
+  fija de arranque). El `.93.2` queda instalado como rollback.
+- **A/B del drafter en el QFN (30-12)**: configs de bench propios (`bench-iq3_s-drafter-{mtp,dflash2}.json`,
+  ahora trackeados), MISMO componente en los dos brazos, gate por lectura del log («draft head over
+  47047 tokens» frente a «draft layer loaded»). Veredicto y tabla, en
+  [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md). Si algún día se hace un A/B fino en esta caja, la
+  métrica con menos ruido propio es **4K_dec (±3 %)**, no 16K/agent (hasta ±19 %).
 
 ---
 

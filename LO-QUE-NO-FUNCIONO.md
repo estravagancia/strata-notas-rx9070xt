@@ -7,7 +7,7 @@ meses) podría volver a intentar.
 Este fichero tiene dos bloques: **era actual** arriba y debajo el **Histórico** de la era
 anterior, tal como se publicó. Contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
-# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.44 sondeada; en uso `0.1.93.2` sobre v0.2.41)
+# ERA ACTUAL — descartes y obstáculos sobre el clon (v0.2.16 → v0.2.46 sondeada; en uso `0.1.93.3` sobre v0.2.41 con tres portes sueltos, desde el 30-12)
 
 ## La receta del «espejo» (serve y docs de tags oficiales sobre el checkout viejo) → se rompió con v0.2.16
 
@@ -95,7 +95,7 @@ arranque siguiente. Medido con A/B: gana +8,0 % en decodificación de 4K (cohere
 pero pierde −3,8 % en 16K; chat plano y agente contradictorio entre runs. No se adopta: los
 configs siguen con el perfil uniforme estático. [Serie](benches/0.1.81-0.1.83/2026-12-17-profile-learned-qwen4/).
 
-## El fallo #879 (valores «no número» en contextos largos) → sigue sin arreglo de fuera
+## El fallo #879 (valores «no número» en contextos largos) → estuvo años sin arreglo de fuera; existe en `v0.2.46` y ya lo llevamos porteado (cerrado 30-12)
 
 Seis episodios bajo `0.1.69` fueron el disparador que reabrió la fase de rebases; tras la
 búsqueda en el código de las versiones siguientes, **no hay fix del NaN** hasta v0.2.34
@@ -112,8 +112,21 @@ monitor pasivo sobre el log EN USO.
 **Actualizado (22-12, sondeado hasta `v0.2.38` y hasta la cabecera de `origin/main`):** sigue sin
 fix. Los negativos con método: `git log v0.2.36..v0.2.38 --grep '#879' -i`, `--grep non-finite -i`
 en ese rango, y `git log v0.2.38..origin/main --grep non-finite -i` → los tres vacíos. Lo que sí
-lleva `.37` es refuerzo del manejo (no conservar caché al terminar ante un `nonfinite`), que es
+lleva `.37` es refuerzo del manejo (no conserva caché al terminar ante un `nonfinite`), que es
 contención, no arreglo [atribución abierta: inferencia sobre el contenido del commit monolítico].
+
+**Cerrado (30-12): el arreglo existe — y ya lo llevamos puesto.** `git log --oneline
+v0.2.41..v0.2.46 --grep '#879' -i` → **`521f582cf`**, que entra solo en **`v0.2.46`** (`git
+tag --contains` no deja duda). Mi negativo del 30-12 hasta `.45` era correcto: el fix vive un tag más
+allá de lo barrido, por eso lo pasé por alto. Su mensaje describe el mecanismo tal cual: en tarjetas
+de ≤20 GiB (cita la RX 9070 XT) el empaquetado in-place de Q8_0 hacía que el kernel de matmul-vector
+leyera pesos int8 como escalas FP16 → «NaN/Inf logits (#879)». Lo porteé el 30-12 como `50bf2d73f` y
+viaja en el motor en producción `0.1.93.3`. Con nuestros pesos densos en Q6_K el guard es inerte en
+nuestra config (inferencia por la auditoría de interruptores default-ON del 26-12, sin sonda
+específica), pero el defecto era real y a partir de `.46` su dispara automático sí cubre a quien use
+Q8_0. La historia completa del hallazgo, en el octavo addendum de
+[CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md). El issue de upstream está cerrado desde
+el 15-12; el arreglo público llegó después.
 
 ## Un vocabulario de borradores re-rankeado con tráfico real de agente → aceptación +2,75 puntos reales, velocidad sin ganancia (22-12, `0.1.87.2`)
 
@@ -359,6 +372,55 @@ tienen valor de conclusión.
 **Veredicto y estado:** **no adoptar**; decisión del usuario del 27-12: «dejamos la actual». La
 producción sigue con `0.1.93.2` + bundle `rocm-10.3` (`10.3.0a20261030`); la línea nightly queda
 cerrada por ahora sin más pasos. En [HARDWARE.md](HARDWARE.md).
+
+## El rebase completo a `v0.2.46` (P18) → medido −9…−11 % y aparcado; la base se congela (29-12, `0.1.93.2` vs motor `0.1.98` de la rama)
+
+**Qué probé:** la serie propia re-plantada completa sobre `v0.2.46` (rama `local/up16-rebase-0246`)
+contra la producción P17: gates completos y A/B en ventana limpia, chunk 16 fijado y `Q6_PACKED=0` en
+ambos brazos. Y como el resultado pedía separar culpas, construí además un brazo de control con
+**upstream `.46` pelado, sin ningún parche nuestro**.
+
+**Lo que se midió** (run2, re-auditado por mí el 30-12 con `bench/audit-bench.py` sobre las ejecuciones
+de la fuente): chat **86,09 → 76,34 (−11,3 %)**, decode 4K −9,5 %, 16K −8,8 % — con MÁS slots el
+brazo nuevo (4095 vs 3984). Y el control pelado dio **75,27**: nuestra serie sobre `.46` rinde lo
+mismo que upstream solo, así que **la merma es de upstream `.42–.46` en esta caja**, no de lo nuestro.
+Como anécdota de fricción: el `.46` pelado no enlazaba su test de layouts de expertos y no conocía
+nuestro flag del espejo en disco.
+
+**Veredicto y estado:** **P18 aparcada** (decisión del usuario), producción fuera de peligro en todo
+momento. De ahí la estrategia vigente: base P17 congelada + portes sueltos con su propio gate (llegaron
+tres; su historia, el brazo de control completo y la lección del suelo de ruido ±5–10 %, en el octavo
+addendum [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md)). Las muestras quedan en la
+fuente, no publicadas.
+
+## Borrador DFlash2 en el QFN IQ3_S → acepta +29 puntos y RINDE −13 %: rechazado con este ajuste (30-12, `0.1.93.3`, A/B n=2 pareado)
+
+**Qué probé:** la promesa que dejé abierta el 23-12 («el dflash2 no se toca en el QFN») se puso a
+medir con el mismo ejecutable en los dos brazos (componente `0.1.93.3`), orden A-B-B-A en una sola
+ventana, chunk 16 y perfil sembrado idéntico. El gate de drafting real se verificó por el método de
+siempre: el log de cada brazo declarando su cabezal.
+
+**Lo que se midió** (mis re-auditorías sobre las cuatro ejecuciones de la fuente; Δ df−mtp con el orden
+invertido entre mitades):
+
+| métrica | MTP (`--spec 5`) | DFlash2 | efecto |
+|---|---|---|---|
+| aceptación de borradores | 57,0–58,2 % | **84,3–87,8 %** | +29 pp a favor de dflash2 |
+| decodificación 4K | 65,3–67,7 tok/s | 56,4–60,5 tok/s | **−10,6…−14,5 % (4/4 negativas, fuera del ruido)** |
+| agente | ruido propio ±12 % | — | direccional en contra (4/4), no concluyente |
+| chat | — | — | neutro (±3,7 %, dentro de su banda) |
+
+Y el confuso de capacidad NO explica la derrota: dflash2 carga menos VRAM (505 MiB + cabezal, frente a
+836 del MTP) y saca MÁS slots (4.112 vs 3.984) — el déficit es el coste del borrador en sí: un modelo
+de 505 MiB haciendo un forward por ventana contra una capa barata [inferencia coherente con el
+resultado y con la documentación de upstream, que mide −18 % en otra máquina: mismo signo y orden].
+
+**Veredicto y estado:** **mantener MTP en el QFN.** La aceptación ganada no compra nada cuando el
+cuello no es la aceptación; bajar el spec solo empeoraría la aceptación. No reabrir con otro
+`--spec`/`--draft-conf` sin una razón nueva. **Los Qwen4 no se tocan**: allí dflash2 sigue adoptado
+(A12) — otro modelo, otro perfil de coste, decisión aparte. Muestras (4 ejecuciones) en la fuente, no
+publicadas; la ventana y su guion, sí salvados allí. Y quedó registrada una anomalía sin explicar: el
+primer run1 de 16K del primer brazo (57,1 frente a ~68 en sus demás lecturas), warm-up del orden.
 
 ---
 

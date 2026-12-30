@@ -1,13 +1,13 @@
 # Lo que funcionó (medido en esta caja)
 
-Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.41, motores `0.1.62.9x`
-… `0.1.93.2`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
+Este fichero tiene dos bloques: **era actual** (clon v0.2.16 → v0.2.41 + portes, motores
+`0.1.62.9x` … `0.1.93.3`) arriba y debajo el **Histórico** de la era anterior, tal como se publicó. El
 contexto del corte: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md).
 
 > Los términos de estas entradas están en [GLOSARIO.md](GLOSARIO.md); el mapa de piezas donde
 > cada una actúa, en [ARQUITECTURA.md](ARQUITECTURA.md).
 
-# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.41; `v0.2.44` sondeada sin adoptar)
+# ERA ACTUAL — lo que funcionó sobre el clon (v0.2.16 → v0.2.41; `v0.2.46` sondeada y su rebase aparcado; en uso `0.1.93.3` con tres portes desde el 30-12)
 
 ## A1. Portear CacheKV e IL-mmvq a la base v0.2.16 — la era entera depende de esto
 
@@ -220,6 +220,11 @@ tokens encontrada 3 de 3; el A/B del drafter (suite larga, dos runs por cara): w
 **+3,8 %**, agente **+2,0 %**, relectura 32K **+3,3 %** sobre MTP — y la ventana 6, más rápida
 en chat (+8,7 %) pero peor en agente y 32K, descartada. Tablas completas en
 [benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/](benches/0.1.81-0.1.83/2026-12-17-draft-dflash2-qwen4/).
+
+Aviso de homonimia (30-12): el DFlash2 medido y **rechazado** el 30-12 en el **QFN IQ3_S** es otra
+decisión sobre otro modelo y otro perfil de coste (allí acepta +29 puntos y rinde −13 %; ver
+[LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)); esta adopción en los brazos Qwen4 **no se toca ni se
+reabre** sin una razón nueva.
 
 ## A13. Ventana K/V elástica y el techo de contexto alto: pagar por uso, no por techo (19–20-12)
 

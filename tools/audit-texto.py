@@ -56,6 +56,9 @@ def ideogramas(linea):
 
 
 def ficheros(raiz):
+    if os.path.isfile(raiz):
+        yield raiz
+        return
     for carpeta, _, archivos in os.walk(raiz):
         if '.git' in carpeta:
             continue
@@ -71,10 +74,11 @@ def leer(ruta):
 
 def main(argumentos):
     modo_tildes = '--tildes' in argumentos
-    raiz = next((a for a in argumentos if not a.startswith('--')), '.')
+    raices = [a for a in argumentos if not a.startswith('--')] or ['.']
     total = 0
     dentro_de_codigo = False
-    for ruta in sorted(ficheros(raiz)):
+    for raiz in raices:
+      for ruta in sorted(ficheros(raiz)):
         for numero, linea in enumerate(leer(ruta), 1):
             if linea.lstrip().startswith('```'):
                 dentro_de_codigo = not dentro_de_codigo

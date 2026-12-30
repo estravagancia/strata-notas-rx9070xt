@@ -12,7 +12,7 @@ el índice. Ninguna cifra se movió: los bloques se trasladaron tal cual.
 
 Este fichero tiene dos bloques separados, porque la caja cambió de base el 18-11:
 
-- **Era actual** (motores propios `0.1.62.9x` … `0.1.93.2`, bases v0.2.16 → v0.2.41): lo
+- **Era actual** (motores propios `0.1.62.9x` … `0.1.93.3`, bases v0.2.16 → v0.2.41 + portes sueltos): lo
   publicado desde el 19-11.
 - **Histórico — era 0.1.57.x** (base v0.2.11 para el motor, del 21-10 al 16-11): todo lo
   publicado hasta el 17-11, tal cual se publicó. Sigue siendo válido para aquella base.
@@ -59,6 +59,14 @@ solo comparables las ejecuciones de la misma suite y el mismo chunk de prompt.
   (ver [LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md) §"Visión (imágenes) en la GPU").
   Dentro de una misma serie el flag es idéntico en todos los brazos y los A/B valen;
   entre series es un factor más de diferencia junto a la cuantización.
+- **El suelo de ruido de esta caja, medido por mí (30-12).** Por primera vez comparé el MISMO
+  ejecutable contra sí mismo dentro de una sola ventana (A-B-B-A, mismo perfil sembrado): **±5…10 % en
+  decodificación y ±8 % en chat en pases sueltos con la suite corta**. Consecuencias prácticas, todas
+  pagadas en dinero propio: (1) cualquier Δ pequeño medido «contra la referencia de otro día» es ruido
+  — dos veces creí ver costes de −3…−8 % que eran eso; (2) la suite corta con n=2 **no resuelve
+  efectos menores de ~10 %**: para un A/B fino hace falta suite larga o una métrica con menos ruido;
+  (3) la métrica más limpia de la suite para un futuro A/B fino es **dec 4K (ruido ±3 %)**, no 16K ni
+  agente (hasta ±19 % y ±12 %). Un «neutro» solo se puede afirmar con auto-controles del mismo día.
 
 
 ## Índice de la serie

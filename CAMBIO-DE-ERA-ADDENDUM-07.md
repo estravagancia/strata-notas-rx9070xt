@@ -1,7 +1,7 @@
 # Addendum 7 (24-12-2026): v0.2.41 adoptada — motor `0.1.93.2` (tramo P17)
 
 > Índice de la serie: [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) (el corte original y la tabla de addenda).
-> Anterior: [Addendum 6 (22-12-2026): la era `.36` se revisó contra las bases nuevas — y decidí **no** avanzar](CAMBIO-DE-ERA-ADDENDUM-06.md)
+> Anterior: [Addendum 6 (22-12-2026): la era `.36` se revisó contra las bases nuevas — y decidí **no** avanzar](CAMBIO-DE-ERA-ADDENDUM-06.md) · Siguiente: [Addendum 8 (29–30-12-2026): P18 medida y aparcada — la base se congela y llegan los portes sueltos (motor `0.1.93.3`)](CAMBIO-DE-ERA-ADDENDUM-08.md)
 
 # Séptimo Addendum (24-12-2026): v0.2.41 adoptada — motor `0.1.93.2` (tramo P17)
 

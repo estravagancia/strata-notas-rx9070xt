@@ -44,7 +44,7 @@ Los capítulos están intactos; aquí queda la portada con el punto de partida y
 | Documento | Qué cuenta |
 |---|---|
 | [HISTORIA-CRONOLOGIA-OT-NOV.md](HISTORIA-CRONOLOGIA-OT-NOV.md) | Del 20 de octubre al 16 de noviembre: los cimientos, el banco en frío, las primeras ganancias y el arreglo del KV en disco |
-| [HISTORIA-CRONOLOGIA-DIC.md](HISTORIA-CRONOLOGIA-DIC.md) | Del 17 de noviembre al 28 de diciembre: el cambio de era, la cadena de rebases, el journal KV, los techos altos y las facturas de RAM y VRAM |
+| [HISTORIA-CRONOLOGIA-DIC.md](HISTORIA-CRONOLOGIA-DIC.md) | Del 17 de noviembre al 30 de diciembre: el cambio de era, la cadena de rebases, el journal KV, los techos altos, las facturas de RAM y VRAM, y la parada de la escalera de bases (medida) |
 | [HISTORIA-CIFRAS-Y-APRENDIDO.md](HISTORIA-CIFRAS-Y-APRENDIDO.md) | «Qué se logró, en números comprensibles» (con su nota de no-comparabilidad), lo aprendido, y las entradas posteriores del 22 de diciembre |
 
 Las cifras con sus tablas siguen en [RESULTADOS.md](RESULTADOS.md); la cronología técnica paso a paso,

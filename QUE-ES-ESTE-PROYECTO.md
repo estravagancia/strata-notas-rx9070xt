@@ -38,7 +38,7 @@ página propia, [JOURNAL-KV.md](JOURNAL-KV.md). Y la experiencia del usuario, en
 Tres documentos largos del repo se partieron el 29-12 por sus fronteras naturales, sin mover una
 cifra: cada uno conserva su portada con el índice de sus piezas. Son [RESULTADOS.md](RESULTADOS.md)
 (el método y las fichas de cada tramo), [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md) (el corte original y
-sus siete addenda) y [HISTORIA.md](HISTORIA.md) (la crónica por tramos). Si buscas una cifra
+sus ocho addenda) y [HISTORIA.md](HISTORIA.md) (la crónica por tramos). Si buscas una cifra
 concreta, entra por el índice: cada pieza es un tramo.
 
 ## Lo que está medido y lo que no
@@ -50,7 +50,7 @@ concreta, entra por el índice: cada pieza es un tramo.
 | `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md) |
 | De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
 | Uso con un cliente real | **no medido con banco**. Sí medido como **cuenta observacional**: desde el 28-12 tengo un guion de producción (`bench/uso-real.py`) que pasa el registro del brazo por semanas y reproduce las cuentas del 20 y 21-12. Cada semana mezcla motores y techos, así que describe el uso de la caja, no una serie comparable | informe en `~/Strata-upstream/bench/results/uso-real/`; método en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y entrada del 20-12 en [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
-| Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.44` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241` | [patches/README.md](patches/README.md) y el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md) |
+| Nuestros parches en upstream | **ninguno absorbido hasta `v0.2.46` y ninguno enviado todavía**: viven en la rama `local/up15-rebase-0241`, ahora con tres portes sueltos encima | [patches/README.md](patches/README.md) y el octavo addendum de [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md) |
 | Que esto valga para tu máquina | **n=1**. Lo que sí puedo decir es qué parte se puede copiar: la tabla siguiente | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
 
 Lo que no está en esa tabla no lo afirmo. Y una cifra sí medida puede aun así no salir como titular:
@@ -65,7 +65,7 @@ Como titular se leería como una promesa; como fila de tabla, con sus Δ pareado
 |---|---|---|
 | El método de medir: las dos varas, dos ejecuciones, el control negativo y la frase de «qué era lo único que difería» | **sí**, en cualquier caja | no depende de este hardware; es lo que hace refutables las cifras de abajo |
 | Las decisiones: no aceptar nada porque prometa, no actualizar sin disparador, publicar lo que falló | **sí**, están contadas con su motivo | [GUIA-RAPIDA.md](GUIA-RAPIDA.md) |
-| Los configs y lanzadores de la era actual | **a medias**: como plantilla, no como receta | llevan rutas y tamaños de esta caja; hay que adaptarlos ([configs/0.1.93.2/](configs/0.1.93.2/)) |
+| Los configs y lanzadores de la era actual | **a medias**: como plantilla, no como receta | llevan rutas y tamaños de esta caja; hay que adaptarlos ([configs/0.1.93.3/](configs/0.1.93.3/)) |
 | La receta de compilación con ROCm `10.3.0a20261030` | **no** | no hay vía pública garantizada para volver a descargar ese snapshot (los índices nightly se podan): el toolchain está preservado en la caja y en su respaldo USB, pero desde fuera no se obtiene ([HARDWARE.md](HARDWARE.md)) |
 | Las cifras | **no** | son de esta tarjeta, su RAM y su cuantización; en otra caja son tu primera hipótesis, no tu resultado |
 
@@ -109,15 +109,19 @@ rodeos:
   `v0.2.41` (motor `0.1.93.2`)**, porque entre medias upstream tocó justo nuestra zona (el overhaul
   Qwen4 reescribe el sitio donde vive nuestro journal KV). Sus criterios de re-evaluación del 23-12 y
   la entrada del 24-12 están en [PASOS.md](PASOS.md); las sondas, en el sexto y el séptimo addendum de
-  el [sexto](CAMBIO-DE-ERA-ADDENDUM-06.md) y el [séptimo](CAMBIO-DE-ERA-ADDENDUM-07.md) addendum. El barrido del 26-12 (hasta `v0.2.44`) vuelve a concluir: sin
-  siguiente base por ahora.
+  el [sexto](CAMBIO-DE-ERA-ADDENDUM-06.md) y el [séptimo](CAMBIO-DE-ERA-ADDENDUM-07.md) addendum. El barrido del 26-12 (hasta `v0.2.44`) concluyó
+  «sin siguiente base por ahora», y **el 29-12 esa vía se cerró midiendo**: el rebase a `v0.2.46`
+  (P18) dio −11,3 % y quedó aparcado; la base P17 se congela y entran correcciones como portes
+  sueltos (motor `0.1.93.3` desde el 30-12). La estrategia vigente y su brazo de control, en el
+  [octavo addendum](CAMBIO-DE-ERA-ADDENDUM-08.md).
 
 ## Dos eras en un mismo fichero
 
 La caja cambió de base el 18-11: pasé de una línea local (motores `0.1.57.x`) a un clon
 anclado a los tags oficiales, primero v0.2.16 (motores `0.1.62.9x`) y luego siguiendo a
-upstream rebase tras rebase hasta v0.2.41 (hoy motor `0.1.93.2`, adoptado el día que salió cada
-base; la última, el 24-12).
+upstream rebase tras rebase hasta v0.2.41 (hoy motor `0.1.93.3`, adoptado el día que salió cada
+base hasta el 24-12; desde el 30-12 la base queda congelada y las correcciones entran como
+portes sueltos).
 Este README abre con la
 **era actual**; debajo queda como **Histórico** todo lo publicado hasta el 17-11 sobre la
 era anterior, sin reescribir. El porqué del corte y qué se llevó al clon nuevo:
@@ -132,12 +136,13 @@ esta caja, en [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 ## Qué produce hoy esta caja (era actual)
 
 La producción de esta caja es **Qwen3.8-Flash-Next en IQ3_S** (83,6 GB en disco) con el
-motor propio **`0.1.93.2`** —base tag v0.2.41 + nuestra serie re-plantada otra vez el 24-12 (P17):
+motor propio **`0.1.93.3`** —base tag v0.2.41 + nuestra serie re-plantada el 24-12 (P17):
 journal KV propio F1–F6 + escritor asíncrono de caché en disco + variante mmB de IL-mmvq
-re-plantada sobre el código nuevo + **nuestro arreglo del índice del espejo** (la cadena completa y
-su coste, en el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md)), compilado con el SDK
+re-plantada sobre el código nuevo + **nuestro arreglo del índice del espejo** — **más tres portes
+sueltos de upstream adoptados el 30-12** (la cadena completa y su coste, en el octavo addendum de
+[CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md)), compilado con el SDK
 ROCm 10.3—, servido en la red local. Los configs reales alineados están en
-[configs/0.1.93.2/](configs/0.1.93.2/); las eras anteriores (`0.1.87.2`, `0.1.85.1`, `0.1.84.1`)
+[configs/0.1.93.3/](configs/0.1.93.3/); las eras anteriores (`0.1.93.2`, `0.1.87.2`, `0.1.85.1`)
 quedan documentadas en sus carpetas. El brazo en producción al documentarse esta era usa **contexto
 262.144** con vector de control, la **ventana K/V elástica** encendida en todos los brazos IQ3_S
 (con ella **se paga por uso, no por techo** — ver [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A13), el
@@ -221,7 +226,45 @@ DFlash2 y el anillo de prompt vienen ahora **dentro de la base oficial**; CacheK
 los portamos nosotros sobre v0.2.16. Las ganancias originales están medidas en su día, en la
 era anterior, con sus tablas abajo y en [RESULTADOS-HISTORICO.md](RESULTADOS-HISTORICO.md).
 
-## Estado actual (28-12-2026)
+## Estado actual (30-12-2026)
+
+Motor **propio `0.1.93.3`** —misma base tag v0.2.41 y misma serie nuestra, **más tres portes sueltos
+de upstream adoptados el 30-12** (spill de conversación `ea1392578`, guard del `#879` `50bf2d73f`,
+serve `4b43152b0`)—, en producción desde el 30-12 10:36 sin cambio de brazo ni de techo (Qwen3.8-Flash-Next
+IQ3_S, config `spec5kv16`, 262.144, `STRATA_ROUTE_TAIL_SKIP=7`, `STRATA_Q6_PACKED=0`,
+`STRATA_JOURNAL_KV=1`; la config publicada, en [configs/0.1.93.3/](configs/0.1.93.3/) —diff con la del
+`.93.2`: solo los dos `exe`—). Lo que cambió desde el cierre del 28-12 no es una actualización de
+mantenimiento: **cambió la estrategia de la era**. La cadena completa con sus cifras re-auditadas, en
+el octavo addendum [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md); lo esencial:
+
+- **La base P17 queda congelada**: el rebase completo a `v0.2.46` (P18) se midió el 29-12 y dio
+  **−11,3 % en chat** (run2 86,09 → 76,34, re-auditado por mí), con MÁS slots en el brazo nuevo.
+  Decisión del usuario: aparcada. De ahí la regla nueva: portes sueltos con su propio gate, no
+  rebases.
+- **La merma no era nuestra**: construí un brazo de control con upstream `.46` **pelado** (sin ningún
+  parche nuestro) y dio 75,27 en ese mismo run2 — nuestra serie sobre `.46` rinde lo mismo que el
+  pelado; **la regresión es de upstream `.42–.44–.46` en esta caja**, medida.
+- **Tres portes adoptados, uno descartado** con motivo concreto (eslabón de una cadena de cuatro que
+  deja su test rojo). La adopción fue un fast-forward de la serie al árbol testeado, con tag de vuelta
+  atrás `pre-ports-up15-20261230`.
+- **El `#879` se cerró como hallazgo**: su arreglo existe en upstream `v0.2.46` (`521f582cf`, cita
+  esta misma RX 9070 XT) y **ya viaja en el motor en producción**, porteado por mí. Actualiza el
+  «sigue sin arreglo» que venía publicándose desde el 23-12.
+- **Borrador: el DFlash2 en el QFN quedó probado y rechazado** — +29 puntos de aceptación y **−13 %
+  en la decodificación larga**, 4/4 negativos fuera del ruido. El MTP sigue ([LO-QUE-NO-FUNCIONO.md](LO-QUE-NO-FUNCIONO.md)).
+- **Aprendí el suelo de ruido de mi caja**: el mismo ejecutable contra sí mismo varía **±5–10 % en
+  decode** en pases sueltos con la suite corta; cualquier A/B pequeño sin control del mismo día es
+  ruido. Está en [RESULTADOS.md](RESULTADOS.md) §El método.
+- **Origin**: último tag `v0.2.46` (P19 no existe hoy). Vueltas atrás: componente `0.1.93.2` instalado
+  con sus configs en `terminal/_old/*.pre-01933`, y `git branch -f … pre-ports-up15-20261230` a nivel
+  de serie.
+
+Pendientes que siguen: la pasada de referencia con la receta `.41`+portes (**ahora obligada si quiero
+cifras absolutas actuales: los valores del 22-12 no cruzan la frontera a `.93.3` sin baseline**), la
+decisión sobre el árbol para los cuatro brazos Qwen4 (siguen en `.36b`) y la medición del brazo
+glimmer.
+
+## Estado actual entonces (28-12-2026)
 
 Motor **propio `0.1.93.2`** sin cambio de base ni de brazo en producción (Qwen3.8-Flash-Next
 IQ3_S, config `spec5kv16`, techo 262.144, `STRATA_ROUTE_TAIL_SKIP=7`, `STRATA_Q6_PACKED=0`,

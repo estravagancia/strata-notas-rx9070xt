@@ -1,4 +1,4 @@
-# La crónica, del 17 de noviembre al 28 de diciembre
+# La crónica, del 17 de noviembre al 30 de diciembre
 
 El cambio de era y todo lo que vino después: la cadena de rebases, la decisión contra upstream,
 el journal KV nacido en una noche, el arreglo propio encontrado usándolo, los techos altos y sus
@@ -373,3 +373,40 @@ quedaban pruebas rojas sin atribuir, así que el toolchain de siempre se queda. 
 fuera del motor, recibió su veredicto honesto: como semilla pública queda archivado; la
 estabilidad la dan los meses de uso real y la maquinaria de esta caja, no el código extraído.
 
+
+## 29 y 30 de diciembre: medir el costo de un salto, y dejar de saltar
+
+Dos días que cambiaron la forma de avanzar. El 29 probé la siguiente base completa —la llamé P18—
+llevando nuestra serie entera sobre la versión oficial `v0.2.46`. Las pruebas previas salieron casi
+limpias, y la de velocidad lo decidió todo: el motor nuevo era **un once por ciento más lento** en
+conversación, teniendo además más sitio para los expertos. Se aparcó, y con la decisión llegó una
+regla nueva: en lugar de seguir arrastrando nuestra serie de base en base, **la base se queda donde
+está y las correcciones de fuera entran de una en una**, cada una con su prueba.
+
+Al día siguiente quise saber de quién era la culpa, y para eso hice algo que no había hecho nunca:
+construí la versión oficial **pelada**, sin ninguno de nuestros parches, y la ejecuté aquí. Rindió lo
+mismo que nuestra serie sobre esa base: la lentitud no era nuestra, era de lo que upstream había
+hecho entre la `.42` y la `.46` en esta caja. La congelación de la base dejó de ser una intuición;
+es un número. (De paso, el pelado me enseñó dos de sus costuras: un test suyo no compilaba y no
+conocía nuestro flag del cuaderno en disco.)
+
+De los cuatro arreglos sueltos que probé, **tres entraron y uno se descartó con motivo concreto**: no
+estaba roto él, era un eslabón de una cadena de cuatro del mismo fichero, y traído solo dejaba
+incoherente a su propio test. Entre los tres que entraron va un hallazgo que me debía el cuaderno
+desde octubre: el arreglo público del defecto de los valores «no número» existe, en la versión `.46`, y
+describe exactamente mi tarjeta. Lo porteé. Ya va en el motor.
+
+Y aprendí algo sobre mis propias varas que vale más que cualquier número del día: puse **el mismo
+ejecutable a compararse consigo mismo** dentro de una sola ventana, y varió entre sí un cinco a un diez
+por ciento en la generación larga. Todo lo que yo había llamado «costes» y «ganancias» pequeños,
+medidos contra una ficha de otro día, era ruido de mi caja. Desde entonces, un «neutro» solo se afirma
+con controles del mismo día, y si algún día quiero medir un efecto fino, sé hasta dónde no puedo llegar
+con la suite corta.
+
+El cierre del tramo sí fue corriente: compilación, número de versión nuevo, los cinco brazos apuntando
+al componente `0.1.93.3`, y la comprobación de siempre al arrancar. Esta vez con dos vueltas atrás: el
+componente anterior instalado y una etiqueta de git para volver la serie atrás. Y la promesa que
+arrastraba desde el 23 sobre el otro borrador del QFN quedó cobrada y resuelta en contra: **acepta
+mucho más y va peor**, así que el borrador de siempre se queda. Todo el relato con sus tablas y sus
+hashes está en el [octavo addendum](CAMBIO-DE-ERA-ADDENDUM-08.md); aquí solo la forma de la lección:
+**cuando dices que algo cuesta, primero mide contra ti mismo.**
