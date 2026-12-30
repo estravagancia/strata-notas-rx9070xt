@@ -59,9 +59,9 @@ Not measured: this is a speed suite. The conversation uses the model's own repli
 
 Brazo de la pareja del 12-11 sobre **IQ3_S, contexto 94.000, sin visión**: motor propio
 **0.1.57.90** = etiqueta v0.2.11 + el parche CacheKV del fork kinoyu-ai
-(diff en `../../patches/CacheKV-fork-kinoyu-sobre-v0.2.11.patch`). Ese binario se declara
+(diff en `../../../../patches/era-anterior/CacheKV-fork-kinoyu-sobre-v0.2.11.patch`). Ese binario se declara
 `0.1.57` en `--version` y en los logs, así que el `engine 0.1.57` de arriba es lo
 esperado: la `.90` solo consta en el `BUILD.json` del componente. Su control es
 `../cachekv-0.1.57-ctrl-iq3s/`. La ganancia del parche no está en estas tablas (son
-planas, y así se documenta): se mide con reinicio, en `../../scripts/kv-persist-test.sh`.
+planas, y así se documenta): se mide con reinicio, en `../../../../scripts/0.1.57.x/kv-persist-test.sh`.
 Ejecución `run2` auditada; `run1` fue el calentamiento y se descartó.

@@ -118,6 +118,10 @@ motor:
 
 ## Qué está medido en la era actual y con qué configuración
 
+*(Actualizado el 30-12: el recuento vigente es **34 brazos-run publicados**, con su suma por carpeta
+en [benches/README.md](benches/README.md) y las muestras no publicadas declaradas en sus fichas. Lo
+de abajo queda como se escribió el 15-12, cuando la cuenta era quince.)*
+
 Actualizado el 15-12: hay quince ejecuciones publicadas (cinco del 19-11 en
 `benches/0.1.62.9x/muestras/` y diez del tramo 22-11 → 14-12 en
 `benches/0.1.65-0.1.80/`). Lo publicado aquí el 20-11 se conserva:

@@ -123,7 +123,7 @@ de ≤20 GiB (cita la RX 9070 XT) el empaquetado in-place de Q8_0 hacía que el 
 leyera pesos int8 como escalas FP16 → «NaN/Inf logits (#879)». Lo porteé el 30-12 como `50bf2d73f` y
 viaja en el motor en producción `0.1.93.3`. Con nuestros pesos densos en Q6_K el guard es inerte en
 nuestra config (inferencia por la auditoría de interruptores default-ON del 26-12, sin sonda
-específica), pero el defecto era real y a partir de `.46` su dispara automático sí cubre a quien use
+específica), pero el defecto era real y a partir de `.46` su activación automática sí cubre a quien use
 Q8_0. La historia completa del hallazgo, en el octavo addendum de
 [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md). El issue de upstream está cerrado desde
 el 15-12; el arreglo público llegó después.
@@ -209,6 +209,19 @@ glimmer/hip/muse_q4_hip.cuh`, conversor, dialecto y visión) fusionado en `a7228
 `git tag --contains dcdffb052` (el commit que lo anuncia) → **vacío**: no está en ningún tag,
 tampoco en `.38`. Hoy no se puede instalar desde una release.
 
+> [!NOTE]
+> **Actualizado el 30-12, y la actualización cambia un hecho, no el descarte.** Re-sondeado con el
+> mismo mando: `git tag --contains dcdffb052` ya **no** está vacío — aparecen `v0.2.39`, `v0.2.40`,
+> `v0.2.41`, `v0.2.42`, `v0.2.43`, `v0.2.44`, `v0.2.45` y `v0.2.46`. O sea: el motor glimmer entró
+> en las releases a partir de `v0.2.39` (y nuestro árbol, que parte de `v0.2.41`, también lo lleva:
+> `git ls-tree -r --name-only v0.2.41 -- engine/src/glimmer` devuelve sus ficheros). Y en la caja hay
+> montado un brazo para esa familia — `terminal/strata-glimmer-gsq-rco-iq3_xxs.json`, cuyo `exe` apunta
+> a `component:strata-glimmer` (instalado el 26-12 como `shapes/glimmer/engine/0.1.94-linux-x86_64-hip-rx9070`)
+> — **sin una sola medición registrada**. Así que la condición que planteaba abajo («si alguna release
+> empaqueta el motor glimmer») ya se cumplió. Lo que no cambió: la aritmética del modelo denso de esta
+> sección, que es el motivo del descarte, y el hecho de que seguir adelante exige pasar por la batería
+> de calidad nuestra. El brazo glimmer queda como pendiente declarado en la portada, no como acierto.
+
 **Por qué no abre una prueba (razonamiento explícito, no medición):** es un modelo **denso** de
 29,6 B. La aritmética de parámetros activos decide el decode: nuestro Qwen3.8-Flash-Next activa
 ~3 B y lee del orden de 1,5 GB por token; un denso a ~3 bpw leería unos 10 GB por token, techo
@@ -224,7 +237,9 @@ cayeron Inkling, Hy4 y NemoChonk.
 
 **Postura del usuario, fijada el 22-12:** «lo probaría una vez y volvería a Qwen3.8-Flash-Next».
 Queda como recuerdo, sin brazo ni prueba. Lo único accionable difuso: si alguna release empaqueta
-el motor glimmer, eso sería contenido para una fase de modelos — no un motivo por sí solo.
+el motor glimmer, eso sería contenido para una fase de modelos — no un motivo por sí solo. *(Esa
+condición se cumplió el 26-12 con `v0.2.39` en adelante y el brazo montado sin medir: ver la nota de
+arriba. El descarte por aritmética del denso sigue en vigor.)*
 
 ## NemoChonk-Nano-95B-A7B Ultra como modelo interactivo → descartado con la medición en la mano (20-12)
 

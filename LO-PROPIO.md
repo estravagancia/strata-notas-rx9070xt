@@ -213,16 +213,22 @@ arranque no compite ahí.
 
 ### 3. La decodificación especulativa como condición habitual de nuestras medidas
 
-Toda la experiencia del techo está medida con drafter encendido (DFlash2,
-especulación hasta 5: 109.714 borradores aceptados de 170.313, 64,4 %, la noche
-medida). La interacción que nos importa —crecer la ventana y conservar el
+Toda la experiencia del techo está medida con decodificación especulativa encendida, y aquí
+hay que decir qué cabezal: la cifra que cito abajo (109.714 borradores aceptados de 170.313,
+64,4 %, la noche medida: 20-12, motor `0.1.85.1`) la servía el brazo `spec5kv16` con
+**cabezal MTP y `--spec 5`** — su config publicada lo dice (`"drafting": "mtp"`). *(Añadido el
+30-12: esta frase decía «DFlash2», que es el borrador de otros brazos IQ3_S de eras anteriores,
+no el de la ejecución medida; la cifra no cambia, cambia a quién le pertenece.)* DFlash2 sí estuvo
+encendido en el IQ3_XXS de octubre-noviembre. Lo que no cambia es la condición que quiero dejar
+clara: la interacción que nos importa —crecer la ventana y conservar el
 funcionamiento del borrador— salió bien y la verificamos (cabezal de borrador
 completo en cada arranque, decodificación plana a 105–123k con la ventana
 estirándose), pero es una condición del resultado: **la lección «el techo no cuesta»
 está medida con especulación activa**; sin drafter, la cola y el balance del
 experimento serían otros y no lo afirmamos fuera de esas condiciones. El estado del
 arte externo de borradores (EAGLE, MTP, suffix decoding en vLLM/SGLang) es rico,
-pero lo mide sobre serving multi-request; nuestros +5,5 % de chat con DFlash2 y el
+pero lo mide sobre serving multi-request; nuestros **+5,5 % de chat con DFlash2** (03-11,
+motor `0.1.56`, IQ3_XXS, contra el control MTP) y el
 +3,8 % del brazo Qwen4 pertenecen al otro mundo (un usuario, MoE en RAM).
 
 ### 4. Nuestra debilidad estructural frente a fuera: el índice, no el crecimiento

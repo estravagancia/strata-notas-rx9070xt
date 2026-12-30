@@ -159,6 +159,7 @@ cuesta volver a procesar un prefijo de ese tamaño:
 > | procesar desde cero un prefijo comparable: **221.955 tokens en 66,9 s** | 20-12 | `0.1.85.1` | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §4 |
 > | la lectura vecina más lenta del mismo subsistema: **208.778 tokens en 1.017,8 ms** | 22-12 | `0.1.87.2` | mismo registro |
 > | confirmación en la era actual, conversación real de trabajo: **112.458 tokens en 673,1 ms** (lectura previa `read 112458 reusable tokens in 593.1 ms`; la petición siguiente fue `112458 reused + 17 read`) | 26-12 | `0.1.93.2` en producción | `strata-iq3_s-vision-up.log`, líneas 150355-150357 y 150374; mando en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §6 |
+> | el subsistema sigue bien con el motor `0.1.93.3` (comprobación de arranque, no una restauración medida): Espejo en disco declarado en la cmdline (`--conversation-cache-dir`, `--conversation-cache-persist`, 4096 MiB / 4 slots, suelo 256 MiB) y cabezal MTP cargado (`draft layer loaded (Q2_0 S2), 836 MiB`) sobre 3.984 huecos | 30-12 | `0.1.93.3` | mismo registro, línea 264408 de los 267.347 que tiene al re-sondear hoy; mando en [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) §1 y §6. **La cota mayor de restauración no se ha vuelto a medir en `.93.3`**: sigue en vigor la del 22-12, medida en `0.1.87.2` |
 >
 > *Letra pequeña: **una sola lectura de uso real**, no una media ni un tiempo garantizado — ahí va la
 > vecina de 1,02 s, y el titular de la portada («200k+ tokens restaurados en 0,73 s») describe este hecho
@@ -397,11 +398,13 @@ expertos, porque devolver slots y cambiar el chunk mueven las dos cosas.
 
 **Coste real que sí se pagó, una sola vez:** cambiar el `env` cambia la clave del espejo en disco y
 **lo descarta una vez**; el primer arranque pagó 98.041 tokens en frío (32,9 s) y el turno siguiente
-ya restauraba 98.584 desde el espejo. Quedó comprobado en el rearmaque posterior: `indexed 2
+ya restauraba 98.584 desde el espejo. Quedó comprobado en el rearme posterior: `indexed 2
 entries` y restauración normal.
 
 **Adopción:** la decisión de dejarlo a 0 en el brazo de producción fue del usuario tras ofrecerse;
-el registro de la config publicada está en [configs/0.1.93.2/](configs/0.1.93.2/). La lección de
+el registro de la config publicada está en [configs/0.1.93.2/](configs/0.1.93.2/) *(la config publicada
+en producción desde el 30-12 es la de [configs/0.1.93.3/](configs/0.1.93.3/); el diff entre las dos es
+solo los dos `exe` — el knob `STRATA_Q6_PACKED=0` sigue igual)*. La lección de
 método vale más que el knob: **un cambio de base puede cambiar la geometría de la VRAM sin tocar
 ninguna config**, y por eso los valores absolutos de una era no son comparables a través del corte
 (avisado en el séptimo addendum de [CAMBIO-DE-ERA-ADDENDUM-07.md](CAMBIO-DE-ERA-ADDENDUM-07.md)).
@@ -427,7 +430,15 @@ y un brazo recién espejado descarta su espejo en disco una vez al arrancar.
 
 **Qué:** una tabla de 67 filas de algoritmos matriciales elegidos para esta tarjeta,
 generada con el afinador del propio Strata (`tune_hipblaslt --workspace-mib 32`) y
-colocada en `tools/hip/gfx1200-hipblaslt-100200.txt`.
+colocada en `tools/hip/gfx1200-hipblaslt-100200.txt`. *(Aclaración del 30-12 para quien intente
+reproducir: esa ruta es la del **árbol de la caja**, no la de este repo. Lo publicado aquí es el parche
+[C2-tabla-gfx1200-hipblaslt-100200-67filas.patch](patches/era-anterior/C2-tabla-gfx1200-hipblaslt-100200-67filas.patch),
+que añade ese fichero. En el árbol de hoy esa carpeta tiene tablas por (arquitectura, versión de
+hipBLASLt) y para gfx1200 solo queda `gfx1200-hipblaslt-100202.txt` — 69 líneas (cabecera + 67 filas,
+el mismo formato y el mismo número de filas que la nuestra, **sin que pueda afirmar que son las mismas
+medidas**), porque el sufijo del nombre sigue la versión de hipBLASLt: el propio fichero dice que los ids
+de solución están acotados a su versión y a la arquitectura [inferencia a partir de esa cabecera y del
+nombre]. La nuestra era para 1.2.0 / `100200`.)*
 
 **Cuánto:** prefill 4K **+1,2 %**, 16K **+2,0 %** (motor 0.1.47, 21-10; tabla arriba en
 [RESULTADOS.md](RESULTADOS-HISTORICO.md)).

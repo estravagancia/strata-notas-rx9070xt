@@ -4,7 +4,7 @@ La tabla comparativa entre épocas con su nota de no-comparabilidad, lo que esto
 y las entradas posteriores del 22 de diciembre. La portada está en [HISTORIA.md](HISTORIA.md).
 
 > Índice de la serie: [HISTORIA.md](HISTORIA.md).
-> Anterior: [La crónica, del 17 de noviembre al 28 de diciembre](HISTORIA-CRONOLOGIA-DIC.md)
+> Anterior: [La crónica, del 17 de noviembre al 30 de diciembre](HISTORIA-CRONOLOGIA-DIC.md)
 
 ## Qué se logró, en números comprensibles
 

@@ -39,6 +39,16 @@ suite fija ni pasadas repetidas.
 > con frecuencia, ruido. Por eso cada fila que se publica como señal tiene que traer o bien
 > varias parejas con el mismo signo, o bien un control aparte (un control de calidad, un
 > contador del propio motor).
+>
+> **Y desde el 30-12 conozco el suelo de ruido por medida directa, no por costumbre:** puse el
+> MISMO ejecutable a compararse consigo mismo dentro de una sola ventana (orden A-B-B-A, mismo
+> perfil sembrado) y varió entre sí **±5…10 % en decodificación y ±8 % en chat** con la suite
+> corta. Las dos varas no se contradicen: la de ±3–5 tok/s es una medida con la suite larga; esta
+> es la suite corta y en porcentaje. Lo que decide cuál usar: **con la suite corta y dos
+> ejecuciones por brazo no se resuelven efectos menores de ~10 %**, y la métrica con menos ruido
+> propio es **dec 4K (±3 %)**, no 16K ni agente (hasta ±19 % y ±12 %). Un «no hay cambio» solo se
+> puede afirmar con controles del mismo día. La cuenta completa, en [RESULTADOS.md](RESULTADOS.md)
+> §El método.
 
 ## Cómo se puede re-auditar una fila sin fiarse de mí
 

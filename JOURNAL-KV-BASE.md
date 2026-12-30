@@ -8,7 +8,13 @@ construida) en [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
 Lo que se afirma aquí se puede re-auditar con los diffs de
 [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) (diseño, plan y fases F1–F4) y
 [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) (la misma cadena
-re-plantada sobre v0.2.34, que añade el parche de la fase F6). Los ficheros del motor citados son
+re-plantada sobre v0.2.34, que añade el parche de la fase F6). Ojo a la distinción (añadida el
+30-12): esos dos conjuntos son el **origen** del diseño fase a fase; el **portador en producción**
+hoy es la serie acumulada sobre v0.2.41 con los tres portes del 30-12
+([series-engine-v0.2.41-ports.patch](patches/era-actual/series-engine-v0.2.41-ports.patch), 5.345
+líneas; verificada: contiene el arreglo del índice del espejo, 1 coincidencia de su comentario de
+referencia). Las generaciones intermedias (`.35`, `.36`, `.41` sin portes) están al lado, en la misma
+carpeta, y su mapa, en [patches/README.md](patches/README.md). Los ficheros del motor citados son
 del árbol en `~/Strata-upstream`: los `.cpp` bajo `engine/src/core/` y las cabeceras `.hpp` bajo
 `engine/include/strata/core/`; el código de cada fase está en su parche.
 

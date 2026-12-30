@@ -103,7 +103,7 @@ no ha vuelto a ganar velocidad y las últimas promociones se justifican por mant
 | lo que probamos | qué salió | qué hicimos |
 |---|---|---|
 | vocabulario de borradores re-rankeado | aceptación de borradores **+2,75 puntos** (4 veces de 4) y decodificación larga **−1,98 %** (4 veces de 4) | archivado sin cambiar nada, 22-12, motor `0.1.87.2`; sus muestras no están publicadas · [los números](RESULTADOS-2212-referencia.md) |
-| reaplicar nuestra serie sobre la base oficial `v0.2.38` (motor `0.1.90`) | la serie se detiene en el commit **2 de 262** con tres conflictos | esperar, con dos gatillos para reabrirlo · [la sonda](CAMBIO-DE-ERA-ADDENDUM-06.md) |
+| reaplicar nuestra serie sobre la base oficial `v0.2.38` (motor `0.1.90`) | la serie se detiene en el commit **2 de 262** con tres conflictos | esperar, con dos gatillos para reabrirlo · [la sonda](CAMBIO-DE-ERA-ADDENDUM-06.md) *(decisión del 22-12; el desenlace ya está escrito: el 24-12 sí se avanzó a `v0.2.41` y el 29-12 se corrió y midió la subida completa a `v0.2.46`, que quedó **aparcada** por −11,3 % — [octavo addendum](CAMBIO-DE-ERA-ADDENDUM-08.md))* |
 | subir bases oficiales desde `0.1.67` | la única ganancia del tramo fue **+7,3 %** en un caso concreto (24-11, y era ajena a nosotros) | promocionar por mantenimiento, no por velocidad · [las tablas](RESULTADOS-2312-qwen4.md) |
 
 ## «¿Y esto qué tiene que ver con lo libre y local?»
@@ -132,6 +132,14 @@ cómo.
       argumentos completa. Es nuestra debilidad estructural declarada
       ([LO-PROPIO.md](LO-PROPIO.md)) y hay un detalle de código que hace que cambiar la clave
       no bastase ([ARQUITECTURA.md](ARQUITECTURA.md)).
+- [ ] La foto de rendimiento con la base que uso ahora: mi única pasada de referencia con la
+      configuración vigente es del 22-12 con la base anterior, y sus valores absolutos no cruzan a la
+      base en uso. Es el pendiente que el propio repo declara obligatorio, con su cuenta en el
+      [octavo addendum](CAMBIO-DE-ERA-ADDENDUM-08.md).
+- [ ] Medir efectos finos: desde el 30-12 sé que el mismo ejecutable contra sí mismo me varía
+      ±5…10 % en la generación larga, así que con la suite corta no puedo ver nada por debajo de
+      ~10 %. Qué haría falta (suite larga, o una métrica con menos ruido propio) está explicado en
+      [COMO-LEER-UNA-TABLA.md](COMO-LEER-UNA-TABLA.md).
 
 ## Y una cosa fea, porque forma parte
 

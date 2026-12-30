@@ -141,4 +141,4 @@ existe, en [JOURNAL-KV-BASE.md](JOURNAL-KV-BASE.md).
 
 Si quieres leer el código: los diffs de nuestra serie están en [patches/era-actual/](patches/era-actual/)
 (series acumuladas sobre la base actual y el journal fase a fase) y el árbol de trabajo es
-`~/Strata-upstream`, rama `local/up14-rebase-0236`.
+`~/Strata-upstream`, rama `local/up15-rebase-0241`.

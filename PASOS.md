@@ -367,7 +367,9 @@ sin arreglo hasta `.44`, nuestros seis knobs sin cambios en el rango, y los 21 k
 modelos y plataformas que no uso. El rebase en seco sobre `.44` se detiene en `63f6b9f27`
 (nuestro porte de guards a `server.py`, que upstream tocó +166/−45). **Veredicto: sin P18; si algún
 día se rebasa, candidata única `.44`.** Detalles y cabos sueltos, en el séptimo addendum de
-[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-07.md). Ese mismo día se documentó el uso diario de la caja en lenguaje
+[CAMBIO-DE-ERA.md](CAMBIO-DE-ERA-ADDENDUM-07.md). *(Ese veredicto quedó superado el 29–30-12: la P18
+sí se corrió y se midió, y la escalera se paró — ver la entrada de abajo y el octavo addendum.)* Ese
+mismo día se documentó el uso diario de la caja en lenguaje
 llano (hoy [README.md](README.md), la portada de acceso) y la confirmación del journal en la era nueva en la
 ficha A11.
 
@@ -472,7 +474,11 @@ Solución en dos partes, que además preparé como parches para subir arriba:
 
 - **C1**: que la búsqueda de tabla caiga a la de la arquitectura hermana de la misma
   familia (gfx1200 ↔ gfx1201). Nunca enviado; el texto del PR está listo.
-- **C2**: tabla recalibrada en esta tarjeta: `tools/hip/gfx1200-hipblaslt-100200.txt`,
+- **C2**: tabla recalibrada en esta tarjeta: `tools/hip/gfx1200-hipblaslt-100200.txt`
+  *(ruta del árbol de la caja de entonces; en este repo el artefacto publicado es el parche
+  [C2-tabla-gfx1200-hipblaslt-100200-67filas.patch](patches/era-anterior/C2-tabla-gfx1200-hipblaslt-100200-67filas.patch)
+  y qué hay hoy en esa carpeta, aclarado con sonda en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) §1
+  del Histórico, añadida el 30-12)*,
   **67 filas**, con el afinador del propio Strata (`tune_hipblaslt`), contra la misma
   versión de hipBLASLt (1.2.0) que el motor va a cargar. Ganancia medida:
   **+1,2 % a 4K y +2,0 % a 16K** de prefill.

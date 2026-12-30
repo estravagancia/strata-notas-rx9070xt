@@ -26,7 +26,10 @@ verde (A/B a 120.031 tokens: 34,9 s → 7,8 s al primer token; restauración ent
 79.388 tokens en 0,1 ms). Lo construido y lo medido allí, en la sección «La extracción pública»
 más abajo. La decisión del usuario se mantiene: como entrada a la producción de este motor queda
 **cerrado temporalmente** (ADR-U16 — la estabilidad no viaja con el código extraído; si se
-asume un P18, primero la sonda de fase 7). Detalle en
+asume un P18, primero la sonda de fase 7). *(Actualizado el 30-12: la P18 se corrió y se midió, y
+quedó **aparcada** por −11,3 % en chat, así que la base sigue congelada y la puerta del journal
+sigue cerrada — la sonda de fase 7 no hace falta mientras no se rebase; su historia, en el octavo
+addendum de [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md).)* Detalle en
 [JOURNAL-KV-INDEPENDIENTE.md](JOURNAL-KV-INDEPENDIENTE.md).
 
 ## Qué es
@@ -209,6 +212,7 @@ está atribuido en [CREDITOS.md](CREDITOS.md)):
 | serie | v0.2.35 (19-12 noche) | la misma serie re-plantada que la generación siguiente, sin el arreglo del índice (la ventana K/V elástica viaja como interruptor del motor, no como parche) |
 | serie | v0.2.36 (21-12) | journal + asíncrono + mmB + guards + stamp + **el arreglo del índice de arriba** |
 | serie actual | v0.2.41 (24-12) | la misma cadena re-plantada sobre la base nueva (tramo P17), con el arreglo del índice incluido |
+| serie actual, variante con portes (30-12) | v0.2.41 + tres portes sueltos | `series-engine-v0.2.41-ports.patch` y `series-serve-v0.2.41-ports.patch` (generados del tip `c539885a1`): es la que está en producción con el motor `0.1.93.3`; la cadena del journal y el arreglo del índice viajan dentro |
 
 Y un dato de la sonda del 22-12 (sexto addendum de [CAMBIO-DE-ERA.md](CAMBIO-DE-ERA.md)):
 **ninguna de estas series fue absorbida por upstream hasta `v0.2.38`** — `conversation_disk*`,
@@ -311,7 +315,7 @@ números delante.
 | La librería standalone publicada, su documentación, sus medidas crudas y el informe del ejercicio de integración | [github.com/estravagancia/kv-journal](https://github.com/estravagancia/kv-journal) — `docs/INTEGRATION-EXERCISE.md`, `docs/STATUS.md`, `docs/measurements/` |
 | Arquitectura, diagrama con la rama de rechazo y riesgos conocidos | [ARQUITECTURA.md](ARQUITECTURA.md), «por qué el journal KV es un subsistema y no un apaño» |
 | Diseño y plan, en markdown: plan de **5 fases** (F1–F5, siendo F5 el despliegue) | [patches/era-actual/journal-kv/](patches/era-actual/journal-kv/) — los dos primeros parches. La F6 no tiene plan en markdown: entró después, como parche adicional (0007 en [journal-kv-0234/](patches/era-actual/journal-kv-0234/)) |
-| Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y la serie [series-engine-v0.2.41.patch](patches/era-actual/) |
+| Código | [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/) y las series [series-engine-v0.2.41-ports.patch](patches/era-actual/) (la variante en producción desde el 30-12, motor `0.1.93.3`) y [series-engine-v0.2.41.patch](patches/era-actual/) (la serie sin portes, para la vuelta atrás) |
 | A/B off/on y evidencia en vivo del 18-12 | [benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/](benches/0.1.81-0.1.83/2026-12-18-journal-kv-iq3-s/) |
 | Fichas de medida del mecanismo y del arreglo del índice | [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 y A15 |
 | Cómo leer el journal desde el registro de producción | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) |

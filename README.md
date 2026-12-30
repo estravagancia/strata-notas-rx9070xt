@@ -57,6 +57,8 @@ En una de las pruebas conseguimos recuperar 209.242 tokens guardados en el disco
 
 La misma forma se repitió sola en el uso real del 26-12, ya con una versión más reciente (`0.1.93.2`): conseguí recuperar 112.458 tokens en 673,1 ms y la conversación siguió después con solo 17 tokens nuevos.
 
+Y con la versión que uso ahora (`0.1.93.3`, desde el 30-12) seguí comprobando lo de siempre al arrancar: el registro del motor declara su cuaderno en disco y el borrador que debe declarar. No he vuelto a medir una restauración grande con esa versión, así que la cifra de arriba sigue siendo la más grande que tengo medida.
+
 Son resultados de mis propias pruebas, no cifras que se puedan aplicar directamente a cualquier ordenador.
 
 Puedes consultar los detalles y los registros en [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md), apartado A11.

@@ -5,7 +5,7 @@ arreglo que hizo sobrevivir a una conversación de apagar el PC, y los negativos
 noviembre. La portada con el punto de partida y el método está en [HISTORIA.md](HISTORIA.md).
 
 > Índice de la serie: [HISTORIA.md](HISTORIA.md).
-> Anterior: [la portada de la crónica](HISTORIA.md) · Siguiente: [La crónica, del 17 de noviembre al 28 de diciembre](HISTORIA-CRONOLOGIA-DIC.md)
+> Anterior: [la portada de la crónica](HISTORIA.md) · Siguiente: [La crónica, del 17 de noviembre al 30 de diciembre](HISTORIA-CRONOLOGIA-DIC.md)
 
 ## La cronología
 

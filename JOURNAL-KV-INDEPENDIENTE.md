@@ -138,10 +138,13 @@ Todo lo que siguió la implementación de Strata está en este repo; el árbol d
 - [patches/era-actual/journal-kv-0234/](patches/era-actual/journal-kv-0234/): la cadena completa
   re-plantada sobre v0.2.34 (diseño, plan, F1–F4) y su parche 0007, la fase F6 (plan en dos
   pasadas). El arreglo del índice del espejo (A15) **no** está en estos parches: lo contienen las
-  series acumuladas [series-engine-v0.2.36.patch](patches/era-actual/series-engine-v0.2.36.patch) y
-  [series-engine-v0.2.41.patch](patches/era-actual/series-engine-v0.2.41.patch) (sonda 28-12: el
-  comentario `failed here with "disk index exceeded reservation"` aparece en las dos; cuando se
-  escribió esta nota, el 23-12, solo estaba en la primera).
+  series acumuladas [series-engine-v0.2.36.patch](patches/era-actual/series-engine-v0.2.36.patch),
+  [series-engine-v0.2.41.patch](patches/era-actual/series-engine-v0.2.41.patch) y su variante con
+  los portes del 30-12 [series-engine-v0.2.41-ports.patch](patches/era-actual/series-engine-v0.2.41-ports.patch)
+  (sonda 28-12: el
+  comentario `failed here with "disk index exceeded reservation"` aparece en las dos primeras; cuando se
+  escribió esta nota, el 23-12, solo estaba en la primera. Re-sondeado el 30-12: la variante
+  `-ports`, que es la que está en producción, también lo lleva).
 - `generate.cpp` en el árbol del motor: `journal_plan` y `enqueue_disk` muestran el orden
   «estimar → recomprobar → capturar → commit → volver a completo si algo se niega».
 

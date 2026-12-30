@@ -45,7 +45,7 @@ concreta, entra por el índice: cada pieza es un tramo.
 
 | afirmación | estado | dónde está la cuenta |
 |---|---|---|
-| Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco**: pasada de referencia con el run1 de calentamiento descartado y el run2 válido, con su vara declarada | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
+| Rendimiento de chat, agente y relectura con la configuración actual | **medido con banco en la base anterior (`0.1.87.2`, 22-12), SIN re-medir con la base en uso**: la referencia enlazada es la pasada del 22-12, sin visión ni vector de control, y sus valores absolutos **no cruzan** la frontera a `0.1.93.3`. La referencia con la receta `.41`+portes está declarada pendiente (es obligada si quiero cifras absolutas actuales) | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) (instantánea del 22-12) y el aviso de no-comparabilidad, en [CAMBIO-DE-ERA-ADDENDUM-08.md](CAMBIO-DE-ERA-ADDENDUM-08.md) |
 | Coste por turno y restauraciones del journal KV | **medido en el registro, no en banco**: es una cifra observacional y se lee con otras varas | [MEDIR-SIN-BANCO.md](MEDIR-SIN-BANCO.md) y [LO-QUE-FUNCIONO.md](LO-QUE-FUNCIONO.md) A11 |
 | `STRATA_ROUTE_TAIL_SKIP=7` en chat | **medido en A/B pareado**, con su gate de calidad delante de la tabla | [RESULTADOS-2112-series.md](RESULTADOS-2112-series.md) |
 | De dónde sale el `+2,6 %` de chat con visión y vector de control | **no está dirimida** la atribución entre el vector de control y la vía de visión: separarla pide un tercer brazo que decidí no correr | [RESULTADOS-2212-referencia.md](RESULTADOS-2212-referencia.md) |
@@ -99,8 +99,10 @@ rodeos:
 - **Este repo** guarda lo que se puede perder: la documentación, los diffs en
   [patches/](patches/), los configs por era en [configs/](configs/) y las muestras en
   [benches/](benches/).
-- **El motor** vive en el clon `~/Strata-upstream` de esta caja (rama `local/up14-rebase-0236`
-  para la era actual). Ningún parche está enviado a upstream todavía; el inventario por era está
+- **El motor** vive en el clon `~/Strata-upstream` de esta caja (rama `local/up15-rebase-0241`
+  para la era actual; los tramos anteriores quedaron en sus ramas hermanas (`local/up14-rebase-0236`,
+  `local/up13-rebase-0235`, …, y las bases `-base-` de cada salto). Ningún parche está enviado a
+  upstream todavía; el inventario por era está
   en [patches/README.md](patches/README.md).
 - **Las vueltas atrás** son componentes instalados; si el árbol de una era se purga, la receta
   para reconstruirlo está en [PASOS.md](PASOS.md) (entrada del 21-12: volver a crear el worktree
@@ -417,7 +419,8 @@ siguiente base oficial aún no existe: la decisión abierta es esperar a v0.2.35
 6. [patches/](patches/) — separados por era: los propios de la época 0.1.57.x y los de la
    actual, con las generaciones completas (las divergencias sobre v0.2.16, las 4 sobre
    v0.2.31, y las series acumuladas sobre v0.2.33 —con el journal KV propio fase a fase—,
-   v0.2.34, v0.2.35 y v0.2.36).
+   v0.2.34, v0.2.35, v0.2.36 y **v0.2.41 en dos variantes: la serie sola y la serie con los
+   tres portes sueltos del 30-12**, que es la que está en producción).
 7. [configs/](configs/) y [scripts/](scripts/) — la configuración real y los scripts, en
    subcarpetas por versión.
 8. [benches/](benches/) — 19 muestras de la era anterior (0.1.57.x) y las series fechadas con

@@ -76,6 +76,12 @@ lanzador (konsole, kitty, xterm...).
 - Pasadas: 5 si la diferencia esperada <5 tok/s (dispersión típica ±3–5);
   quedarse con la MEDIANA por métrica y listar los valores de cada pasada;
   aserciones (needle/CoW) 5/5 o declarar el fallo.
+- **Suelo de ruido propio, medido el 30-12**: el MISMO ejecutable contra sí mismo dentro de
+  una sola ventana (orden A-B-B-A, perfil sembrado idéntico) varía **±5…10 % en decodificación
+  y ±8 % en chat** con la suite corta. Con dos ejecuciones por brazo y esa suite no se resuelven
+  efectos menores de ~10 %; si hace falta un A/B fino, usar la suite larga o la métrica con menos
+  ruido propio (**dec 4K: ±3 %**, frente a ±19 % en 16K y ±12 % en agente). Un «no hay cambio»
+  solo se puede afirmar con controles del mismo día, no comparando con los valores de otra jornada.
 - Al analizar resultados, anclar los globs al número de pasada
   (`<brazo>-\d+.json`): los prefijos compartidos mezclan variantes (visto: un
   n=10 falso).
